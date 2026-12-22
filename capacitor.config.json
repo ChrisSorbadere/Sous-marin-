@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.chrissorbadere.uboot",
+  "appName": "U-Boot",
+  "webDir": "www",
+  "backgroundColor": "#060907",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK", "hidden": true },
+    "LiveUpdate": { "readyTimeout": 10000, "autoDeleteBundles": true }
+  }
+}

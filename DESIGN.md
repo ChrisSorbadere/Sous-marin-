@@ -1,0 +1,11 @@
+# DESIGN — U-Boot
+
+Direction retenue par Chris le 22/12/2026 : **Laiton** (direction A). Le poste central d'un type VII : tôle peinte, instruments en laiton, cadrans ivoire.
+
+- Couleurs : fond `#060907`, tôle `#1a241e`, laiton `#ffcf6b` / `#8a6420`, texte `#ece6d2`, vert d'état `#8fe0a8`, rouge `#b3321c`.
+- Police : Barlow Semi Condensed 600 et 700 (OFL), dans `polices/`. Rien sous 13 px.
+- Boutons : 44 à 56 px de haut, quatre rangées ; seule la première change selon l'onglet. Le rouge est réservé au feu et au danger.
+- Signature : le manomètre « Tiefe » ivoire, et les flammes blanches de victoire au retour.
+- Périscope : optique d'attaque à deux grossissements (1,5× et 6×), navires projetés en volume, pavillon illisible de loin.
+- Pavillons : option 1, le pavillon exact du pays et de l'année, sur les navires et dans la fiche de visée. Côté allemand, aucun emblème nazi : flamme et numéro du bateau.
+- À éviter : majuscules partout, émojis dans les boutons, texte vert sur vert, vitres ou néons.

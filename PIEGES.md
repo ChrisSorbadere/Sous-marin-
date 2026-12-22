@@ -1,0 +1,17 @@
+# PIEGES — U-Boot
+
+## À retenir
+- [2026-12-22] Le U-Boot n'a pas de sonar actif : seuls les ennemis en chasse émettent. Faire plutôt : hydrophone et bruits perçus.
+- [2026-12-22] Navires lents à tourner, avions rares. Faire plutôt : varier les situations, pas la vivacité.
+- [2026-12-22] Un geste impossible doit s'accomplir ou s'expliquer. Faire plutôt : « Hisser » remonte de lui-même à 12 m puis hisse.
+- [2026-12-22] Toute durée de simulation se date avec `G.t`, jamais `setTimeout` ni `Date.now`. Faire plutôt : `G.t + secondes`, sinon 4× et 8× faussent la règle.
+- [2026-12-22] Même adresse web que les autres applis. Faire plutôt : clés `uboot_*` et caches `uboot-*` seulement, jamais `localStorage.clear()`.
+- [2026-12-22] Pas de rechargement pendant une patrouille. Faire plutôt : bandeau au menu.
+- [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
+
+## Pièges rencontrés
+- [2026-12-22] `js/capacitor.js` et tous les scripts partagent la même portée : une constante déclarée deux fois empêche le jeu de démarrer.
+- [2026-12-22] Une voix absente de `sons/` n'est pas une erreur : elle est ignorée, le texte reste au journal.
+- [2026-12-22] Les sons ont leur cache à part (`SONS_CACHE`) : sans l'augmenter, un son remplacé sous le même nom ne change pas sur le téléphone.
+- [2026-12-22] Le filtre rouge de nuit fausse la couleur des pavillons : il est coupé dans la vue périscope.
+- [2026-12-22] v76 : profondeur affichée 12 m alors que la vraie valeur dépassait 14 m, et bouton refusé sans explication.

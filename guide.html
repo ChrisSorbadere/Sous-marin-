@@ -6,37 +6,18 @@
 <meta name="theme-color" content="#0d1411">
 <title>U-Boot — Guide du commandant</title>
 <style>
-  :root{ --brass:#c9a24b; --brass-d:#8a6e2e; --amber:#e8b94a; --phos:#5ff08a;
-    --phos-d:#1d6b3a; --red:#e0533a; --txt:#d8e0d4; --dim:#98a696; }
-  *{box-sizing:border-box}
-  body{margin:0;background:#060907;color:var(--txt);
-    font-family:"Consolas","SF Mono",ui-monospace,monospace;
-    font-size:14px;line-height:1.65;padding:14px 14px 60px}
-  main{max-width:640px;margin:0 auto}
-  h1{font-size:20px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;
-    border-bottom:3px solid var(--brass);padding-bottom:8px;margin:10px 0 4px}
-  .sub{color:var(--phos);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}
-  h2{font-size:15px;letter-spacing:.1em;color:var(--amber);text-transform:uppercase;
-    margin:34px 0 10px;border-left:4px solid var(--brass-d);padding-left:10px}
-  h3{font-size:13px;color:var(--phos);margin:20px 0 6px;text-transform:uppercase;letter-spacing:.06em}
-  p{margin:8px 0}
-  b{color:var(--txt)}
-  .k{color:var(--phos);font-weight:700}
-  .a{color:var(--amber)}
-  .r{color:var(--red)}
-  .d{color:var(--dim)}
-  table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0}
-  td,th{padding:6px 8px;border-bottom:1px solid rgba(120,150,120,.16);vertical-align:top;text-align:left}
-  th{color:var(--amber);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-  .box{background:linear-gradient(#141a16,#0a0e0b);border:1px solid var(--brass-d);
-    border-left:4px solid var(--phos-d);border-radius:4px;padding:10px 14px;margin:12px 0;font-size:13px}
-  .box.warn{border-left-color:var(--red)}
-  ul{margin:6px 0;padding-left:20px}
-  li{margin:4px 0}
-  .toc{background:#0b100c;border:1px solid #1c241e;border-radius:4px;padding:12px 16px;font-size:13px}
-  .toc a{color:var(--phos);text-decoration:none}
-  .toc a:active{color:var(--amber)}
-  a.top{display:inline-block;margin-top:6px;color:var(--dim);font-size:11px;text-decoration:none}
+  @font-face{font-family:"Barlow SC";src:url(polices/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Barlow SC";src:url(polices/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--laiton:#ffcf6b;--bord:#8a6420;--vert:#8fe0a8;--rouge:#ff9d84;--txt:#ece6d2;--gris:#b9c4b6}
+  *{box-sizing:border-box} body{margin:0;background:#101713;color:var(--txt);font:17px/1.55 system-ui,"Roboto",sans-serif;padding:14px 16px 60px}
+  main{max-width:660px;margin:0 auto} h1,h2,h3,th,.toc{font-family:"Barlow SC",system-ui,sans-serif}
+  h1{font-size:27px;color:var(--laiton);border-bottom:2px solid var(--bord);padding-bottom:8px;margin:10px 0 4px;text-wrap:balance}
+  .sub{color:var(--vert);font-size:16px;margin-bottom:22px} h2{font-size:23px;color:var(--laiton);margin:38px 0 8px;scroll-margin-top:10px} h3{font-size:18px;color:var(--vert);margin:20px 0 4px}
+  p{margin:8px 0} .k{color:var(--vert);font-weight:600} .a{color:var(--laiton);font-weight:600} .r{color:var(--rouge)} .d{color:var(--gris)}
+  table{width:100%;border-collapse:collapse;font-size:15.5px;margin:10px 0} td,th{padding:8px 8px 8px 0;border-bottom:1px solid #2b372f;vertical-align:top;text-align:left} th{color:var(--gris);font-size:15px}
+  .box{background:#1a241e;border:1px solid #34443a;border-radius:7px;padding:10px 14px;margin:14px 0} ul{margin:6px 0;padding-left:20px} li{margin:6px 0}
+  .toc{background:#1a241e;border:1px solid #34443a;border-radius:7px;padding:8px 14px;font-size:17px;line-height:1} .toc a{display:block;padding:13px 0;color:var(--vert);text-decoration:none;border-bottom:1px solid #2b372f} .toc a:last-child{border:0}
+  a.top{display:inline-block;margin-top:6px;padding:12px 0;color:var(--vert);text-decoration:none}
 </style>
 </head>
 <body>
@@ -45,81 +26,87 @@
 <div class="sub">Guide du commandant · Kriegsmarine 1939-1945</div>
 
 <div class="toc">
-<b class="a">SOMMAIRE</b><br>
-<a href="#prise">1. Prise en main</a><br>
-<a href="#onglets">2. Les quatre postes</a><br>
-<a href="#manoeuvre">3. Manœuvre &amp; navigation</a><br>
-<a href="#discretion">4. Détection &amp; discrétion</a><br>
-<a href="#armes">5. Armes</a><br>
-<a href="#hydro">6. L'hydrophone</a><br>
-<a href="#survie">7. Survivre au grenadage</a><br>
-<a href="#ressources">8. Air, gazole, batterie, équipage</a><br>
-<a href="#aviation">9. La menace aérienne</a><br>
-<a href="#scenarios">10. Les 15 scénarios</a><br>
-<a href="#campagne">11. La campagne 1940-1945</a><br>
-<a href="#chantier">12. Le chantier naval</a><br>
-<a href="#missions">13. Ordres du BdU &amp; événements</a><br>
-<a href="#carriere">14. Carrière, journal, sauvegarde</a><br>
-<a href="#tactiques">15. Dix conseils de vieux loup</a><br>
-<a href="#nouveau">16. Nouveautés : briefing, chrono, UZO, distinctions, options</a>
+<a href="#prise">1. Prise en main</a>
+<a href="#onglets">2. Les quatre postes</a>
+<a href="#manoeuvre">3. Manœuvre &amp; navigation</a>
+<a href="#discretion">4. Détection &amp; discrétion</a>
+<a href="#armes">5. Armes</a>
+<a href="#hydro">6. L'hydrophone</a>
+<a href="#survie">7. Survivre au grenadage</a>
+<a href="#ressources">8. Air, gazole, batterie, équipage</a>
+<a href="#aviation">9. La menace aérienne</a>
+<a href="#scenarios">10. Les 15 scénarios</a>
+<a href="#campagne">11. La campagne 1940-1945</a>
+<a href="#chantier">12. Le chantier naval</a>
+<a href="#missions">13. Ordres du BdU &amp; événements</a>
+<a href="#carriere">14. Carrière, journal, sauvegarde</a>
+<a href="#tactiques">15. Dix conseils de vieux loup</a>
+<a href="#nouveau">16. Briefing, passerelle, distinctions, options</a>
 </div>
 
 <h2 id="prise">1. Prise en main</h2>
-<p>Vous commandez un U-Boot Type VII dans l'Atlantique. L'objectif général : <b>couler du tonnage</b> et rentrer vivant. Le tonnage est votre monnaie — il fait monter votre grade et paie les améliorations du chantier.</p>
-<p>La <b>barre de statut</b> (8 cases) affiche en permanence : <span class="k">Prof.</span> (profondeur en m), <span class="k">Cap</span> (0-359°), <span class="k">Vit. nd</span> (vitesse en nœuds), <span class="k">Alerte</span> (R.A.S. / TRAQUE / <span class="r">ACCROCHÉ</span>), <span class="k">Coque</span>, <span class="k">Batt.</span>, <span class="k">Air</span> et <span class="k">Gazole</span>.</p>
-<div class="box">Un <b>toucher n'importe où</b> sur l'écran efface les messages affichés. La poignée <b>« ▾ masquer les commandes »</b> replie le panneau pour jouer plein écran. À la première partie, un <b>tutoriel</b> en 4 étapes vous guide.</div>
+<p>Vous commandez un U-Boot de type VII dans l'Atlantique. Le but : <b>couler du tonnage et rentrer vivant</b>. Le tonnage fait monter votre grade et paie les améliorations du chantier.</p>
+<p>Quatre onglets en haut (Pilotage, Périscope, Carte, Postes), puis la vitesse du temps et le son. Sous la vue, une ligne de chiffres : profondeur, cap, nœuds, batterie, air. Elle s'allonge quand la coque ou le gazole deviennent préoccupants. Un bandeau apparaît en haut de la vue quand quelque chose vous concerne : <span class="a">TRAQUE</span>, <span class="r">ACCROCHÉ</span>, silence total.</p>
+<p>Les commandes tiennent en quatre rangées. La première change selon l'onglet : périscope et tir d'un côté, plongée fine, leurre et canon de l'autre. Les trois autres ne bougent jamais.</p>
+<div class="box">Toucher un message l'efface. La poignée au-dessus des commandes les replie. Tourné en paysage, le téléphone met les commandes à droite. Le bouton Retour d'Android ramène au pilotage, puis demande avant de quitter.</div>
 
 <h2 id="onglets">2. Les quatre postes</h2>
-<h3>Poste de pilotage</h3>
-<p>La <b>Zentrale</b> : manomètre de profondeur en laiton (aiguille amortie, zone <span class="r">rouge</span> d'écrasement, trait bleu = couche thermique, repère vert = profondeur ordonnée), compas gyroscopique (cap, barre, point de route), puis le <b>profil de route</b> : une tranche d'océan sur 3 km devant et derrière vous — relief du fond, couche thermique, navires entendus en surface et <b>grenades qui coulent vers leur profondeur de réglage</b>. En bas : batterie, air, assiette, transmetteur d'ordres machine, et les voyants FEU / VOIE D'EAU / ASDIC / PRESSION / SILENCE.</p>
+<h3>Pilotage</h3>
+<p>Le manomètre en laiton (<b>Tiefe</b>) : zone <span class="r">rouge</span> où la coque cède, trait bleu pour la couche thermique, repère vert pour la profondeur ordonnée. À côté, le compas. Dessous, la coupe de l'océan sur 3 km devant et derrière vous : relief du fond, navires entendus, <b>grenades qui coulent vers leur profondeur de réglage</b>. Puis la batterie, l'air, la coque, le gazole et les voyants.</p>
 <h3>Périscope</h3>
-<p>Utilisable à ≤ 14 m, périscope hissé (<span class="k">Périscope ▲</span>). <b>Glissez le doigt</b> pour balayer l'horizon, <b>touchez un navire</b> pour l'acquérir au TDC. Boutons : <span class="k">◄/► Scope</span> (rotation fine), <span class="k">TDC</span> (verrouiller/libérer), <span class="k">Cap</span> (recentrer sur la proue), <span class="k">Attaque/Veille</span> (voir §4). En haut : relèvement, visibilité, heure, météo. Par mer forte, l'optique embarque des vagues.</p>
-<h3>Carte tactique</h3>
-<p><b>Pincez</b> pour zoomer (×1-5), glissez pour déplacer, <b>touchez</b> pour poser un cap (la barre suit seule), <b>double-touchez</b> pour réinitialiser. Boutons : <span class="k">⚓ Rentrer à la base</span> (clôt la patrouille), <span class="k">📜</span> (journal de quart : tous les messages horodatés), <span class="k">✕ Menu</span> (abandon), <span class="k">◄ Écoute / Écoute ►</span> (hydrophone, §6). La carte montre les contacts vus (estompés avec l'âge), relèvements sonores, mines, glaces, courant, points de mission.</p>
+<p>Un seul geste : <span class="k">Hisser le périscope</span>, au milieu de la vue ou en bas. <b>Si vous êtes trop bas, le bateau remonte de lui-même à 12 m, puis hisse le tube.</b> Tout fonctionne jusqu'à 14 m.</p>
+<p><b>Glissez le doigt</b> pour balayer l'horizon ; ◄ ► pour tourner finement ; <span class="k">Proue</span> pour revenir devant. <span class="k">6×</span> passe du champ large (1,5×) au fort grossissement, les deux réglages du vrai périscope d'attaque. <b>Touchez un navire</b> pour le viser. <span class="k">Attaque / Veille</span> change de tube (voir §4).</p>
+<h3>Pavillons</h3>
+<p>Chaque navire porte le pavillon de son pays à la date jouée : Red Ensign, White Ensign des escortes, bannière à 48 étoiles, Norvège, Pays-Bas, Grèce, Pologne, Canada, Panama… <b>De loin, il est illisible</b> et la fiche dit « Navire inconnu ». Rapprochez-vous ou passez en 6×. Les neutres sont illuminés et peints à leurs couleurs. Quand votre bateau rentre, une flamme blanche par navire coulé flotte au périscope avec son tonnage.</p>
+<h3>Carte</h3>
+<p><b>Pincez</b> pour zoomer, glissez pour déplacer, <b>touchez</b> pour poser un cap (la barre suit seule), <b>touchez deux fois</b> pour recentrer. <span class="k">Rentrer</span> clôt la patrouille, <span class="k">Journal</span> rouvre tous les messages, <span class="k">Quitter</span> propose de garder la patrouille ou de l'abandonner, <span class="k">◄ Écoute ►</span> oriente l'hydrophone (§6). Le quadrillage reprend les carrés de la Kriegsmarine (BD 36…), que la radio cite.</p>
 <h3>Postes</h3>
-<p>L'état complet du bord : torpilles, machines, gazole, avaries (avec les <b>4 boutons de priorité</b> de l'équipe de réparation : Auto / Voie d'eau / Incendie / Coque), blessés, moral, air, sonar, conditions (visibilité, lune, couche), ordre du BdU en cours.</p>
+<p>L'état du bord : torpilles, machines, avaries (avec les <b>4 priorités</b> de réparation : Auto, Voie d'eau, Incendie, Coque), blessés, moral, conditions, mission en cours.</p>
 
 <h2 id="manoeuvre">3. Manœuvre &amp; navigation</h2>
 <table>
 <tr><th>Commande</th><th>Effet</th></tr>
-<tr><td class="k">Gouvernail ◄ / ►</td><td>Maintenir pour tourner. Reprend la main sur le cap automatique.</td></tr>
-<tr><td class="k">Machine</td><td>Stop / Lente / Moy. / Rapide. En surface aux diesels : ×2,2 (17,6 nd max). Plus vite = plus de bruit et de gazole.</td></tr>
-<tr><td class="k">Immersion</td><td>Surface / Périsc. (12 m) / ▲▼ par 15 m (maintenir pour répéter). La plongée est lente et délibérée.</td></tr>
-<tr><td class="k">⚡ Plongée</td><td>Crash-dive : descente ~2× plus rapide, klaxon — mais bruyant.</td></tr>
-<tr><td class="k">⚡ Surface</td><td>Chasse d'eau d'urgence : remontée très rapide, très bruyante.</td></tr>
-<tr><td class="k">1× / 4× / 8×</td><td>Compression du temps (barre d'onglets). Se coupe seule au moindre danger.</td></tr>
+<tr><td class="k">◄ ►</td><td>Maintenir pour tourner. Reprend la main sur le cap posé sur la carte.</td></tr>
+<tr><td class="k">− Lente +</td><td>Machine : Stop, Lente, Moyenne, Rapide. Plus vite, c'est plus de bruit et de gazole.</td></tr>
+<tr><td class="k">Surface, Périsc., Profond</td><td>0 m, 12 m, ou juste sous la couche thermique.</td></tr>
+<tr><td class="k">▲ ▼ 15 m</td><td>Par paliers. Maintenir pour répéter.</td></tr>
+<tr><td class="k">Plongée d'urgence</td><td>Alarm ! Descente deux fois plus rapide, mais bruyante.</td></tr>
+<tr><td class="k">Chasser partout</td><td>Remontée d'urgence à l'air comprimé : très rapide, très bruyante.</td></tr>
+<tr><td class="k">Silence</td><td>Silence total : machine coupée, équipage figé.</td></tr>
+<tr><td class="k">1×, 4×, 8×</td><td>Vitesse du temps. Revient seule à 1× au moindre danger.</td></tr>
 </table>
-<div class="box">Le <b>courant</b> (flèche COURANT sur la carte, dans les baies et estuaires) vous dérive en permanence — corrigez le cap dans les passes étroites.</div>
+<p>Sur ordinateur : flèches pour la barre et la profondeur, <b>P</b> périscope, <b>L</b> viser, <b>Espace</b> feu, <b>T</b> salve, <b>,</b> et <b>.</b> pour tourner le périscope.</p>
+<div class="box">Dans les baies et les estuaires, le <b>courant</b> (flèche sur la carte) vous dérive : corrigez le cap dans les passes.</div>
 
 <h2 id="discretion">4. Détection &amp; discrétion</h2>
-<p>Le U-Boot n'a <b>aucun instrument de détection de soi-même</b> — comme dans la réalité. La case <span class="k">Alerte</span> ne montre que ce que l'équipage perçoit :</p>
+<p>Le U-Boot n'a <b>aucun instrument de détection de soi-même</b> — comme dans la réalité. Seuls les ennemis en chasse émettent. Le bandeau ne montre que ce que l'équipage perçoit :</p>
 <ul>
-<li><b>R.A.S.</b> — personne ne vous cherche.</li>
+<li><b>Rien</b> : personne ne vous cherche.</li>
 <li><b class="a">TRAQUE</b> — une escorte quadrille le secteur en pingant.</li>
 <li><b class="r">ACCROCHÉ</b> — une escorte fonce sur vous (liseré rouge pulsant, pings sur la coque, vibrations).</li>
 </ul>
 <p>Ce qui vous rend repérable : la <b>vitesse</b>, la <b>surface</b> de jour, le <b>périscope</b> (surtout le gros périscope de veille), le canon, la chasse d'eau, le sillage de vos torpilles (jour/mer calme). Ce qui vous protège :</p>
 <ul>
 <li><b>Silence total</b> (bouton) : machines au minimum, équipage muet.</li>
-<li><b>La couche thermique</b> (ligne COUCHE au pilotage, 90-170 m selon la patrouille) : plonger <b>dessous</b> aveugle l'Asdic.</li>
+<li><b>La couche thermique</b> (trait bleu du manomètre, 90 à 170 m selon la patrouille) : plonger <b>dessous</b> (bouton Profond) gêne fortement l'Asdic.</li>
 <li><b>L'immobilité</b> : un bateau stoppé se confond avec le fond.</li>
 <li><b>La nuit</b> — surtout <b>sans lune</b> ; la pleine lune vous trahit.</li>
 <li><b>Le gros temps</b> : mer forte = Asdic et veilleurs dégradés (mais votre optique aussi).</li>
 <li><b>Glaces et épaves</b> : à proximité, leurs échos masquent les vôtres.</li>
-<li><b>Périscope d'attaque</b> (bouton Attaque/Veille) : fin et discret, champ 36°. Le périscope de <b>veille</b> voit large (52°) et mieux la nuit, mais son tube est voyant.</li>
+<li><b>Périscope d'attaque</b> (bouton Attaque/Veille) : fin, donc discret. Le périscope de <b>veille</b> voit plus large et mieux la nuit, mais son tube est voyant.</li>
 </ul>
 
 <h2 id="armes">5. Armes</h2>
 <h3>Torpilles (4 tubes + réserve)</h3>
 <p>Deux façons de tirer :</p>
 <ul>
-<li><b>À la proue</b> : alignez la marque PROUE sur la cible ; quand « SOLUTION DE TIR » passe au vert (clic + vibration), <span class="k">FEU</span>.</li>
-<li><b>Au TDC</b> : touchez un navire au périscope pour le verrouiller — la carte trace la <b>route de la torpille</b> (vert) et la <b>position future de la cible</b> (ambre). Tir en anticipation, même cible non alignée.</li>
+<li><b>À la proue</b> : amenez la proue sur la cible, puis <span class="k">Feu</span> quand la solution passe au vert.</li>
+<li><b>Au calculateur (TDC)</b> : touchez un navire au périscope, ou <span class="k">Viser</span>. La carte trace la <b>route de la torpille</b> (vert) et la <b>position future de la cible</b> (ambre). Tir en anticipation, même cible non alignée.</li>
 </ul>
-<p><span class="k">Salve</span> tire 2 torpilles en éventail (ou une <b>T5 acoustique</b> si achetée : elle poursuit l'escorte la plus proche). Défauts historiques possibles : percuteur défectueux, explosion prématurée. Portée 3 200 m.</p>
+<p><span class="k">Salve</span> tire tous les tubes parés en éventail serré (ou une <b>T5 acoustique</b> si achetée : elle poursuit l'escorte la plus proche). Comme à l'époque, certaines ratent : environ une sur sept explose trop tôt ou ne se déclenche pas. Portée 3 200 m.</p>
 <div class="box">Un navire torpillé coule souvent <b>lentement</b> (il stoppe, gîte, brûle — « EN PERDITION ») : le tonnage n'est crédité qu'au naufrage. Achevez-le (2<sup>e</sup> torpille, canon) ou attendez… pendant que les escortes vous cherchent. ~1 fois sur 3 : coup fatal immédiat.</div>
 <h3>Canon de 88 mm</h3>
-<p><span class="k">Canon</span> (60 obus) : en <b>surface</b>, cible ≤ 1 600 m, précision selon la distance. 4-6 obus coulent un cargo. Très bruyant. Détruit aussi les infrastructures portuaires.</p>
+<p><span class="k">Canon</span> (sur les onglets autres que Périscope, 60 obus) : en <b>surface</b>, cible ≤ 1 600 m, précision selon la distance. 4-6 obus coulent un cargo. Très bruyant. Détruit aussi les infrastructures portuaires.</p>
 <h3>Leurre Bold</h3>
 <p><span class="k">Leurre</span> (4) : en plongée, largue un rideau de bulles — l'Asdic ennemi accroche le <b>faux écho</b> ~40 s. Larguez, virez, coupez tout.</p>
 <h3>Mines</h3>
@@ -134,11 +121,11 @@
 <div class="box">Méfiez-vous des <b>baleines</b> : elles chantent comme un contact faible. En approchant, l'opérateur tranche. Pendant une chasse, une baleine proche peut même capter l'écho Asdic à votre place.</div>
 
 <h2 id="survie">7. Survivre au grenadage</h2>
-<p>Les grenades sont réglées sur votre <b>profondeur estimée au largage</b> (paliers 15-210 m) et mettent du temps à couler (~5 m/s). Les dégâts dépendent surtout de l'<b>écart</b> entre votre profondeur réelle et la profondeur d'éclatement.</p>
+<p>Les grenades sont réglées sur votre <b>profondeur estimée au largage</b> et mettent du temps à couler. À 1×, à 4× ou à 8×, elles vous laissent le même temps pour réagir. Les dégâts dépendent surtout de l'<b>écart</b> entre votre profondeur réelle et la profondeur d'éclatement.</p>
 <ul>
-<li>Dès les « plouf » : <b>changez de profondeur</b> (40-50 m d'écart = presque rien) <b>et de cap</b>.</li>
+<li>Vous entendez le <b>déclic</b> du détonateur, puis l'explosion. Dès les « plouf » : <b>changez de profondeur</b> (40-50 m d'écart = presque rien) <b>et de cap</b>.</li>
 <li>Les escortes chassent <b>en équipe</b> : le tueur fonce, le pointeur tient le contact à 850 m et pingue. Elles <b>anticipent votre route</b> — ne fuyez jamais droit.</li>
-<li>Contact perdu ≠ partie gagnée : elles <b>quadrillent</b> 60-120 s. Silence, immobilité, couche, leurre.</li>
+<li>Contact perdu ne veut pas dire sauvé : elles <b>quadrillent</b> encore. Silence, immobilité, couche, leurre.</li>
 <li>Réparations : aux Postes, <b>priorisez</b> (voie d'eau ? incendie ?). Blessés et moral bas ralentissent l'équipe.</li>
 </ul>
 
@@ -158,7 +145,7 @@
 <li><b>Metox</b> (chantier) : alerte radar quand un avion approche, même en plongée.</li>
 <li><b>CVE</b> (porte-avions d'escorte, fin de guerre) : aviation quasi permanente tant qu'il flotte — 14 000 t à qui le coule.</li>
 <li><b>CAM-ship</b> : certains convois catapultent un unique chasseur quand vous êtes démasqué.</li>
-<li>Réflexe : <b>⚡ Plongée</b>. Sous 6 m, l'avion ne vous entend plus — et vous non plus.</li>
+<li>Réflexe : <b>Plongée</b>. Sous 6 m, l'avion ne vous entend plus — et vous non plus.</li>
 </ul>
 
 <h2 id="scenarios">10. Les 15 scénarios</h2>
@@ -169,7 +156,7 @@
 <tr><td class="a">Convoi de l'Atlantique</td><td>Le classique : gros convoi escorté. Approche à l'hydrophone, attaque de nuit.</td></tr>
 <tr><td class="a">Meute (Rudeltaktik)</td><td>2 U-Boots alliés attaquent avec vous. Profitez de leurs diversions ; seul votre tonnage compte.</td></tr>
 <tr><td class="a">Paukenschlag</td><td>Côte américaine 1942, villes éclairées, cargos feux allumés, aucune défense… au début. Le paradis des as.</td></tr>
-<tr><td class="a">Survivre</td><td>3 escortes sur vous, aviation en l'air : tenez 15 min réelles. Tout votre arsenal défensif, d'un coup.</td></tr>
+<tr><td class="a">Survivre</td><td>3 escortes sur vous, aviation en l'air : tenez 10 min réelles, puis rentrez. Tout votre arsenal défensif, d'un coup.</td></tr>
 <tr><td class="a">Mouillage de mines</td><td>Poser 8 mines dans le chenal (8-40 m, lent), un patrouilleur rôde. Une victime saute plus tard (+5 200 t).</td></tr>
 <tr><td class="a">Attaque de port</td><td>Rade de nuit : navires au mouillage, dépôt de carburant (explosion en chaîne), grues — au canon, sous le feu de la batterie côtière.</td></tr>
 <tr><td class="a">Golfe du Saint-Laurent</td><td>Chenal fluvial, fond 30-60 m (pas de couche !), courant, trafic sans escorte, aviation. Terrain mortel, proies faciles.</td></tr>
@@ -178,11 +165,11 @@
 <tr><td class="a">Vache à lait</td><td>Rallier le U-tanker, 60 s à couple en surface : ravitaillement complet (torpilles, gazole, air…). Avions très fréquents — Enigma est lu. Puis un convoi arrive.</td></tr>
 <tr><td class="a">Duel au mort</td><td>Un destroyer vous traque d'emblée. Le tuer ou mourir.</td></tr>
 <tr><td class="a">Biber</td><td>Sous-marin de poche : 1 torpille, 20 m max, air ×4. Un cargo au mouillage. Une chance.</td></tr>
-<tr><td class="a">Prüfstand XII 🔒</td><td>Débloqué à 100 000 t : remorquer le conteneur V2 (vitesse Lente) au point de tir, surface 2 min, lancement. Prime 15 000 t.</td></tr>
+<tr><td class="a">Prüfstand XII</td><td>Débloqué à 100 000 t : remorquer le conteneur V2 (vitesse Lente) au point de tir, surface 2 min, lancement. Prime 15 000 t.</td></tr>
 </table>
 
 <h2 id="campagne">11. La campagne 1940-1945</h2>
-<p>Le bouton <b class="k">⚔ CAMPAGNE</b> en tête du menu. Vous démarrez en <b>1940</b> ; chaque <b>2 patrouilles réussies</b>, la guerre avance d'un an — et la technologie alliée avec :</p>
+<p>Le bouton <b class="k">Campagne</b>, en tête du menu. Vous démarrez en <b>1940</b> ; toutes les <b>2 patrouilles réussies</b>, la guerre avance d'un an — et la technologie alliée avec :</p>
 <table>
 <tr><th>Année</th><th>Conditions</th></tr>
 <tr><td>1940</td><td>« Le Temps heureux » : Asdic court, escortes lentes, <b>aucun avion</b>.</td></tr>
@@ -191,21 +178,22 @@
 <tr><td>1943</td><td>Le tournant : Leigh Light, escortes +1 nd, CVE possibles, quadrillages longs.</td></tr>
 <tr><td>1944-45</td><td>« La mer est à eux » : Asdic 2 600 m, escortes +2 nd, aviation omniprésente.</td></tr>
 </table>
-<p><b class="r">La mort termine la campagne</b> à votre année (« Fin de carrière, 1943 »). Traverser les 12 patrouilles : 🏁 victoire. Le tonnage alimente la carrière et le chantier normalement.</p>
+<p><b>Une patrouille réussit</b> si vous avez rempli l'objectif ou coulé au moins un navire avant de rentrer. Rentrer bredouille ne fait plus avancer la guerre.</p>
+<p><b class="r">La mort termine la campagne</b> à votre année (« Fin de carrière, 1943 »). Survivre aux 12 patrouilles, c'est la victoire. Le tonnage alimente la carrière et le chantier normalement.</p>
 
 <h2 id="chantier">12. Le chantier naval</h2>
-<p>Bouton <span class="k">⚙ Chantier</span> (menu ou fin de patrouille). Votre crédit = tonnage de carrière − déjà dépensé. Les achats sont permanents :</p>
+<p>Bouton <span class="k">Chantier</span> (menu ou fin de patrouille). Votre crédit = tonnage de carrière − déjà dépensé. Les achats sont permanents, mais un équipement ne monte à bord qu'à partir de <b>son année</b> : pas de T5 en 1940.</p>
 <table>
 <tr><th>Amélioration</th><th>Coût</th><th>Effet</th></tr>
-<tr><td>Hydrophones perfectionnés</td><td>18 000 t</td><td>Portée +25 %, relèvements bien plus précis.</td></tr>
-<tr><td>Détecteur Metox</td><td>20 000 t</td><td>Alerte radar avion, même en plongée.</td></tr>
-<tr><td>Batteries améliorées</td><td>20 000 t</td><td>Autonomie électrique +35 %, recharge +30 %.</td></tr>
-<tr><td>Torpilles FaT</td><td>25 000 t</td><td>Un tir sans solution serpente dans le convoi.</td></tr>
-<tr><td>Type IX</td><td>30 000 t</td><td>+6 torpilles de réserve, gazole −30 %.</td></tr>
-<tr><td>Coque renforcée</td><td>35 000 t</td><td>Écrasement à 240 m, grenades −15 %.</td></tr>
-<tr><td>Schnorchel</td><td>45 000 t</td><td>Recharge et ventile à l'immersion périscopique.</td></tr>
-<tr><td>Revêtement Alberich</td><td>50 000 t</td><td>Échos Asdic ennemis amortis (~40 %).</td></tr>
-<tr><td>Torpille acoustique T5</td><td>60 000 t</td><td>Salve = torpille qui poursuit l'escorte.</td></tr>
+<tr><td>Hydrophones perfectionnés <span class="d">(1940)</span></td><td>18 000 t</td><td>Portée +25 %, relèvements bien plus précis.</td></tr>
+<tr><td>Détecteur Metox <span class="d">(1942)</span></td><td>20 000 t</td><td>Alerte radar avion, même en plongée.</td></tr>
+<tr><td>Batteries améliorées <span class="d">(1940)</span></td><td>20 000 t</td><td>Autonomie électrique +35 %, recharge +30 %.</td></tr>
+<tr><td>Torpilles FaT <span class="d">(1943)</span></td><td>25 000 t</td><td>Un tir sans solution serpente dans le convoi.</td></tr>
+<tr><td>Type IX <span class="d">(1940)</span></td><td>30 000 t</td><td>+6 torpilles de réserve, gazole −30 %.</td></tr>
+<tr><td>Coque renforcée <span class="d">(1941)</span></td><td>35 000 t</td><td>Écrasement à 240 m, grenades −15 %.</td></tr>
+<tr><td>Schnorchel <span class="d">(1944)</span></td><td>45 000 t</td><td>Recharge et ventile à l'immersion périscopique.</td></tr>
+<tr><td>Revêtement Alberich <span class="d">(1944)</span></td><td>50 000 t</td><td>Échos Asdic ennemis amortis (~40 %).</td></tr>
+<tr><td>Torpille acoustique T5 <span class="d">(1943)</span></td><td>60 000 t</td><td>Le bouton Salve lance une torpille qui poursuit l'escorte.</td></tr>
 </table>
 
 <h2 id="missions">13. Ordres du BdU &amp; événements</h2>
@@ -214,11 +202,13 @@
 
 <h2 id="carriere">14. Carrière, journal, sauvegarde</h2>
 <ul>
-<li><b>Carrière</b> : tonnage cumulé → grades et médailles ; statistiques (plus long tir, grenades essuyées, meilleure patrouille) au <span class="k">📖 Journal</span>.</li>
-<li><b>Journal de quart</b> (📜 sur la carte) : tous les messages de la patrouille, horodatés.</li>
-<li><b>Sauvegarde automatique</b> toutes les ~4 s : « ▶ Reprendre la patrouille » au menu, même après fermeture.</li>
-<li><b>⚓ Rentrer à la base</b> : clôt la patrouille, crédite le tonnage, compte une patrouille.</li>
-<li><b>↺ Réinit.</b> (menu) : efface tout — carrière, journal, chantier, campagne, sauvegarde — avec confirmation.</li>
+<li><b>Carrière</b> : tonnage cumulé → grades et médailles ; statistiques (plus long tir, grenades essuyées, meilleure patrouille) au <span class="k">Journal</span> du menu.</li>
+<li><b>Journal de quart</b> (onglet Carte) : tous les messages de la patrouille, horodatés.</li>
+<li><b>Sauvegarde automatique</b> toutes les ~4 s : « Reprendre la patrouille » au menu, même après fermeture.</li>
+<li><b>Rentrer</b> (Carte) : clôt la patrouille, crédite le tonnage, compte une patrouille.</li>
+<li><b>Exporter</b> (Options) : crée un fichier à garder ou à s'envoyer. <b>Importer</b> le relit, sur un autre téléphone ou dans l'appli Android.</li>
+<li><b>Mise à jour</b> : l'appli cherche seule au démarrage et au retour, jamais pendant une patrouille. Bouton dans Options.</li>
+<li><b>Réinitialiser</b> (menu) : efface tout — carrière, journal, chantier, campagne, sauvegarde — avec confirmation.</li>
 </ul>
 
 <h2 id="tactiques">15. Dix conseils de vieux loup</h2>
@@ -227,7 +217,7 @@
 <li>2. <b>Approchez à l'hydrophone</b>, périscope d'attaque, quelques secondes d'observation, et replongez.</li>
 <li>3. <b>Le pétrolier d'abord</b> (9-12 000 t), le transport si le BdU l'ordonne.</li>
 <li>4. Après le tir, <b>plongez sous la couche et changez de cap</b> — une escorte remontera votre sillage.</li>
-<li>5. Sous grenadage : <b>ploufs = changez de profondeur</b>, franchement.</li>
+<li>5. Sous grenadage : <b>plouf, changez de profondeur</b>, franchement.</li>
 <li>6. Le <b>leurre Bold</b> + machines stoppées, c'est une seconde vie. Vous en avez quatre.</li>
 <li>7. <b>Gérez le gazole comme votre vie</b> : « Rapide » est un luxe, la plongée est gratuite.</li>
 <li>8. Ne faites jamais surface sous un ciel qui a porté un avion il y a moins de deux minutes.</li>
@@ -235,9 +225,9 @@
 <li>10. Le tonnage ne sert à rien par 300 m de fond. <b>Savoir rompre le combat est la première vertu du commandant.</b></li>
 </ul>
 
-<h2 id="nouveau">16. Nouveautés</h2>
+<h2 id="nouveau">16. Briefing, passerelle, distinctions, options</h2>
 <h3>Accueil &amp; briefing</h3>
-<p>L'écran d'accueil regroupe : reprise de patrouille, <b>campagne</b>, <b>défi du jour</b>, difficulté, puis les missions par famille (Convois, Opérations spéciales, Épreuves). La lettre sur chaque carte est votre <b>meilleure note</b>. Choisir une mission ouvre le <b>télégramme du BdU</b> avec les conditions réelles tirées (heure, météo, visibilité, lune, couche) : touchez <span class="k">⚓ Appareiller</span>.</p>
+<p>L'écran d'accueil regroupe : reprise de patrouille, <b>campagne</b>, <b>défi du jour</b>, difficulté, puis les missions par famille (Convois, Opérations spéciales, Épreuves). La lettre sur chaque carte est votre <b>meilleure note</b>. Choisir une mission ouvre le <b>télégramme du BdU</b> avec les conditions réelles tirées (heure, météo, visibilité, lune, couche) : touchez <span class="k">Appareiller</span>.</p>
 <h3>Défi du jour</h3>
 <p>Même tirage pour tous les joueurs, toute la journée : un scénario, une météo imposée et un handicap (torpilles capricieuses, escorte renforcée, réserve réduite, Asdic de 1943…). Votre meilleur score du jour s'affiche au menu.</p>
 <h3>Chronomètre de torpille</h3>
@@ -245,21 +235,26 @@
 <h3>Manuel de reconnaissance</h3>
 <p>Chaque navire a un nom et une classe (Liberty, pétrolier T2, corvette Flower, destroyer Town…). Au TDC, la fiche affiche nom, classe, tonnage, vitesse maximale et l'estimation cap / vitesse / distance. Le Kriegstagebuch garde les noms des navires coulés.</p>
 <h3>Passerelle (UZO)</h3>
-<p>En surface, l'onglet Périscope devient les <b>jumelles de passerelle</b> : pas besoin de hisser le périscope, TDC utilisable — l'attaque de surface nocturne des meutes. La bande de relèvements en haut indique la proue (rouge), la cible TDC (vert) et l'écoute hydrophone (cyan).</p>
+<p>En surface, l'onglet Périscope devient les <b>jumelles de passerelle</b> : pas besoin de hisser le périscope, TDC utilisable — l'attaque de surface nocturne des meutes. </p>
 <h3>Manœuvre des navires</h3>
-<p>Les navires virent désormais à des vitesses réalistes : environ 1°/s pour un cargo (un quart de tour ≈ 25 s réelles), moins pour un pétrolier, 3°/s pour une escorte, avec un temps de réponse de la barre. Les convois zigzaguent par bordées de plusieurs minutes : une solution de tir reste valable plus longtemps, mais une alerte déclenche une lente et inexorable manœuvre d'évitement.</p>
+<p>Les navires virent à des vitesses réalistes : environ 1°/s pour un cargo (un quart de tour ≈ 25 s réelles), moins pour un pétrolier, 3°/s pour une escorte, avec un temps de réponse de la barre. Les convois zigzaguent par bordées de plusieurs minutes : une solution de tir reste valable plus longtemps, mais une alerte déclenche une lente et inexorable manœuvre d'évitement.</p>
 <h3>Naufrages, fuyards et visibilité</h3>
-<p>Un navire ne disparaît plus d'un coup : chaque naufrage, même foudroyant, se joue à l'écran pendant 15 à 20 s (gîte, proue qui se dresse, bulles, fumée). Un fuyard reste visible tant que la veille peut le voir ou l'entendre ; à l'arrivée d'un nouveau convoi, les survivants du précédent s'éloignent sous vos yeux. Le crépuscule et l'aube assombrissent ou éclairent peu à peu, et brouillard ou grain montent en une à deux minutes.</p>
+<p>Chaque naufrage, même foudroyant, se joue à l'écran pendant 15 à 20 s (gîte, proue qui se dresse, bulles, fumée). Un fuyard reste visible tant que la veille peut le voir ou l'entendre ; à l'arrivée d'un nouveau convoi, les survivants du précédent s'éloignent sous vos yeux. Le crépuscule et l'aube assombrissent ou éclairent peu à peu, et brouillard ou grain montent en une à deux minutes.</p>
 <h3>Équipage</h3>
 <p>Les rapports portent l'étiquette de leur auteur : FUNKER (radio), HORCHER (hydrophone), L.I. (chef mécanicien), I.W.O. (torpilles), VEILLE, OB.STM. (navigation). Leur activité apparaît aux Postes.</p>
 <h3>Notes &amp; distinctions</h3>
-<p>Chaque patrouille reçoit une note (S, A, B, C, D) : objectif rempli, économie de torpilles, discrétion (grenadages essuyés), état de la coque, tonnage. <b>32 distinctions</b> sont à gagner (★ au menu) : Premier sang, Coup double, Sous la couche, Statue de sel, Scapa Flow, Ritterkreuz…</p>
+<p>Chaque patrouille reçoit une note (S, A, B, C, D) : objectif rempli, économie de torpilles, discrétion (grenadages essuyés), état de la coque, tonnage. <b>32 distinctions</b> sont à gagner (menu, Distinctions) : Premier sang, Coup double, Sous la couche, Statue de sel, Scapa Flow, Ritterkreuz…</p>
+<h3>Difficulté</h3>
+<p><b>Recrue</b> : escortes à l'oreille dure, grenades moins précises. <b>Officier</b> : l'équilibre. <b>As</b> : on vous repère vite et les grenades tombent juste.</p>
+<h3>Voix allemandes</h3>
+<p>Les ordres et les cris de l'équipage sont en allemand, sous-titrés en français. Leur ton change avec la situation : calme en route, murmuré sous l'Asdic, crié sous les grenades. Une phrase dont l'enregistrement manque s'affiche seulement au journal.</p>
 <h3>Options</h3>
-<p><b>Messages à l'écran</b> : Complets, Courts (une ligne) ou Journal seul (seules les alertes critiques s'affichent). <b>Toucher un message l'efface</b> sans rien déclencher dessous ; tout reste dans le 📜 journal de quart.</p>
+<p><b>Messages à l'écran</b> : Complets, Courts (une ligne) ou Journal seul (seules les alertes critiques s'affichent). <b>Toucher un message l'efface</b> sans rien déclencher dessous ; tout reste dans le journal.</p>
 <p>Volumes séparés (ambiances, effets, voix), vibrations, éclairage rouge de nuit, messages en grand, compression ×16, aides tactiques (ligne de tir TDC, conseil « barre à… »).</p>
-<p class="d" style="margin-top:30px;border-top:1px solid #1c241e;padding-top:12px">
-U-Boot — Chasse en Atlantique · guide établi pour la build v76 · Gute Jagd, Herr Kaleun.</p>
+<p class="d">
+U-Boot — Chasse en Atlantique · guide de la version 1.0.0 · Gute Jagd, Herr Kaleun.</p>
 <a class="top" href="#haut">▲ retour au sommaire</a>
+<a class="top" href="./index.html">Retour au jeu</a>
 </main>
 </body>
 </html>

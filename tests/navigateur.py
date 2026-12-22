@@ -1,0 +1,55 @@
+"""Tests dans un vrai navigateur : python3 tests/navigateur.py [dossier de captures]"""
+import sys,json,subprocess,time,os,threading,http.server,functools
+from playwright.sync_api import sync_playwright
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=sys.argv[1] if len(sys.argv)>1 else '/tmp/captures'; os.makedirs(D,exist_ok=True)
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(s): s.send_header("Cache-Control","no-store"); super().end_headers()
+    def log_message(s,*a): pass
+class S(http.server.ThreadingHTTPServer): allow_reuse_address=True
+def serveur(d,port):
+    s=S(("",port),functools.partial(H,directory=d)); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+ko=[]
+def ok(c,t,x=""):
+    print(("  ok  " if c else "ÉCHEC ")+t+(" : "+str(x) if x and not c else ""));  ko.append(t) if not c else None
+LANCER="""([id,x])=>{localStorage.setItem('uboot_tuto','1');const d=__dbg;d.startMission(d.SCENARIOS.find(s=>s.id===id));const G=d.G;G.planeT=1e9;G.air=false;G.sub.depth=G.sub.tDepth=12;eval(x)}"""
+DEB="""()=>{const W=innerWidth,H=innerHeight,r=[];for(const e of document.querySelectorAll('button,.gz .v,.gz .l,#mLab')){if(!e.offsetParent)continue;const b=e.getBoundingClientRect();if(!b.width)continue;const t=(e.textContent||e.id).trim().slice(0,20);if(b.left<-1||b.right>W+1||b.bottom>H+1)r.push('hors écran '+t);if(e.scrollWidth>e.clientWidth+2)r.push('déborde '+t+' '+e.scrollWidth+'>'+e.clientWidth);if(e.tagName=='BUTTON'&&e.id!='ctlGrip'&&(b.height<39.5||b.width<39.5))r.push('petit '+t+' '+Math.round(b.width)+'x'+Math.round(b.height))}return r}"""
+def page(b,w=360,h=760,mob=True,sw="block",port=8301):
+    c=b.new_context(viewport={"width":w,"height":h},device_scale_factor=2 if mob else 1,is_mobile=mob,has_touch=mob,service_workers=sw); pg=c.new_page(); pg.err=[]
+    pg.on("pageerror",lambda e:pg.err.append(str(e))); pg.on("response",lambda r:pg.err.append(f"{r.status} {r.url}") if r.status>=400 else None); pg.goto(f"http://localhost:{port}/index.html?dbg"); pg.wait_for_timeout(600); return c,pg
+def main():
+    serveur(R,8301)
+    with sync_playwright() as p:
+        b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        print("Affichage"); 
+        for nom,w,h,z in (("tel",360,740,1),("tel130",360,740,1.3),("petit",360,640,1),("paysage",800,360,1),("pc",1366,768,1)):
+            c,pg=page(b,w,h,nom!="pc")
+            if z!=1: pg.evaluate("""z=>{const f=L=>{for(const r of L){if(r.cssRules)f(r.cssRules);if(r.style&&r.style.fontSize){const v=r.style.fontSize;r.style.fontSize=/clamp/.test(v)?v.replace(/([\\d.]+)(px|vw)/g,(m,a,u)=>a*z+u):/px/.test(v)?parseFloat(v)*z+'px':v}}};for(const s of document.styleSheets)f(s.cssRules)}""",z)
+            pg.screenshot(path=f"{D}/{nom}_menu.png"); pg.evaluate(LANCER,["atlantic",""])
+            for v in ("cockpit","peri","map","comms"):
+                pg.click(f'.tab[data-v={v}]'); pg.wait_for_timeout(300); pg.screenshot(path=f"{D}/{nom}_{v}.png"); r=[x for x in pg.evaluate(DEB) if not (v=="comms" and "hors écran" in x)]
+                ok(not r,f"{nom} {v} : rien ne déborde",r[:6]); hh=pg.evaluate("document.querySelector('#stage').clientHeight"); ok(hh>=200,f"{nom} {v} : vue d'au moins 200 px",hh)
+            ok(not pg.err,f"{nom} : aucune erreur",pg.err[:3]); c.close()
+        print("Périscope"); c,pg=page(b); pg.evaluate(LANCER,["wolf","G.contacts=[];G.sub.depth=G.sub.tDepth=30"]); pg.click('.tab[data-v=peri]')
+        pg.wait_for_timeout(300); ok(pg.is_visible("#periHint"),"le bouton « hisser » est au milieu de la vue"); pg.click("#periHint"); pg.wait_for_timeout(3200)
+        ok(pg.evaluate("G.sub.periUp&&G.sub.peri>.9&&G.sub.depth<14"),"un seul geste depuis 30 m : le périscope est hissé",pg.evaluate("[G.sub.depth,G.sub.peri]")); ok(not pg.is_visible("#periHint"),"la vue s'ouvre"); c.close()
+        print("Veille et son"); c,pg=page(b); pg.mouse.click(180,300); pg.evaluate(LANCER,["wolf",""]); pg.wait_for_timeout(1500)
+        t=pg.evaluate("AC.state"); pg.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}"); pg.wait_for_timeout(500)
+        ok(t=="running" and pg.evaluate("AC.state")=="suspended","le son s'arrête écran éteint",[t,pg.evaluate("AC.state")]); q=pg.evaluate("G.t"); pg.wait_for_timeout(400); ok(pg.evaluate("G.t")==q,"le jeu s'arrête aussi")
+        ok(pg.evaluate("sndOK")==pg.evaluate("SND_TOTAL"),"tous les sons sont chargés",pg.evaluate("[sndOK,SND_TOTAL]")); c.close()
+        print("Bouton Retour"); c,pg=page(b); pg.mouse.click(5,5); pg.evaluate(LANCER,["wolf",""]); pg.click('.tab[data-v=map]'); pg.go_back(); pg.wait_for_timeout(200); ok(pg.evaluate("document.body.dataset.vue")=="cockpit","Retour ramène au pilotage")
+        pg.go_back(); pg.wait_for_timeout(200); ok(pg.is_visible("#ask"),"Retour demande avant de quitter"); pg.click("#askYes"); pg.wait_for_timeout(300); ok(pg.is_visible(".go.resume"),"la patrouille est gardée"); c.close()
+        print("Carrière"); c,pg=page(b); pg.evaluate("localStorage.setItem('uboot_career',JSON.stringify({patrols:7,tonnage:54321}));localStorage.setItem('autre_appli','x')"); t=pg.evaluate("sauvegarde.faire()")
+        pg.evaluate("localStorage.setItem('uboot_career','{}')"); pg.evaluate("t=>sauvegarde.poser(sauvegarde.lire(t))",t); ok(pg.evaluate("loadCareer().tonnage")==54321 and pg.evaluate("localStorage.getItem('autre_appli')")=="x","export puis import, sans toucher aux autres applis")
+        ok(pg.evaluate("()=>{try{sauvegarde.lire('{\"jeu\":\"autre\"}');return false}catch(e){return true}}"),"un mauvais fichier est refusé")
+        pg.evaluate("localStorage.setItem('uboot_patrol','{\"patrolTons\":0}')"); pg.reload(); pg.wait_for_timeout(700); ok(pg.locator("#scenList button").count()>10,"une sauvegarde abîmée ne vide plus le menu"); ok(pg.evaluate("loadCareer().tonnage")==54321,"la carrière est intacte"); c.close()
+        b.close()
+        print("Hors ligne et mise à jour"); import shutil; W="/tmp/uboot-sw"; shutil.rmtree(W,ignore_errors=True); shutil.copytree(R,W,ignore=shutil.ignore_patterns('.git','node_modules','android')); s=serveur(W,8302); b=p.chromium.launch()
+        c=b.new_context(viewport={"width":360,"height":740}); pg=c.new_page(); pg.goto("http://localhost:8302/version.json"); pg.evaluate("caches.open('odyssee-v1').then(c=>c.put('/x',new Response('d')))"); pg.goto("http://localhost:8302/index.html?dbg"); pg.wait_for_timeout(5000)
+        pg.evaluate(LANCER,["wolf",""]); pg.wait_for_timeout(300); v=json.load(open(W+"/version.json"))["version"]; n="99.0.0"
+        for f in ("sw.js","js/base.js"): t=open(f"{W}/{f}").read().replace(f'VERSION="{v}"',f'VERSION="{n}"'); open(f"{W}/{f}","w").write(t)
+        pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); pg.wait_for_timeout(3500); ok(pg.evaluate("G&&G.running")==True and pg.evaluate("VERSION")==v,"une mise à jour ne coupe pas la patrouille"); ok(not pg.locator("#bandeauMaj").count(),"pas de bandeau pendant la patrouille")
+        pg.evaluate("()=>{savePatrol();versMenu()}"); pg.wait_for_timeout(300); ok(pg.is_visible("#bandeauMaj"),"le bandeau attend au menu"); pg.click("#bandeauMaj"); pg.wait_for_timeout(2500); ok(pg.evaluate("VERSION")==n,"la nouvelle version démarre",pg.evaluate("VERSION")); ok(pg.is_visible(".go.resume"),"la patrouille est toujours là")
+        k=pg.evaluate("caches.keys()"); ok("odyssee-v1" in k,"les autres applis gardent leurs copies",k); pg.wait_for_timeout(1500); s.shutdown(); s.server_close(); pg.reload(); pg.wait_for_timeout(2500); ok(pg.evaluate("sndOK===SND_TOTAL"),"hors ligne, sons compris",pg.evaluate("sndOK"))
+        pg.goto("http://localhost:8302/guide.html"); ok("Guide" in pg.title(),"le guide s'ouvre hors ligne"); pg.goto("http://localhost:8302/index.html"); ok("Guide" not in pg.title(),"et ne remplace pas le jeu"); b.close()
+    print(f"\n{len(ko)} échec(s)"); sys.exit(1 if ko else 0)
+if __name__=="__main__": main()

@@ -1,61 +1,19 @@
-const CACHE = "uboot-v76";
-// Precache ONLY the shell. Never include files that might 404 (e.g. sounds) —
-// a single missing file would make addAll() reject and block the whole update.
-const SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-512-maskable.png"
-];
-
-self.addEventListener("install", e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    // allSettled → one missing asset can't abort the install
-    await Promise.allSettled(SHELL.map(u => c.add(u)));
-    await self.skipWaiting();
-  })());
+const VERSION="1.0.0";
+const CACHE="uboot-"+VERSION, SONS_CACHE="uboot-sons-1";       // SONS_CACHE : à augmenter seulement si des sons changent
+const COEUR=["./","./index.html","./guide.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./css/style.css","./polices/barlow-600.woff2","./polices/barlow-700.woff2",
+  ...["capacitor","sons-liste","base","son","monde","partie","commandes","simulation","navires","poste","carte","decor","periscope","postes","boucle","carriere","maj","menus"].map(n=>"./js/"+n+".js")];
+// chaque version est complète et cohérente : tout vient de son propre cache
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(COEUR.map(u=>new Request(u,{cache:"reload"}))))));
+// ne JAMAIS toucher aux caches des autres applis de chrissorbadere.github.io
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("uboot-")&&n!==CACHE&&n!==SONS_CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener("message",e=>{
+  if(e.data==="activer") self.skipWaiting();
+  if(e.data==="sons") e.waitUntil((async()=>{ const c=await caches.open(SONS_CACHE), t=await (await caches.match("./js/sons-liste.js")||await fetch("./js/sons-liste.js")).text();
+    for(const n of Object.keys(JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1)))){ const u="./sons/"+n+".mp3"; if(!(await c.match(u))) try{ await c.add(u); }catch(x){} } })());
 });
-
-self.addEventListener("activate", e => {
-  e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
-
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-
-  const isNav = req.mode === "navigate" || req.destination === "document";
-
-  if (isNav) {
-    // NETWORK-FIRST for pages: always get the freshest index.html when online.
-    e.respondWith(
-      fetch(req).then(resp => {
-        const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put("./index.html", copy)).catch(() => {});
-        return resp;
-      }).catch(() => caches.match(req).then(h => h || caches.match("./index.html")))
-    );
-    return;
-  }
-
-  // Everything else: stale-while-revalidate (fast, and self-updates in the background).
-  e.respondWith(
-    caches.match(req).then(hit => {
-      const net = fetch(req).then(resp => {
-        if (resp && resp.status === 200) {
-          const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return resp;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
+self.addEventListener("fetch",e=>{
+  const r=e.request, u=new URL(r.url);
+  if(r.method!=="GET"||u.origin!==location.origin||/version\.json$/.test(u.pathname)) return;
+  if(/\.mp3$/.test(u.pathname)) return e.respondWith(caches.open(SONS_CACHE).then(async c=>{ const h=await c.match(r,{ignoreSearch:true}); if(h) return h; const n=await fetch(r); if(n.ok&&n.status===200) c.put(r,n.clone()); return n; }));
+  e.respondWith(caches.open(CACHE).then(async c=>await c.match(r,{ignoreSearch:true})||(r.mode==="navigate"&&!/guide/.test(u.pathname)&&await c.match("./index.html"))||fetch(r)));
 });
