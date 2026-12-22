@@ -1,5 +1,5 @@
-const VERSION="1.0.0";
-const CACHE="uboot-"+VERSION, SONS_CACHE="uboot-sons-1";       // SONS_CACHE : à augmenter seulement si des sons changent
+const VERSION="1.1.0";
+const CACHE="uboot-"+VERSION, SONS_CACHE="uboot-sons-2";       // SONS_CACHE : à augmenter seulement si des sons changent
 const COEUR=["./","./index.html","./guide.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./css/style.css","./polices/barlow-600.woff2","./polices/barlow-700.woff2",
   ...["capacitor","sons-liste","base","son","monde","partie","commandes","simulation","navires","poste","carte","decor","periscope","postes","boucle","carriere","maj","menus"].map(n=>"./js/"+n+".js")];
 // chaque version est complète et cohérente : tout vient de son propre cache

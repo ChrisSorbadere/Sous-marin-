@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- messages ---------- */
 const logEl=$("#log");
-function radioBeep(txt){ if(/BdU|Radio|renseignement|convoi signalé/i.test(txt)) play("morse",.5,false); }
+function radioBeep(txt){ if(/BdU|Radio|renseignement|convoi signalé/i.test(txt)) play("morse",.5,false); if(/^Radio B/.test(txt)) play("enigma",.35,false); }
 /* ---- the crew: every report comes from someone ---- */
 const CREW={
   funker:{tag:"FUNKER", name:"Funkmaat Hofmann", role:"Radio"},
@@ -448,6 +448,7 @@ function toggleTDC(){
     if(dM>visR) continue; if(rel<br){ br=rel; best=c; } }
   if(!best){ say("Aucune cible dans le réticule.","cmd"); return; }
   t.on=true; t.tgt=best; say("TDC : cible acquise.","cmd");
+  { const m=dist(best.x,best.y,s.x,s.y); voix(m>700&&m<900?"ziel800":"ziel"); }
 }
 // keyboard
 addEventListener("keydown",e=>{

@@ -32,7 +32,7 @@ let muted=(()=>{ try{return localStorage.getItem("uboot_mute")==="1";}catch(e){r
 const SECOURS={ explosurf:["explosion_surface"], grenade:["grenade_eau"], coque:["coque_1","coque"], coque_2:["coque_2","coque_1","coque"], mer:["mer_passerelle","mer"],
   helices_escorte:["helices_escorte","helices"], explosion_moyenne:["explosion_moyenne","explosion"], explosion_lointaine:["explosion_lointaine","explosion"], enigma:["enigma","morse"] };
 const son=k=>{ for(const n of (SECOURS[k]||[k])) if(SND[n]) return n; return null; };
-const CIBLE=n=>/^vx_/.test(n)?-14:/^(klaxon|sonar)$/.test(n)?-15:/^(explosion|torpille_impact)$/.test(n)?-12:/^(diesel|electrique|mer|mer_passerelle|helices|helices_escorte|ambiance|ambiance_silence|ressac|tempete)$/.test(n)?-20:-16;
+const CIBLE=n=>/^vx_/.test(n)?-14:/^(klaxon|sonar)$/.test(n)?-15:/^(explosion|torpille_impact)(_b)?$/.test(n)?-12:/^(diesel|electrique|mer|mer_passerelle|helices|helices_escorte|ambiance|ambiance_silence|ressac|tempete)$/.test(n)?-20:-16;
 function gainDe(n){ const m=SONS[n]; if(!m) return 1; return Math.min(Math.pow(10,(CIBLE(n)-m[0])/20), Math.pow(10,(3-m[1])/20), 5); }
 const SND_TOTAL=Object.keys(SONS).length;
 function updateSndStat(){
@@ -96,8 +96,10 @@ addEventListener("pointerdown",()=>audio());
 function vibrate(p){ if(muted||!OPT.vib||!navigator.vibrate||document.hidden) return; try{ navigator.vibrate(p); }catch(e){} }
 // d'où vient le son, vu du sous-marin : -1 bâbord, +1 tribord
 function cote(o){ if(!o||!G||!G.sub) return 0; return clamp(Math.sin(norm(angTo(G.sub.x,G.sub.y,o.x,o.y)-G.sub.hdg)),-1,1)*0.85; }
+const altern={};
 function play(name,vol,wet,rate,ou){
-  const ac=audio(), nom=son(name); if(!ac||!nom||document.hidden) return false;
+  const ac=audio(); let nom=son(name); if(!ac||!nom||document.hidden) return false;
+  if(SND[nom+"_b"]&&(altern[nom]=!altern[nom])) nom+="_b";      // deux enregistrements : un sur deux
   const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=SND[nom]; if(rate) s.playbackRate.value=rate;
   g.gain.value=(vol==null?1:vol)*gainDe(nom); s.connect(g); let out=g;
   if(ou&&ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.value=cote(ou); g.connect(p); out=p; }
@@ -134,25 +136,27 @@ const VOIX={
   entfernt:[2,"Er wandert aus... er wandert aus.","Il s'éloigne… il s'éloigne.",40], ortung:[3,"Ortung! Er hat uns.","Asdic ! Il nous tient.",40], fertig:[2,"Rohr eins bis vier... fertig.","Tubes un à quatre… parés.",40], tiefe:[2,"Hundertachtzig Meter... zweihundert... zweihundertzehn...","180 mètres… 200… 210…",60],
   haelt:[2,"Sie hält... sie hält.","Elle tient… elle tient.",50], schlechteluft:[2,"Herr Kaleun... die Luft wird schlecht.","Commandant… l'air devient mauvais.",90], batterie:[2,"Batterie ist fast leer, Herr Kaleun.","Batterie presque vide, commandant.",90],
   alarm:[5,"ALARM! Einsteigen! Fluten!","ALARME ! Tous en bas ! Remplissez !",4], los:[4,"Rohr eins... LOS!","Tube un… FEU !",2], salve:[4,"Viererfächer... LOS!","Gerbe de quatre… FEU !",4], auftauchen:[4,"Auftauchen! Anblasen!","Surface ! Chassez partout !",6], flugzeug:[5,"FLUGZEUG! Backbord achteraus!","AVION ! Bâbord arrière !",12],
-  vorne:[3,"Alle Mann voraus!","Tout le monde à l'avant !",30], hart:[3,"Hart Backbord! Beide äußerste Kraft!","À gauche toute ! En avant toutes !",30], wabos:[5,"WASSERBOMBEN!","GRENADES !",9], wassereinbruch:[4,"Wassereinbruch im Dieselraum!","Voie d'eau aux diesels !",20], feuer:[4,"Feuer im E-Maschinenraum!","Feu aux moteurs électriques !",20],
-  schaden:[2,"Schadensmeldung.","Rapport d'avaries.",40], durchsacken:[4,"Boot sackt durch! Ich kann es nicht halten!","On s'enfonce ! Je ne le tiens plus !",40], panik:[1,"Ruhig, Junge... ruhig.","Du calme, petit… du calme.",60], treffer:[4,"TREFFER!","TOUCHÉ !",2], sinkt:[2,"Er sinkt.","Il coule.",12], fehlschuss:[2,"Zeit ist um... Fehlschuss.","Temps écoulé… raté.",6]
+  vorne:[3,"Alle Mann voraus!","Tout le monde à l'avant !",30], hart:[3,"Hart Backbord! Beide äußerste Kraft!","À gauche toute ! En avant toutes !",30], wabos:[5,"WASSERBOMBEN!","GRENADES !",9], wassereinbruch:[4,"Wasser im Maschinenraum, Pumpen ausgefallen!","De l'eau aux machines, les pompes ont lâché !",45], feuer:[4,"Feuer!","Feu à bord !",20],
+  schaden:[2,"Schadensmeldung.","Rapport d'avaries.",40], durchsacken:[4,"Boot sackt durch! Ich kann es nicht halten!","On s'enfonce ! Je ne le tiens plus !",40], panik:[1,"Ruhig bleiben.","Restez calmes.",60], treffer:[4,"Treffer! Wir haben ihn!","Touché ! On l'a eu !",2], sinkt:[2,"Er sinkt.","Il coule.",12], fehlschuss:[2,"Nein... Verfehlt.","Non… Manqué.",6],
+  ziel:[1,"Ziel erfasst.","Cible acquise.",15], ziel800:[1,"Ziel erfasst. Entfernung 800 Meter.","Cible acquise. Distance 800 mètres.",15], station:[3,"Alle Mann auf Station! Sofort!","Tout le monde à son poste ! Vite !",60],
+  tiefe140:[2,"Tiefe 140 Meter.","Profondeur 140 mètres.",90], druck:[2,"Der Druck steigt weiter.","La pression monte encore.",90], lange:[4,"Wir halten das nicht mehr lange.","On ne tiendra plus longtemps.",50], zeit:[3,"Wir haben keine Zeit mehr.","Nous n'avons plus le temps.",90]
 };
 // ce qui s'écrit à l'écran déclenche la voix correspondante
-const VOIX_SUR=[[/^Tube rechargé/,"rohr"],[/^Radio B/,"funkspruch"],[/^Plongée silencieuse engagée/,"ruhe"],[/avion ennemi en vue|AVION !|plongée d'urgence !$/,"flugzeug"],[/Ils nous ont repérés/,"zerstoerer"],[/s'attarde sur nous/,"ortung"],[/quadrille le secteur/,"entfernt"],
-  [/Voie d'eau !|voie d'eau !/,"wassereinbruch"],[/Départ de feu|Court-circuit/,"feuer"],[/L'air se vicie|CO₂ critique/,"schlechteluft"],[/Batterie à plat/,"batterie"],[/Cote d'écrasement/,"haelt"],[/nous fait enfoncer/,"durchsacken"],[/Ventilation/,"luft"],[/sanglots|On va tous/,"panik"],[/Fehlschuss/,"fehlschuss"],[/a sombré|TOUCHÉ !/,"sinkt"],[/Un homme est blessé/,"schaden"]];
+const VOIX_SUR=[[/^Tube rechargé/,"rohr"],[/^Radio B/,"funkspruch"],[/^Plongée silencieuse engagée/,"ruhe"],[/avion ennemi en vue|AVION !|plongée d'urgence !$/,["flugzeug","station"]],[/Ils nous ont repérés/,["zerstoerer","station"]],[/s'attarde sur nous/,"ortung"],[/quadrille le secteur/,"entfernt"],
+  [/Voie d'eau !|voie d'eau !/,"wassereinbruch"],[/Départ de feu|Court-circuit/,"feuer"],[/L'air se vicie|CO₂ critique/,["schlechteluft","zeit"]],[/Batterie à plat/,["batterie","zeit"]],[/Cote d'écrasement/,["haelt","lange"]],[/nous fait enfoncer/,["durchsacken","lange"]],[/Ventilation/,"luft"],[/sanglots|On va tous/,"panik"],[/Fehlschuss/,"fehlschuss"],[/a sombré|TOUCHÉ !/,"sinkt"],[/Un homme est blessé/,"schaden"]];
 let vxNode=null, vxFin=0, vxPrio=0, vxDer={}, vxPrise={};
 function voix(id,vol){
   const v=VOIX[id], ac=audio(); if(!v||!ac||document.hidden) return false;
-  const base="vx_"+id, dispo=[base,base+"_2"].filter(n=>SND[n]); if(!dispo.length) return false;
+  const base="vx_"+id, dispo=[base,base+"_2",base+"_3",base+"_4",base+"_5"].filter(n=>SND[n]); if(!dispo.length) return false;
   const t=ac.currentTime; if(t-(vxDer[id]==null?-99:vxDer[id])<v[3]) return false;
   if(t<vxFin){ if(v[0]<=vxPrio) return false; try{ vxNode.stop(); }catch(e){} }
   vxPrise[id]=((vxPrise[id]||0)+1)%dispo.length; const nom=dispo[vxPrise[id]], s=ac.createBufferSource(), g=ac.createGain();
-  s.buffer=SND[nom]; g.gain.value=(vol||1)*gainDe(nom); s.connect(g).connect(voxBus||dest()); duck(SND[nom].duration); s.start();
+  s.buffer=SND[nom]; g.gain.value=(vol||1)*gainDe(nom)*(G&&G.totalSilence?0.45:1); s.connect(g).connect(voxBus||dest()); duck(SND[nom].duration); s.start();
   vxNode=s; vxFin=t+SND[nom].duration; vxPrio=v[0]; vxDer[id]=t;
   if(OPT.sousTitres){ const el=$("#soustitre"); el.textContent="« "+v[2]+" »"; el.classList.add("on"); clearTimeout(voix._t); voix._t=setTimeout(()=>el.classList.remove("on"),Math.max(1800,SND[nom].duration*1000+500)); }
   return SND[nom].duration;
 }
-function voixPour(txt){ for(const [r,id] of VOIX_SUR) if(r.test(txt)) return voix(id); }
+function voixPour(txt){ for(const [r,ids] of VOIX_SUR) if(r.test(txt)){ for(const id of [].concat(ids)) if(SND["vx_"+id]) return voix(id); return false; } }
 /* ---- procedural sounds: UI, stopwatch, chime, teleprinter, menu drone (no files needed) ---- */
 function noiseBuf(sec){ const ac=AC, n=Math.max(1,Math.floor(ac.sampleRate*sec)), b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<n;i++) d[i]=Math.random()*2-1; return b; }

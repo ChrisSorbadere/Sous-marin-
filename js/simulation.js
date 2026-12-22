@@ -384,6 +384,8 @@ function step(dt){
     if(G.dmgTubeT<=0){ say("Tube "+(G.dmgTube+1)+" dégagé et rechargeable.","cmd"); G.dmgTube=null; } }
   if(G.shakeT>0) G.shakeT-=dt*1.6;
   if(G.flickT>0) G.flickT-=dt*1.2;
+  { const p=G._prof==null?s.depth:G._prof;                 // l'équipage annonce la descente au passage de la cote
+    if(p<140&&s.depth>=140) voix("tiefe140"); if(p<165&&s.depth>=165) voix("druck"); G._prof=s.depth; }
   if(s.depth>172 && s.tDepth>s.depth) voix("tiefe");
   if(s.depth>150){ G.creakT=(G.creakT||0)-dt;
     if(G.creakT<=0){ G.creakT=8+Math.random()*14; creak(); if(s.depth>crushDepth()-15) G.shakeT=Math.max(G.shakeT||0,0.3); } }

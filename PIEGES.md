@@ -10,6 +10,8 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-22] Voix reçues en un seul enregistrement de 10 s : `outils/sons-prepare.sh` les découpe par réplique ; le sous-titre de `VOIX` doit dire exactement ce qui est prononcé.
+- [2026-12-22] Un son `nom_b.mp3` s'alterne avec `nom.mp3`. L'ancien `sonar.mp3` est gardé seul : le nouveau résonne 4 s et se superposait à chaque ping.
 - [2026-12-22] `js/capacitor.js` et tous les scripts partagent la même portée : une constante déclarée deux fois empêche le jeu de démarrer.
 - [2026-12-22] Une voix absente de `sons/` n'est pas une erreur : elle est ignorée, le texte reste au journal.
 - [2026-12-22] Les sons ont leur cache à part (`SONS_CACHE`) : sans l'augmenter, un son remplacé sous le même nom ne change pas sur le téléphone.
