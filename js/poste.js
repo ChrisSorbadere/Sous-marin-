@@ -202,7 +202,7 @@ function drawProfile(cx,x0,y0,w,h,s){
   cx.fillStyle="rgba(232,226,204,.85)"; cx.font=`600 ${12*DPR}px ${POL}`; cx.textAlign="left";
   for(const d of h<150*DPR?[]:[100,200,300]) cx.fillText(d+" m",x0+5*DPR,Math.min(dy(d)+4*DPR,y0+h-4*DPR));
   cx.textAlign="right"; cx.fillStyle="#8fd0ff"; cx.fillText("couche thermique "+Math.round(G.layer)+" m",x0+w-6*DPR,dy(G.layer)-4*DPR);
-  cx.fillStyle="#f0c25a"; cx.font=`600 ${14*DPR}px ${POL}`; cx.textAlign="left"; cx.fillText(s.vel.toFixed(1).replace(".",",")+" nœuds, "+(s.depth<4&&s.fuel>0?"diesels":"moteurs électriques")+(Math.abs(s.tDepth-s.depth)>1.5?", "+(s.tDepth>s.depth?"on descend à ":"on monte à ")+Math.round(s.tDepth)+" m":""),x0+7*DPR,y0+h*0.10+17*DPR);
+  cx.fillStyle="#f0c25a"; cx.font=`600 ${14*DPR}px ${POL}`; cx.textAlign="left"; cx.fillText(s.vel.toFixed(1).replace(".",",")+" nœuds, "+(Math.abs(s.tDepth-s.depth)<=1.5?(s.depth<4&&s.fuel>0?"diesels":"moteurs électriques"):"")+(Math.abs(s.tDepth-s.depth)>1.5?(s.tDepth>s.depth?"on descend à ":"on monte à ")+Math.round(s.tDepth)+" m ("+Math.max(1,Math.round(dureePlongee(s)))+" s)":""),x0+7*DPR,y0+h*0.10+17*DPR);
 }
 function needleJitter(s){
   const eng=(s.vel/17.6)*0.012, shk=(G.shakeT>0?G.shakeT*0.05:0);

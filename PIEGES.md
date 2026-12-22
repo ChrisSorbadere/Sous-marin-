@@ -7,11 +7,15 @@
 - [2026-12-22] Toute durée de simulation se date avec `G.t`, jamais `setTimeout` ni `Date.now`. Faire plutôt : `G.t + secondes`, sinon 4× et 8× faussent la règle.
 - [2026-12-22] Même adresse web que les autres applis. Faire plutôt : clés `uboot_*` et caches `uboot-*` seulement, jamais `localStorage.clear()`.
 - [2026-12-22] Pas de rechargement pendant une patrouille. Faire plutôt : bandeau au menu.
+- [2026-12-23] L'accélération du temps ne se coupe jamais seule, même au contact. La lenteur réelle (plongée ~1 m/s) est voulue : c'est au joueur d'accélérer.
+- [2026-12-23] « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise. Traductions des voix : seulement dans la bande au-dessus des commandes, jamais sur la vue.
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
 - [2026-12-22] Voix reçues en un seul enregistrement de 10 s : `outils/sons-prepare.sh` les découpe par réplique ; le sous-titre de `VOIX` doit dire exactement ce qui est prononcé.
-- [2026-12-22] Un son `nom_b.mp3` s'alterne avec `nom.mp3`. L'ancien `sonar.mp3` est gardé seul : le nouveau résonne 4 s et se superposait à chaque ping.
+- [2026-12-23] `nom.mp3` = son d'origine, `nom_b.mp3` = nouveau ; Chris choisit dans la liste des sons (`OPT.sons`). Par défaut : origine pour les événements, nouveau pour les boucles (`NEUF_DEFAUT`).
+- [2026-12-23] La rotation du périscope était multipliée par la vitesse du temps (250°/s). Tout geste du joueur se compte en temps réel (`tournePeri`), pas dans `step`.
+- [2026-12-23] Pilote automatique : un seuil d'air qui dépend de la profondeur le faisait osciller sans fin ; vérifier le pilote (TR=1) avant de toucher à l'équilibre.
 - [2026-12-22] `js/capacitor.js` et tous les scripts partagent la même portée : une constante déclarée deux fois empêche le jeu de démarrer.
 - [2026-12-22] Une voix absente de `sons/` n'est pas une erreur : elle est ignorée, le texte reste au journal.
 - [2026-12-22] Les sons ont leur cache à part (`SONS_CACHE`) : sans l'augmenter, un son remplacé sous le même nom ne change pas sur le téléphone.

@@ -84,7 +84,7 @@ function drawPeri(){
   drawReticle(cx,w,h,hz-bob*0.6,false,uzo,A);
   let bowT=null,bowRel=99; for(const o of drawn){ const rs=norm(angTo(s.x,s.y,o.c.x,o.c.y)-s.hdg); if(Math.abs(rs)<Math.abs(bowRel)){ bowRel=rs; bowT={...o,rs}; } }
   const aligned=bowT&&bowT.dM<TORP_RANGE&&(bowT.dM*Math.abs(Math.sin(bowT.rs))<95), solNow=aligned||(s.tdc.on&&s.tdc.valid);
-  if(solNow&&!G.solPrev){ tone(1180,.10,.09,"square"); vibrate(18); if(s.tdc.on) voix("fertig"); } G.solPrev=solNow;
+  if(solNow&&!G.solPrev){ uiClick(.5); vibrate(18); if(s.tdc.on) voix("fertig"); } G.solPrev=solNow;
   const rB=norm(s.hdg-cap), cB=aligned?"#7dffa5":"#ff7a58";
   if(Math.abs(rB)<FOV){ const x=half+rB*ppr; cx.strokeStyle=cB; cx.lineWidth=2*DPR; cx.setLineDash([6*DPR,5*DPR]); cx.beginPath(); cx.moveTo(x,hz-V.r*0.45); cx.lineTo(x,hz-V.r*0.20); cx.moveTo(x,hz+V.r*0.10); cx.lineTo(x,hz+V.r*0.45); cx.stroke(); cx.setLineDash([]); ptext(cx,"proue",x,hz-V.r*0.48,cB,13,"center"); }
   if(!uzo){ g=cx.createRadialGradient(half,V.cy,V.r*0.62,half,V.cy,V.r); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(0.8,"rgba(0,0,0,.32)"); g.addColorStop(1,"rgba(0,0,0,.92)"); cx.fillStyle=g; cx.fillRect(0,0,w,h); }

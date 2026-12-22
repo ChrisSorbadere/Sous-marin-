@@ -1,5 +1,12 @@
 "use strict";
 /* ---------- simulation ---------- */
+// vitesse verticale en m par seconde simulée (4 s simulées = 1 s à l'écran en 1×) : 1,2 m/s en plongée normale, 2 m/s en alerte, 1 m/s en remontée, 2,4 m/s ballasts chassés
+function vitessePlongee(s,dd){
+  const barres=0.6+0.4*clamp(s.vel/3,0,1);                       // sans vitesse, les barres de plongée ne mordent pas
+  if(dd>0) return s.crashT>0 ? (s.depth<10?0.30:0.52) : (s.depth<6?0.16:0.30)*barres;
+  return s.blowT>0 ? 0.60 : 0.26*(0.75+0.25*barres);
+}
+function dureePlongee(s){ const dd=s.tDepth-s.depth; return Math.abs(dd)/vitessePlongee({...s,depth:Math.max(s.depth,12)},dd)/SIM/TC+3/TC; }   // secondes à l'écran
 function step(dt){
   const s=G.sub;
   G.t+=dt;
@@ -9,7 +16,6 @@ function step(dt){
     G.env.fogCur = G.env.fogCur==null ? w.fog : G.env.fogCur+(w.fog-G.env.fogCur)*k; }
 
   // periscope bearing — rotates with hull but can be slewed independently of course
-  s.scopeRel=norm(s.scopeRel + G.scopeRot*1.1*dt);
   s.scope=norm(s.hdg + s.scopeRel);
 
   // rudder & heading — slow, deliberate turning
@@ -42,7 +48,7 @@ function step(dt){
     b.x+=Math.cos(b.a)*b.v*dt; b.y+=Math.sin(b.a)*b.v*dt;
     if(b.x<-200||b.x>WORLD+200||b.y<-200||b.y>WORLD+200){ b.a=norm(b.a+Math.PI); }
     if(s.depth<16 && dist(s.x,s.y,b.x,b.y)<b.r*0.8 && s.vel>1){
-      s.hull-=s.vel*2; s.vel*=0.3; creak(); vibrate(120); G.shakeT=Math.max(G.shakeT||0,0.8);
+      s.hull-=s.vel*2; s.vel*=0.3; creak(); vibrate(120); secousse(0.9);
       say("COLLISION avec la glace ! La coque encaisse.","alarm");
       const away=angTo(b.x,b.y,s.x,s.y); s.x+=Math.cos(away)*12; s.y+=Math.sin(away)*12;
     }
@@ -71,7 +77,7 @@ function step(dt){
     s.rudder=clamp(da*2,-1,1);
     if(dist(s.x,s.y,G.courseTgt.x,G.courseTgt.y)<120){ G.courseTgt=null; s.rudder=0; say("Point de route atteint.","cmd"); }
   }
-  s.hdg = norm(s.hdg + s.rudder*0.05*dt*(0.4+s.vel/6));
+  s.hdg = norm(s.hdg + s.rudder*0.038*dt*(0.4+s.vel/6));
 
   // move (meters)
   const v=s.vel*KN;
@@ -83,12 +89,13 @@ function step(dt){
   // depth toward target — slow, realistic flooding / blowing rates
   const dd=s.tDepth-s.depth;
   if(G.scenario.biber) s.tDepth=Math.min(s.tDepth,20);   // a Biber cannot go deeper
-  if(s.crashT>0) s.crashT-=dt;
-  if(s.blowT>0)  s.blowT-=dt;
+  if(s.crashT>0){ s.crashT-=dt; if(dd<2) s.crashT=0; }          // l'alerte dure jusqu'à la cote ordonnée
+  if(s.blowT>0){  s.blowT-=dt;  if(dd>-1) s.blowT=0; }
   s.pitch = clamp(s.pitch + (clamp(dd*0.05,-1,1)-s.pitch)*dt*2, -1,1);
-  const drate = dd>0 ? (s.crashT>0?1.7:0.85)             // diving is slow & deliberate (crash-dive faster)
-                     : (s.blowT>0?4.8:3.3);              // blowing tanks lifts fast (escape)
-  s.depth += Math.sign(dd)*Math.min(Math.abs(dd),drate*dt) + s.leak*0.7*dt;
+  s.vz=s.vz||0;
+  { const v=vitessePlongee(s,dd), want=Math.sign(dd)*Math.min(v,Math.max(Math.abs(dd)/7,0.05));   // la barre de plongée a de l'inertie, l'arrivée se fait en douceur
+    s.vz+=(want-s.vz)*Math.min(1,dt/4); const pas=s.vz*dt; s.depth += Math.abs(dd)<0.06||(Math.sign(pas)===Math.sign(dd)&&Math.abs(pas)>Math.abs(dd)) ? dd : pas; }
+  s.depth += s.leak*0.06*dt;
   if(s.tDepth<=0 && s.leak>0){                                  // flooding robs her buoyancy: decks awash
     G._settle=Math.min((G._settle||0)+dt*0.22, s.leak*1.8);
     if(s.depth<G._settle) s.depth=G._settle;
@@ -382,13 +389,12 @@ function step(dt){
     if(G.dmgScope<=0){ G.dmgScope=0; say("Périscope réaligné — optique claire.","cmd"); } }
   if(G.dmgTube!=null){ G.dmgTubeT-=dt*crewR;
     if(G.dmgTubeT<=0){ say("Tube "+(G.dmgTube+1)+" dégagé et rechargeable.","cmd"); G.dmgTube=null; } }
-  if(G.shakeT>0) G.shakeT-=dt*1.6;
-  if(G.flickT>0) G.flickT-=dt*1.2;
+  if(G.shakeT>0) G.shakeT-=dt*0.4;
   { const p=G._prof==null?s.depth:G._prof;                 // l'équipage annonce la descente au passage de la cote
     if(p<140&&s.depth>=140) voix("tiefe140"); if(p<165&&s.depth>=165) voix("druck"); G._prof=s.depth; }
   if(s.depth>172 && s.tDepth>s.depth) voix("tiefe");
   if(s.depth>150){ G.creakT=(G.creakT||0)-dt;
-    if(G.creakT<=0){ G.creakT=8+Math.random()*14; creak(); if(s.depth>crushDepth()-15) G.shakeT=Math.max(G.shakeT||0,0.3); } }
+    if(G.creakT<=0){ G.creakT=8+Math.random()*14; creak(); if(s.depth>crushDepth()-15) secousse(0.25); } }
   for(const c of G.contacts){
     if(c.alive && c.kind==="fisher" && !c.reported && s.depth<6 &&
        dist(s.x,s.y,c.x,c.y)<800 && todInfo(G.env.clock).light>0.25){
@@ -499,7 +505,7 @@ function escortAI(c,dt){
         let layer = s.depth>(G.layer||130) ? 0.3 : (s.depth<14?0.6:1);   // deep dive (below layer) or surface duct defeats it
       if(G.nearIce) layer*=0.4;                                        // ice clutter masks the echo
         const stillness = 0.45+0.55*clamp(s.vel/3,0,1);          // a stopped boat is harder to pick out from the seabed
-        const ret = clamp(1-dM/eraAsdic(),0,1)*layer*stillness*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1);
+        const ret = clamp(1-dM/eraAsdic(),0,1)*layer*stillness*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
         if(ret>0.25 && dM>280){ c.lkx=s.x+(Math.random()-.5)*120; c.lky=s.y+(Math.random()-.5)*120; c.fixT=4;
           G.det=clamp(G.det+ret*22,0,100); }
         else if(dM<=280) sayOnce("blind","Il passe à l'attaque — son Asdic est aveugle sous lui : MAINTENANT, barre toute !","cmd");
@@ -508,7 +514,7 @@ function escortAI(c,dt){
     c.dcT-=dt;
     // she drops on her ESTIMATE (last Asdic fix) — if you moved in her blind spot, the pattern lands behind you
     if(dist(c.x,c.y,c.lkx,c.lky)<230 && dM<520 && c.dcT<=0){
-      c.dcT=38*dif().dc;                                         // reload + set up the next attack run
+      c.dcT=62*dif().dc;                                         // reload + set up the next attack run
       dropCharges(c);
       c.fixT=0;                                                  // contact lost in her own wake — must regain it
     }
@@ -529,7 +535,7 @@ function escortAI(c,dt){
       if(dec && dist(c.x,c.y,dec.x,dec.y)<eraAsdic()){ c.lkx=dec.x; c.lky=dec.y; }
       else { let layer=s.depth>(G.layer||130)?0.3:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
         const still=0.45+0.55*clamp(s.vel/3,0,1);
-        const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1);
+        const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
         if(ret>0.28){ G.det=clamp(G.det+ret*20,0,100); c.lkx=s.x; c.lky=s.y; c.fixT=0; } else echoDouteux(c,dM); } }
   } else if(c.withdraw){
     const ex=c.x<WORLD/2?-100:WORLD+100, ey=c.y<WORLD/2?-100:WORLD+100;
@@ -552,7 +558,7 @@ function escortAI(c,dt){
         if(dec && dist(c.x,c.y,dec.x,dec.y)<eraAsdic()){ c.lkx=dec.x; c.lky=dec.y; }
         else { let layer=s.depth>(G.layer||130)?0.3:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
         const still=0.45+0.55*clamp(s.vel/3,0,1);
-          const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1);
+          const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
           if(ret>0.30){ G.det=clamp(G.det+ret*16,0,100); c.lkx=s.x; c.lky=s.y; } else echoDouteux(c,dM); } }
     } else if(c.guard){
       if(c.fixT<=0){ c.fixT=40; c.gs=-(c.gs||1); c.px=c.guard.x+c.gs*c.guard.r; c.py=c.guard.y; }
@@ -624,7 +630,7 @@ function dropCharges(c){
   // a fresh Asdic fix = tight estimate; then changing depth before they sink & burst saves you.
   const s=G.sub;
   const fixAge=clamp(4-(c.fixT||0),0,4);                       // how stale the fix is
-  const err=(24+fixAge*16)*dif().err*(Math.random()<.5?-1:1)*Math.random();
+  const err=(30+fixAge*18)*dif().err*(Math.random()<.5?-1:1)*Math.random();
   const STOPS=[15,30,50,70,90,120,150,180,210];                // historical fuse settings
   const want=clamp(s.depth+err,10,220);
   const fuse=STOPS.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a);
@@ -644,22 +650,23 @@ function updateCharges(){
       if(d.fuse<=70) G.explosions.push({x:d.x,y:d.y,life:1.8,max:1.8,geyser:true,small:true}); }
   }
   G.dcs=(G.dcs||[]).filter(d=>G.t<d.tb+3.6);
+  if((G.dcs||[]).some(d=>d.st===3)){ if(!(G.remous>G.t)) say("L'eau bouillonne, leur Asdic est aveugle un moment : changeons de route et de profondeur.","cmd"); G.remous=G.t+30; }
 }
 function chargeHit(cxp,cyp,fuse){
   const s=G.sub;
   const dM=dist(cxp,cyp,s.x,s.y);
   const dD=Math.abs(s.depth-fuse);                              // vertical miss distance
-  const prox=clamp(1-dM/220,0,1);
-  let depthFactor=clamp(1-dD/50,0,1);                           // burst depth is everything…
-  if(dD<45) depthFactor=Math.max(depthFactor,0.08);             // …but a near-depth burst still shakes the boat
+  const prox=clamp(1-dM/180,0,1);
+  let depthFactor=clamp(1-dD/34,0,1);                           // burst depth is everything…
+  if(dD<32) depthFactor=Math.max(depthFactor,0.08);             // …but a near-depth burst still shakes the boat
   if(prox>0.15 && depthFactor<=0 && !(G._fuseMsgT>G.t)){
     say(s.depth>fuse?"Les grenades explosent AU-DESSUS de nous !":"Les grenades explosent SOUS nous !","cmd");
     G._fuseMsgT=G.t+16;
   }
-  const dmg=prox*depthFactor*30*dif().dmg*(hasUpg('hull2')?0.85:1);
+  const dmg=Math.pow(prox*depthFactor,1.8)*30*dif().dmg*(hasUpg('hull2')?0.85:1);
   if(dmg>2){
     s.hull-=dmg; G.chargesTaken=(G.chargesTaken||0)+1;
-    G.shakeT=Math.max(G.shakeT||0, clamp(dmg/22,0.35,1.3));
+    secousse(clamp(0.5+dmg/18,0.6,1.8));
     if(dmg>12) G.flickT=1.3;
     // localized damage: ONE at a time, close bursts only, the repair gang clears it in time
     if(dmg>14 && !G.dmgScope && G.dmgTube==null && Math.random()<0.25){

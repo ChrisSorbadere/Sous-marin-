@@ -286,7 +286,7 @@ function planeAttack(p){
     say("LEIGH LIGHT ! Un projecteur nous cloue en surface !","alarm");
   }
   boom(); flashScreen(); vibrate([0,160,50,110]);
-  G.shakeT=Math.max(G.shakeT||0,0.9); if(s.depth<14) G.flickT=1.1;
+  secousse(1.3); if(s.depth<14) G.flickT=1.1;
   G.booms.push({x:s.x,y:s.y,life:.5});
   G.explosions.push({x:s.x,y:s.y,life:1.4,max:1.4});
   const dmg = (s.depth<6?38 : s.depth<14?20 : 4)*mult;

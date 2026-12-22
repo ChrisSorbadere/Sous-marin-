@@ -10,7 +10,7 @@ function game(seed){
   let sc=X.SCENARIOS.find(s=>s.id===scId); if(yearArg) sc={...sc,camp:true,campYear:+yearArg};
   X.saidOnceReset(); X.newGame(sc); const G=X.G,s=G.sub; G.running=true;
   const f={maxHunt:0,stuck:0,startLand:X.seabedAt(s.x,s.y)<20?1:0,forced:0,sighted:-1,firstFire:-1};
-  const set=(d)=>{s.tDepth=Math.max(0,Math.min(300,d))}, spd=n=>{s.spd=(s.silent&&n>1)?1:n};
+  const set=(d)=>{s.tDepth=Math.max(0,Math.min(300,d)); if(d>s.depth+15&&near0()<3200&&!s.crashT){s.crashT=400;s.blowT=0} if(d<s.depth-15&&(s.air<25||(G.dcs||[]).some(q=>q.tb>G.t))) {s.blowT=400;s.crashT=0}}, near0=()=>Math.min(1e9,...G.contacts.filter(c=>c.alive&&c.type==='escort').map(c=>dist(c.x,c.y,s.x,s.y))), spd=n=>{s.spd=(s.silent&&n>1)?1:n};
   const peri=u=>{s.periUp=u&&s.depth<=14};
   let path=null,pathT=-99,evade=0,jink=0,lastShot={},track=new Map(),noTarget=0;
   const cell=200,NC=W/cell;
@@ -51,9 +51,9 @@ function game(seed){
     const maxD=Math.min(sb-6,(G.layer||130)+25,205);
     const deepNeed=hunt&&!G.scenario.duel&&!(scId==='port'&&near>1800)&&!(scId==='river');
     // urgence air
-    if(s.air<9||(s.air<14&&!hunt)){ f.forced++; s.silent=false; set(0); spd(3); peri(false); if(near<1e8){const e=esc.find(c=>dist(c.x,c.y,s.x,s.y)===near);const a=ang(e.x,e.y,s.x,s.y);go(s.x+Math.cos(a)*2500,s.y+Math.sin(a)*2500)} f.air=1; f._sur=1; continue }
+    const besoin=6+s.depth*0.2; if(s.air<besoin||(s.air<besoin+6&&!hunt)) f._vent=1; if(s.air>45) f._vent=0; if(f._vent){ f.forced++; s.silent=false; set(0); spd(3); peri(false); if(near<1e8){const e=esc.find(c=>dist(c.x,c.y,s.x,s.y)===near);const a=ang(e.x,e.y,s.x,s.y);go(s.x+Math.cos(a)*2500,s.y+Math.sin(a)*2500)} f.air=1; f._sur=1; continue }
     if(f._sur){ if(s.air<95&&s.depth<8&&near>900){set(0);spd(3);continue} f._sur=0 }
-    if(plane&&s.depth<16){ s.crashT=6; set(Math.max(s.depth,Math.min(45,maxD))); peri(false); evade=G.t+60; continue }
+    if(plane&&s.depth<16){ s.crashT=400; set(Math.max(s.depth,Math.min(45,maxD))); peri(false); evade=G.t+60; continue }
     if(G.t<evade&&!hunt) { continue }
     const inc=(G.dcs||[]).filter(d=>d.tb>G.t&&dist(d.x,d.y,s.x,s.y)<400);
     const fire=()=>{ const vis=X.currentVisRange(); const can=(s.depth<4||(s.peri>.7&&s.depth<=14)); if(!t||!can||dT>vis) return;
@@ -61,7 +61,8 @@ function game(seed){
       if(s.tdc.valid&&dT<(G.scenario.duel?1500:2200)&&dT>250&&Math.abs(s.tdc.gyro)<1.2&&G.t-ls>s.tdc.tau+12&&s.tubes.some(z=>z.loaded)){ if(G.t<8) return; lastShot[G.contacts.indexOf(t)]=G.t; if(f.firstFire<0)f.firstFire=G.t; X.fireOne(); if(t.kind==='battleship'||t.kind==='cruiser') X.fireOne(); } };
     if(deepNeed||(G.scenario.survive)){
       f.maxHunt+=1; f._hid=G.t; peri(false); s.silent=true; spd(inc.length?1:(near<900?1:near>2500?1:0));
-      if(inc.length){ const fu=inc[0].fuse; if(!jink||G.t>jink){ jink=G.t+25; s.silent=false; const up=s.depth-75, dn=Math.min(sb-4,s.depth+50,208); set(process.env.EV==='naif'?s.depth:s.depth>90?up:(dn>s.depth+30?dn:Math.max(18,up))); G.courseTgt=null; const a=s.hdg+(Math.random()<.5?1.4:-1.4); go(s.x+Math.cos(a)*700,s.y+Math.sin(a)*700)} spd(2) }
+      if(s.depth>(G.layer||130)+4&&s.air>30){ set(maxD); s.silent=true; spd(inc.length?1:0); continue; }     // sous la couche : on se tait, on ne bouge presque plus
+      if(inc.length){ const fu=inc[0].fuse; if(!jink||G.t>jink){ jink=G.t+25; s.silent=false; const up=s.depth-75, dn=Math.min(sb-4,s.depth+50,208); set(process.env.EV==='naif'?s.depth:process.env.EV==='haut'?up:dn>s.depth+12?dn:s.depth-25)   /* plongée lente : on continue vers le fond, sous la couche */; G.courseTgt=null; const a=s.hdg+(Math.random()<.5?1.4:-1.4); go(s.x+Math.cos(a)*700,s.y+Math.sin(a)*700)} spd(2) }
       else { if(process.env.EV!=='naif'||1) set(maxD); if(near<1000&&G.bolds>0&&!G.decoys.length&&s.depth>8){G.bolds--;G.decoys.push({x:s.x,y:s.y,t:40})} const e=esc.find(c=>dist(c.x,c.y,s.x,s.y)===near); if(e&&!G.courseTgt){const a=ang(e.x,e.y,s.x,s.y)+.6;go(s.x+Math.cos(a)*1500,s.y+Math.sin(a)*1500)} }
       continue; }
     s.silent=near<2900&&s.depth>=4;

@@ -28,22 +28,37 @@ function applyOpt(){
 let AC=null, master=null, reverb=null, fxBus=null, voxBus=null, ambUser=null, loopBus=null;
 let SND={}, sndReady=false, loops=null, sndOK=0;
 let muted=(()=>{ try{return localStorage.getItem("uboot_mute")==="1";}catch(e){return false;} })();
-// si un fichier manque, on prend le suivant de la liste
-const SECOURS={ explosurf:["explosion_surface"], grenade:["grenade_eau"], coque:["coque_1","coque"], coque_2:["coque_2","coque_1","coque"], mer:["mer_passerelle","mer"],
-  helices_escorte:["helices_escorte","helices"], explosion_moyenne:["explosion_moyenne","explosion"], explosion_lointaine:["explosion_lointaine","explosion"], enigma:["enigma","morse"] };
-const son=k=>{ for(const n of (SECOURS[k]||[k])) if(SND[n]) return n; return null; };
-const CIBLE=n=>/^vx_/.test(n)?-14:/^(klaxon|sonar)$/.test(n)?-15:/^(explosion|torpille_impact)(_b)?$/.test(n)?-12:/^(diesel|electrique|mer|mer_passerelle|helices|helices_escorte|ambiance|ambiance_silence|ressac|tempete)$/.test(n)?-20:-16;
+// deux enregistrements possibles : « nom » (d'origine) et « nom_b » (nouveau). Chris choisit dans la liste des sons (OPT.sons : o, n ou x = coupé)
+const SECOURS={ explosurf:"explosion_surface", grenade:"grenade_eau", coque_2:"coque", helices_escorte:"helices", explosion_moyenne:"explosion", explosion_lointaine:"explosion" };
+const NEUF_DEFAUT=["ambiance","diesel","electrique","helices","helices_escorte","mer","tempete"];
+const choixSon=k=>(OPT.sons||{})[k]||(NEUF_DEFAUT.includes(k)?"n":"o");
+const son=k=>{ if(k==="explosurf"||k==="grenade") k=SECOURS[k]; const c=choixSon(k); if(c==="x") return null;
+  if(c==="n"&&SND[k+"_b"]) return k+"_b"; if(SND[k]) return k; const s=SECOURS[k]; return s?(son(s)||null):(SND[k+"_b"]?k+"_b":null); };
+const CIBLE=n=>/^vx_/.test(n)?-14:/^(klaxon|sonar)(_b)?$/.test(n)?-15:/^(explosion|torpille_impact)(_b)?$/.test(n)?-12:/^(diesel|electrique|mer|helices|helices_escorte|ambiance|ambiance_silence|ressac|tempete)(_b)?$/.test(n)?-20:-16;
 function gainDe(n){ const m=SONS[n]; if(!m) return 1; return Math.min(Math.pow(10,(CIBLE(n)-m[0])/20), Math.pow(10,(3-m[1])/20), 5); }
 const SND_TOTAL=Object.keys(SONS).length;
 function updateSndStat(){
   const el=document.getElementById("sndStat"); if(!el) return;
-  el.textContent = !sndReady ? "Sons : chargement…" : sndOK===SND_TOTAL ? "Écouter les "+sndOK+" sons" : "Sons : "+sndOK+" sur "+SND_TOTAL+", toucher pour voir";
-  el.onclick=()=>{
-    const L=$("#klogList"); $("#klog h2").textContent="Sons du jeu : toucher pour écouter";
-    L.innerHTML=Object.keys(SONS).map(k=>`<div class="kl" data-snd="${k}"><b>${SND[k]?"✓":"✗"}</b>${k}${SND[k]?"":" : absent"}</div>`).join("");
-    L.querySelectorAll("[data-snd]").forEach(d=>{ d.onclick=()=>{ if(SND[d.dataset.snd]){ duck(SND[d.dataset.snd].duration); play(d.dataset.snd,1,false); } }; });
-    $("#klog").classList.remove("hide"); };
+  el.textContent = !sndReady ? "Sons : chargement…" : sndOK===SND_TOTAL ? "Écouter et choisir les sons" : "Sons : "+sndOK+" sur "+SND_TOTAL+", toucher pour voir";
+  el.onclick=listeSons;
 }
+// la liste des sons : écouter, garder l'enregistrement d'origine, prendre le nouveau, ou couper
+const NOMS_SONS={ambiance:"Ambiance à bord",ambiance_silence:"Ambiance en silence total",avion:"Avion",ballast:"Remplissage des ballasts",canon:"Canon",chasse:"Chasse aux ballasts",cloche:"Cloche",coque:"Coque qui travaille",coque_2:"Coque à la limite",diesel:"Diesels",electrique:"Moteurs électriques",enigma:"Machine Enigma",explosion:"Grenade toute proche",explosion_moyenne:"Grenade à 200 m",explosion_lointaine:"Grenade lointaine",explosion_surface:"Explosion en surface",grenade_clic:"Déclic du détonateur",grenade_eau:"Grenade qui tombe à l'eau",helices:"Hélices d'un cargo",helices_escorte:"Hélices d'une escorte",incendie:"Incendie",klaxon:"Klaxon d'alarme",manometre:"Ordre machine",mer:"Mer en surface",morse:"Morse",naufrage:"Navire qui sombre",navire_passe:"Navire au-dessus de nous",periscope:"Périscope",rechargement:"Rechargement d'un tube",ressac:"Vagues",sonar:"Asdic sur la coque",sonar_lointain:"Asdic lointain",tempete:"Tempête",torpille:"Lancement de torpille",torpille_impact:"Torpille au but",torprun:"Torpille en route",voie_eau:"Voie d'eau"};
+function listeSons(){
+  const L=$("#klogList"), noms=[...new Set(Object.keys(SONS).map(n=>/^vx_/.test(n)?n.replace(/_\d$/,""):n.replace(/_b$/,"")))].sort((a,b)=>/^vx/.test(a)-/^vx/.test(b)||(NOMS_SONS[a]||a).localeCompare(NOMS_SONS[b]||b));
+  $("#klog h2").textContent="Sons du jeu"; L.innerHTML='<p class="aideSons">Touche un choix pour l\'entendre et le garder.</p>';
+  for(const k of noms){ const vx=/^vx_/.test(k), d=document.createElement("div"), b=document.createElement("b"), z=document.createElement("div"); d.className="ligneSon";
+    b.textContent=vx?"Voix : "+((VOIX[k.slice(3)]||[])[2]||k):NOMS_SONS[k]||k; z.className="choixSon"; d.append(b,z); L.append(d);
+    const deux=!vx&&SONS[k+"_b"]&&(SONS[k]||SECOURS[k]);
+    for(const [c,t] of deux?[["o","Origine"],["n","Nouveau"],["x","Couper"]]:[["o","Garder"],["x","Couper"]]){
+      const e=document.createElement("button"); e.className="chip"; e.dataset.c=c; e.textContent=t; z.append(e);
+      const actif=()=>{ const v=choixSon(k); return deux?v===c:(v==="x")===(c==="x"); }; e.classList.toggle("on",actif());
+      e.onclick=()=>{ OPT.sons=Object.assign({},OPT.sons,{[k]:c}); ecrire("uboot_opt",JSON.stringify(OPT)); for(const f of z.children) f.classList.toggle("on",f===e); relanceBoucles();
+        if(ecoute){ try{ ecoute.stop(); }catch(_){} ecoute=null; } if(c!=="x"){ ecoute=vx?play(k,1,false):play(k,1,false,0,null,/moyenne/.test(k)&&c==="o"?1100:/lointaine/.test(k)&&c==="o"?420:0); if(ecoute) try{ ecoute.stop(AC.currentTime+6); }catch(_){} } }; } }
+  $("#klog").classList.remove("hide");
+}
+let ecoute=null;
+function relanceBoucles(){ if(!loops) return; for(const k in loops) if(loops[k].src) try{ loops[k].src.stop(); }catch(e){} loops=null; startLoops(); }
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)();
     const lim=AC.createDynamicsCompressor(); lim.threshold.value=-9; lim.knee.value=6; lim.ratio.value=12; lim.attack.value=0.003; lim.release.value=0.18; lim.connect(AC.destination);
@@ -88,7 +103,7 @@ function startLoops(){
     const s=AC.createBufferSource(), g=AC.createGain(), n=AC.createGain(), p=AC.createStereoPanner?AC.createStereoPanner():null;
     s.buffer=boucleNette(SND[nom],fondu); s.loop=true; g.gain.value=0; n.gain.value=gainDe(nom);
     s.connect(n).connect(g); if(p){ g.connect(p); p.connect(loopBus); } else g.connect(loopBus); s.start();
-    return {gain:g.gain, rate:s.playbackRate, pan:p?p.pan:null}; };
+    return {src:s, gain:g.gain, rate:s.playbackRate, pan:p?p.pan:null}; };
   loops={ diesel:mk("diesel",.2), electrique:mk("electrique",.4), mer:mk("mer",1), helices:mk("helices",.05), helices_escorte:mk("helices_escorte",.05), ambiance:mk("ambiance",1),
     ambiance_silence:mk("ambiance_silence",1), voie_eau:mk("voie_eau",.5), incendie:mk("incendie",.5), ressac:mk("ressac",.8), tempete:mk("tempete",.8) };
 }
@@ -96,13 +111,12 @@ addEventListener("pointerdown",()=>audio());
 function vibrate(p){ if(muted||!OPT.vib||!navigator.vibrate||document.hidden) return; try{ navigator.vibrate(p); }catch(e){} }
 // d'où vient le son, vu du sous-marin : -1 bâbord, +1 tribord
 function cote(o){ if(!o||!G||!G.sub) return 0; return clamp(Math.sin(norm(angTo(G.sub.x,G.sub.y,o.x,o.y)-G.sub.hdg)),-1,1)*0.85; }
-const altern={};
-function play(name,vol,wet,rate,ou){
+function play(name,vol,wet,rate,ou,sourd){                       // sourd : fréquence de coupure, un choc lointain ne garde que les graves
   const ac=audio(); let nom=son(name); if(!ac||!nom||document.hidden) return false;
-  if(SND[nom+"_b"]&&(altern[nom]=!altern[nom])) nom+="_b";      // deux enregistrements : un sur deux
   const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=SND[nom]; if(rate) s.playbackRate.value=rate;
   g.gain.value=(vol==null?1:vol)*gainDe(nom); s.connect(g); let out=g;
-  if(ou&&ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.value=cote(ou); g.connect(p); out=p; }
+  if(sourd){ const f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=sourd; g.connect(f); out=f; }
+  if(ou&&ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.value=cote(ou); out.connect(p); out=p; }
   out.connect(dest()); if(wet&&reverb) out.connect(reverb);
   s.start(); return s;
 }
@@ -119,9 +133,11 @@ function splashSfx(d){ const m=d?dist(d.x,d.y,G.sub.x,G.sub.y):200; play("grenad
 // une grenade s'entend selon sa vraie distance : proche, moyenne ou lointaine
 function chargeBoom(d){
   const s=G.sub, m=Math.hypot(dist(d.x,d.y,s.x,s.y), s.depth-d.fuse);
+  secousse(clamp(1.35-m/480,0,1.3));
+  const loin=/_b$/.test(son("explosion_lointaine")||""), moy=/_b$/.test(son("explosion_moyenne")||"");
   if(m<130){ boom(); if(m<80) play("coque_2",.6,true); }
-  else if(m<420){ duck(1); play("explosion_moyenne",clamp(1.05-m/700,0.4,0.9),true, SND.explosion_moyenne?0:0.85, d); }
-  else play("explosion_lointaine",clamp(0.8-m/3000,0.15,0.6),true, SND.explosion_lointaine?0:0.62, d);
+  else if(m<420){ duck(1); play("explosion_moyenne",clamp(1.05-m/700,0.4,0.9),true, moy?0:0.85, d, moy?0:1100); }
+  else play("explosion_lointaine",clamp(0.8-m/3000,0.15,0.6),true, loin?0:0.62, d, loin?0:420);
 }
 function duck(sec){
   if(!loopBus||!AC) return; const t=AC.currentTime;
@@ -146,14 +162,14 @@ const VOIX_SUR=[[/^Tube rechargé/,"rohr"],[/^Radio B/,"funkspruch"],[/^Plongée
   [/Voie d'eau !|voie d'eau !/,"wassereinbruch"],[/Départ de feu|Court-circuit/,"feuer"],[/L'air se vicie|CO₂ critique/,["schlechteluft","zeit"]],[/Batterie à plat/,["batterie","zeit"]],[/Cote d'écrasement/,["haelt","lange"]],[/nous fait enfoncer/,["durchsacken","lange"]],[/Ventilation/,"luft"],[/sanglots|On va tous/,"panik"],[/Fehlschuss/,"fehlschuss"],[/a sombré|TOUCHÉ !/,"sinkt"],[/Un homme est blessé/,"schaden"]];
 let vxNode=null, vxFin=0, vxPrio=0, vxDer={}, vxPrise={};
 function voix(id,vol){
-  const v=VOIX[id], ac=audio(); if(!v||!ac||document.hidden) return false;
-  const base="vx_"+id, dispo=[base,base+"_2",base+"_3",base+"_4",base+"_5"].filter(n=>SND[n]); if(!dispo.length) return false;
+  const v=VOIX[id], ac=audio(); if(!v||!ac||document.hidden||choixSon("vx_"+id)==="x") return false;
+  const base="vx_"+id, dispo=[base,base+"_2"].filter(n=>SND[n]); if(!dispo.length) return false;
   const t=ac.currentTime; if(t-(vxDer[id]==null?-99:vxDer[id])<v[3]) return false;
   if(t<vxFin){ if(v[0]<=vxPrio) return false; try{ vxNode.stop(); }catch(e){} }
   vxPrise[id]=((vxPrise[id]||0)+1)%dispo.length; const nom=dispo[vxPrise[id]], s=ac.createBufferSource(), g=ac.createGain();
   s.buffer=SND[nom]; g.gain.value=(vol||1)*gainDe(nom)*(G&&G.totalSilence?0.45:1); s.connect(g).connect(voxBus||dest()); duck(SND[nom].duration); s.start();
   vxNode=s; vxFin=t+SND[nom].duration; vxPrio=v[0]; vxDer[id]=t;
-  if(OPT.sousTitres){ const el=$("#soustitre"); el.textContent="« "+v[2]+" »"; el.classList.add("on"); clearTimeout(voix._t); voix._t=setTimeout(()=>el.classList.remove("on"),Math.max(1800,SND[nom].duration*1000+500)); }
+  if(OPT.sousTitres){ const el=$("#soustitre"); el.textContent=v[2]; el.classList.add("on"); clearTimeout(voix._t); voix._t=setTimeout(()=>el.classList.remove("on"),Math.max(1800,SND[nom].duration*1000+500)); }
   return SND[nom].duration;
 }
 function voixPour(txt){ for(const [r,ids] of VOIX_SUR) if(r.test(txt)){ for(const id of [].concat(ids)) if(SND["vx_"+id]) return voix(id); return false; } }

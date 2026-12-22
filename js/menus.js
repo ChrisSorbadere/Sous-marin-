@@ -30,7 +30,7 @@ const DIFFS={
             line:"Escortes à l'oreille dure, grenades moins précises et moins violentes, avions annoncés de loin."},
   officier:{id:"officier",name:"Officier",turn:1.0, esc:0,  plane:1.5, dc:1.0, det:1, dmg:1, err:1, echo:1,
             line:"L'équilibre : une approche bruyante se paie, une chasse se sème."},
-  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.45, dmg:1.35, err:0.65, echo:1.25,
+  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.35, dmg:1.2, err:0.8, echo:1.15,
             line:"On vous repère vite, les grenades tombent juste et font mal. Une erreur suffit."}
 };
 function loadDiff(){ try{ const d=localStorage.getItem("uboot_diff"); return DIFFS[d]?d:"officier"; }catch(e){ return "officier"; } }

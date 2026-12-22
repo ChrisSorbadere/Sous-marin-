@@ -78,7 +78,7 @@ bindHold("#scopeL",()=>G.scopeRot=-1,()=>G.scopeRot=0);
 bindHold("#scopeR",()=>G.scopeRot=1,()=>G.scopeRot=0);
 $("#scopeZ").onclick=()=>{ if(!G||!G.sub) return; G.sub.zoom=!G.sub.zoom; $("#scopeZ").textContent=G.sub.zoom?"1,5×":"6×"; };
 $("#periHint").onclick=()=>$("#bPeri").click();
-$("#scopeC").onclick=()=>{ if(!G||!G.sub) return; G.sub.scopeRel=0; G.scopeRot=0; };
+$("#scopeC").onclick=()=>{ if(!G||!G.sub) return; G.sub.scopeRel=0; G.scopeRot=0; PERI_G=0; };
 $("#scopeTDC").onclick=toggleTDC;
 $("#scopeT").onclick=()=>{ const s=G&&G.sub; if(!s) return;
   s.scopeType = s.scopeType==='obs'?'atk':'obs';
@@ -132,7 +132,7 @@ const MAPV={z:1, cx:WORLD/2, cy:WORLD/2, toWorld:null};
     const nx=e.offsetX*DPR, dx=nx-lx; lx=nx; moved+=Math.abs(dx);
     if(Math.abs(dx)>2*DPR) lastDragT=performance.now();            // sweeping, not tapping
     const FOV=curFOV();
-    G.sub.scopeRel=norm(G.sub.scopeRel + dx/(el.width*0.5)*FOV);   // drag pans the scope
+    PERI_G+=dx/(el.width*0.5)*FOV*0.5;                             // le tube suit le doigt avec un peu de retard
   });
   const up=e=>{
     if(e.pointerId===pid && moved<10*DPR && performance.now()-lastDragT>180 && G){
@@ -239,19 +239,19 @@ $("#bPeri").onclick=function(){
   if(s.depth<4){ say("En surface, on observe aux jumelles de la passerelle.","cmd"); return; }
   if(!s.periUp && (s.depth>PERISCOPE_DEPTH || s.tDepth>14)){       // trop profond : on y va, il se hissera tout seul
     if(s.periAuto){ s.periAuto=false; s.tDepth=Math.round(s.depth); say("Remontée annulée.","cmd"); return; }
-    s.tDepth=12; s.periAuto=true; say("On remonte à 12 m, le périscope suivra.","cmd"); return; }
+    s.tDepth=12; s.periAuto=true; say("On remonte à 12 m, le périscope suivra dans "+Math.max(3,Math.round(dureePlongee(s)))+" s.","cmd"); return; }
   s.periUp=!s.periUp; s.periAuto=false;
   play("periscope",.6,false); if(s.periUp) voix("sehrohr");
 };
 // emergency dive & fast blow
 $("#bCrash").onclick=()=>{
   if(!G||!G.sub) return; const s=G.sub;
-  s.tDepth=Math.max(s.depth,55); s.crashT=6; s.periUp=false; s.periAuto=false; play("ballast",.7,false);
+  s.tDepth=Math.max(s.depth,55); s.crashT=400; s.blowT=0; s.periUp=false; s.periAuto=false; play("ballast",.7,false);
   { const d=voix("alarm"); setTimeout(()=>{ if(G&&G.running) klaxon(); },d?d*1000:0); } vibrate([0,90,50,90]); say("PLONGÉE D'URGENCE !","alarm");
 };
 $("#bBlow").onclick=()=>{
   if(!G||!G.sub) return; const s=G.sub;
-  s.tDepth=0; s.blowT=6; s.periAuto=false; s.detSpike=(s.detSpike||0)+14;      // roaring air = noise
+  s.tDepth=0; s.blowT=400; s.crashT=0; s.periAuto=false; s.detSpike=(s.detSpike||0)+14;      // roaring air = noise
   voix("auftauchen"); play("chasse",.7,false); vibrate(60); say("Chasse rapide — on remonte !","alarm");
 };
 $("#bMute").onclick=()=>{ audio(); setMute(!muted); };
@@ -259,16 +259,9 @@ document.addEventListener("pointerdown",e=>{ const b=e.target&&e.target.closest&
 setMute(muted);
 // collapsible controls
 $("#ctlGrip").onclick=()=>{ $("#ctl").classList.toggle("fold"); resize(); };
-// time compression ×1/×4/×8 — auto-drops back to ×1 near any danger
+// compression du temps : elle reste où le joueur la met, même au contact
 $("#bTC").onclick=()=>{ TC = TC===1?4:TC===4?8:(TC===8&&OPT.tc16)?16:1; tcUI(); uiClick(); };
 function tcUI(){ const b=$("#bTC"); b.textContent=TC+"×"; b.classList.toggle("on",TC>1); }
-function tcSafeCheck(){
-  if(TC===1||!G) return;
-  const s=G.sub;
-  const danger = G.det>12 || G.torps.length || (G.planes.length&&s.depth<16) ||
-    G.contacts.some(c=>c.alive && dist(s.x,s.y,c.x,c.y)<2700);
-  if(danger){ TC=1; tcUI(); say("Compression du temps coupée — contact !","cmd"); }
-}
 // deck gun — surfaced only, nearest ship within range; a few shells sink a merchant
 function fireGun(){
   if(!G||!G.sub||G.over) return; const s=G.sub;

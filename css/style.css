@@ -264,9 +264,12 @@
   body[data-vue=peri] #log{bottom:auto;top:6px} body[data-vue=map] #log{bottom:60px}
   .msg{font-size:15px!important;line-height:1.25;padding:6px 10px;border-radius:6px;border-left:0;background:rgba(10,16,13,.90);color:#dfe6d8} body.bigtxt .msg{font-size:18px!important}
   .msg.cmd{color:#ffdc93} .msg.alarm{background:rgba(92,24,14,.94);color:#fff} .msg .who{border:0;padding:0;margin-right:7px;color:#9fd8b2;opacity:1;font-size:13px} .msg.alarm .who{color:#ffc3b2}
-  #soustitre{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:14;max-width:92%;padding:7px 14px;border-radius:7px;background:rgba(0,0,0,.82);color:#fff;font-size:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s ease-out} #soustitre.on{opacity:1}
+  /* la traduction des voix tient dans la bande de la poignée : elle ne couvre jamais la vue */
+  #bande{position:relative;height:21px;flex:none} #bande #ctlGrip{position:absolute;inset:0;width:100%;height:21px;transition:opacity .15s ease-out}
+  #soustitre{position:absolute;inset:0;line-height:21px;font-size:15px;font-weight:600;color:#ffe9b8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .15s ease-out} #soustitre.on{opacity:1} #soustitre.on + #ctlGrip i{opacity:0}
+  .aideSons{font-size:15px;margin:0 0 6px} .ligneSon{padding:9px 0;border-bottom:1px solid #2b372f} .ligneSon b{display:block;font-size:16px;margin-bottom:5px} .choixSon{display:flex;gap:6px} .choixSon .chip{flex:1;padding:0 6px}
   #etat{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:13;padding:4px 14px;border-radius:15px;background:#8a6420;color:#fff6df;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease-out} #etat.on{opacity:1} #etat.rouge{background:#b3321c} #etat.vert{background:#1d6b3a}
-  body[data-vue=peri] #etat{top:74px} body[data-vue=map] #etat{top:auto;bottom:14px} body.menu #etat,body.menu #soustitre{display:none}
+  body[data-vue=peri] #etat{top:74px} body[data-vue=map] #etat{top:auto;bottom:14px} body.menu #etat{display:none}
   #stopw{top:50px!important;right:auto!important;left:50%!important;transform:translateX(-50%)} body[data-vue=peri] #stopw{top:82px!important}
   #bandeauMaj{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;min-height:52px;border-radius:9px;border:1px solid #ffd57a;background:#8a6420;color:#fff6df;font-weight:700;font-size:17px;box-shadow:0 6px 24px #000}
   .askBtns{flex-wrap:wrap} .askBtns button,.go,.tgl,.chip,#klogClose,.stn button.rep,#tuto .tOK{min-height:46px;font-family:var(--police);text-transform:none;font-size:16px!important} .askBtns button{min-width:44%;color:#ece6d2} #askMid{background:#5a1f13;color:#ffd9cc;border:1px solid #000;border-radius:3px} #askYes{color:#ffd57a}
@@ -281,7 +284,7 @@
   @media (orientation:landscape) and (max-height:620px){
     body:not(.menu){display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) min(46vw,380px)}
     .tabs{grid-area:1/1/2/3} .tabs button{height:40px} body:not(.menu) #stage{grid-area:2/1/4/2} #status{grid-area:2/2/3/3;align-self:start} body[data-vue=cockpit]:not(.menu) #status{display:flex} #ctl{grid-area:3/2/4/3;align-self:end;padding-right:max(8px,env(safe-area-inset-right,0px))}
-    :root{--bouton:41px} .row.gros .b{min-height:46px} #ctl{gap:4px} #ctlGrip{display:none} button.b{font-size:15px} .gz .v{font-size:17px} .gz .l{font-size:12px} #status{min-height:0}
+    :root{--bouton:41px} .row.gros .b{min-height:46px} #ctl{gap:4px} #ctlGrip{display:none!important} button.b{font-size:15px} .gz .v{font-size:17px} .gz .l{font-size:12px} #status{min-height:0}
   }
   @media (min-width:900px) and (min-height:621px){ body:not(.menu){display:grid;grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr)} body:not(.menu) #ctl{width:min(100%,760px);margin:auto} }
   body[data-vue=peri] .msg:not(:last-child){display:none}
