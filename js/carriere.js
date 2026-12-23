@@ -28,6 +28,45 @@ function importerCarriere(){
     }catch(e){ avis("Import impossible",e.message); } };
   i.click();
 }
+/* ---- copie automatique (appli Android) : un fichier dans Documents/U-Boot, qui survit à une désinstallation, et un double interne ---- */
+const COPIE="U-Boot/uboot-carriere.json";
+const autoCopie={
+  lue(){ try{ return JSON.parse(localStorage.getItem("uboot_autosauve"))||{}; }catch(e){ return {}; } },
+  poids(d){ try{ const c=JSON.parse(d.uboot_career)||{}; return (c.tonnage||0)+(c.patrols||0); }catch(e){ return 0; } },
+  empreinte(d,tout){ let h=0; const t=JSON.stringify({...d,uboot_patrol:tout?d.uboot_patrol:0}); for(let i=0;i<t.length;i++) h=h*31+t.charCodeAt(i)|0; return h; },
+  enCours:false,
+  async faire(tout){
+    const F=greffon("Filesystem"); if(!F||this.enCours||!this.prete) return false;
+    const t=sauvegarde.faire(), d=JSON.parse(t).donnees, m=this.lue(), e=this.empreinte(d,tout), p=this.poids(d);
+    if(!p&&!d.uboot_patrol) return false;                                              // jamais de carrière vide par-dessus une vraie
+    if(m[tout?"et":"e"]===e) return false;
+    this.enCours=true;
+    try{
+      const w=(path,directory,data)=>F.writeFile({path,directory,data,encoding:"utf8",recursive:true});
+      if(p<(m.p||0)) try{ const v=await F.readFile({path:COPIE,directory:"DATA",encoding:"utf8"}); await w(COPIE.replace(".json","-precedente.json"),"DATA",v.data); }catch(x){}
+      await w(COPIE,"DATA",t);
+      let doc=m.doc||COPIE, vu=false;
+      try{ const q=await F.checkPermissions(); if(q.publicStorage==="granted"){
+        try{ await w(doc,"DOCUMENTS",t); vu=true; }
+        catch(x){ doc=COPIE.replace(".json","-"+dayKey()+".json"); await w(doc,"DOCUMENTS",t); vu=true; } } }catch(x){}      // fichier d'une installation précédente : on n'a plus le droit d'y écrire
+      ecrire("uboot_autosauve",JSON.stringify({date:Date.now(),p,e:this.empreinte(d,false),et:this.empreinte(d,true),doc:vu?doc:""})); return true;
+    }catch(x){ return false; } finally{ this.enCours=false; }
+  },
+  prete:false,
+  async demarrer(){                                                                    // carrière disparue du téléphone alors que la copie est là : on propose de la rendre
+    const F=greffon("Filesystem"); if(!F){ if(!natif()) try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} return; }
+    let vide=true; try{ vide=localStorage.getItem("uboot_autosauve")==null&&!this.poids(JSON.parse(sauvegarde.faire()).donnees); }catch(e){}
+    if(vide) try{ const o=sauvegarde.lire((await F.readFile({path:COPIE,directory:"DATA",encoding:"utf8"})).data);
+      if(!(G&&G.running)) askConfirm("Retrouver votre carrière ?","Une copie automatique existe : "+sauvegarde.resume(o)+".",()=>{ sauvegarde.poser(o); location.reload(); },{oui:"La reprendre"}); }catch(e){}
+    this.prete=true;
+  },
+  etat(){ if(!natif()) return "Dans le navigateur, exportez de temps en temps : vider les données de Chrome effacerait la carrière.";
+    const m=this.lue(); if(!m.date) return "Copie automatique : après votre première patrouille.";
+    return "Dernière copie automatique : "+new Date(m.date).toLocaleString("fr",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+(m.doc?", dans Documents/"+m.doc+". Ce fichier reste même si l'appli est désinstallée : «&nbsp;Importer&nbsp;» le relit.":", dans la mémoire de l'appli seulement. Pensez à exporter."); }
+};
+addEventListener("visibilitychange",()=>{ if(document.hidden) autoCopie.faire(true); });
+setInterval(()=>autoCopie.faire(false),20000);
+setTimeout(()=>autoCopie.demarrer(),1200);
 /* ---- bouton Retour : écran précédent, puis demande avant de quitter ---- */
 function retour(){
   if(!$("#ask").classList.contains("hide")){ if($("#askNo").style.display==="none") $("#askYes").click(); else $("#askNo").click(); return true; }

@@ -59,6 +59,12 @@ function game(seed){
     const fire=()=>{ const vis=X.currentVisRange(); const can=(s.depth<4||(s.peri>.7&&s.depth<=14)); if(!t||!can||dT>vis) return;
       s.tdc.on=true;s.tdc.tgt=t; X.updateTDC(0); const k=t.nm||t.x; const ls=lastShot[G.contacts.indexOf(t)]||-99;
       if(s.tdc.valid&&dT<(G.scenario.duel?1500:2200)&&dT>250&&Math.abs(s.tdc.gyro)<1.2&&G.t-ls>s.tdc.tau+12&&s.tubes.some(z=>z.loaded)){ if(G.t<8) return; lastShot[G.contacts.indexOf(t)]=G.t; if(f.firstFire<0)f.firstFire=G.t; X.fireOne(); if(t.kind==='battleship'||t.kind==='cruiser') X.fireOne(); } };
+    if(G.scenario.duel&&t){                                       // duel : plonger quand il arrive sur nous, remonter quand il s'éloigne, tirer s'il montre le flanc
+      const asp=Math.abs(Math.sin(t.hdg-ang(t.x,t.y,s.x,s.y)));
+      const flanc=asp>0.5&&(t.vNow||9)<9;
+      if((dT<600&&!flanc)||inc.length){ f._dv=1; peri(false); s.silent=false; s.crashT=s.depth<30?400:0; set(Math.min(maxD,inc.length?maxD:45)); spd(2); if(G.t>jink){ jink=G.t+30; const a=s.hdg+(Math.random()<.5?1.3:-1.3); go(s.x+Math.cos(a)*900,s.y+Math.sin(a)*900); } continue; }
+      if(t.state==='hunt'&&!flanc&&dT<900&&s.depth>20){ s.silent=true; spd(1); continue; }
+      f._dv=0; s.silent=true; set(12); peri(s.depth<14); spd(1); go(t.x,t.y); if(flanc||(asp<0.3&&dT<620&&t.state==='hunt')) fire(); continue; }
     if(deepNeed||(G.scenario.survive)){
       f.maxHunt+=1; f._hid=G.t; peri(false); s.silent=true; spd(inc.length?1:(near<900?1:near>2500?1:0));
       if(s.depth>(G.layer||130)+4&&s.air>30){ set(maxD); s.silent=true; spd(inc.length?1:0); continue; }     // sous la couche : on se tait, on ne bouge presque plus

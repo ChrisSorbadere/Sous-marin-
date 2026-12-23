@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- les postes : chaque officier fait son rapport ---------- */
 let commsT=0, posteVu=null, posteDom=null;
-const ORDRE_POSTES=["iwo","li","horcher","funker","wache","stm"], PORTRAITS=false;      // PORTRAITS : la planche img/equipage.webp est là
+const ORDRE_POSTES=["iwo","li","horcher","funker","wache","stm"], PORTRAITS=true;      // PORTRAITS : la planche img/equipage.webp est là
 const METIER={iwo:"Torpilles",li:"Machines",horcher:"Hydrophone",funker:"Radio",wache:"Quart",stm:"Navigation"};
 const DIT={};                                                    // dernière parole de chaque officier : {txt, t, cls}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

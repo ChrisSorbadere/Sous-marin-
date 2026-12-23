@@ -7,6 +7,12 @@ function vitessePlongee(s,dd){
   return s.blowT>0 ? 0.60 : 0.26*(0.75+0.25*barres);
 }
 function dureePlongee(s){ const dd=s.tDepth-s.depth; return Math.abs(dd)/vitessePlongee({...s,depth:Math.max(s.depth,12)},dd)/SIM/TC+3/TC; }   // secondes à l'écran
+// une torpille touche une coque, pas un cercle : de travers le navire offre toute sa longueur, de face il n'offre que sa largeur
+function toucheCoque(t,c){
+  const rx=t.x-c.x, ry=t.y-c.y; if(rx*rx+ry*ry>40000) return false;
+  const L=(PLANS[planDe(c)]||{L:110}).L, h=c.moored&&c.hdg==null?0:c.hdg, ax=Math.abs(rx*Math.cos(h)+ry*Math.sin(h)), tr=Math.abs(-rx*Math.sin(h)+ry*Math.cos(h));
+  return ax<L/2+12&&tr<L*0.065+13;                              // demi-largeur, plus la portée de la mise de feu magnétique
+}
 function step(dt){
   const s=G.sub;
   G.t+=dt;
@@ -31,7 +37,7 @@ function step(dt){
     if(s.fuel<=0) say("PANNE SÈCHE — les diesels s'arrêtent. Moteurs électriques seuls.","alarm");
   }
   // battery : electric motors drain submerged (or when out of fuel); diesels recharge on the surface
-  if(dieselsOn){ s.batt=clamp(s.batt+0.6*(hasUpg('batt2')?1.3:1)*dt,0,100); }
+  if(dieselsOn){ s.batt=clamp(s.batt+0.05*(hasUpg('batt2')?1.3:1)*dt,0,100); }
   // chiffres d'un type VII C à l'horloge du bord (1 h = 600 s simulées) : 2,5 nœuds plus de 50 h, 5 nœuds 11 h, 8 nœuds 1 h 30
   else { s.batt=clamp(s.batt-(0.0018+9.3e-6*Math.pow(Math.max(0,s.vel),4.5))*(hasUpg('batt2')?0.65:1)*dt,0,100); }
   if(!dieselsOn && s.batt<=1){ if(s.spd>1){ s.spd=1; syncSpeedBtns(); }
@@ -149,7 +155,7 @@ function step(dt){
   // leak: takes on water -> slow sink + hull stress; auto-stabilises slowly if shallow & slow
   // ---- air / CO₂ : 24 h de plongée à l'horloge du bord, soit 1 h réelle en 1× ; 15 min pour le Biber ----
   const snork = hasUpg('schnorchel') && s.depth<=PERISCOPE_DEPTH && s.depth>=4 && G.det<40;
-  if(snork){ s.batt=clamp(s.batt+0.25*dt,0,100); s.air=clamp(s.air+3*dt,0,100); }
+  if(snork){ s.batt=clamp(s.batt+0.03*dt,0,100); s.air=clamp(s.air+3*dt,0,100); }
   if(s.depth>=4){
     s.air=clamp(s.air - (snork?0:dt*(0.00694 + s.fire*0.02))*(G.scenario.biber?4:1),0,100);
     if(s.air<40) sayOnce("air40","L'air se vicie — l'équipage respire mal. Il faudra ventiler.","cmd");
@@ -196,8 +202,8 @@ function step(dt){
     if(!t.ally && !t.spotted && t.run>260){
       const light=todInfo(G.env.clock).light, sea=G.env.weather.sea;
       const near=G.contacts.some(c=>c.alive && dist(t.x,t.y,c.x,c.y)<1300);
-      const ecoute=G.contacts.some(c=>c.alive&&c.type==="escort"&&dist(t.x,t.y,c.x,c.y)<1200)?0.10*dif().det:0;      // l'escorte entend aussi courir la torpille
-      if(near && Math.random() < dt*(0.55*light*(1-sea*0.6)+ecoute)){ t.spotted=true; torpedoSpotted(t); }
+      const ecoute=G.contacts.some(c=>c.alive&&c.type==="escort"&&dist(t.x,t.y,c.x,c.y)<(G.scenario.duel?1500:1200))?(G.scenario.duel?0.13:0.05)*dif().det:0;      // l'escorte entend aussi courir la torpille
+      if(near && Math.random() < dt*((G.scenario.duel?0.05:0.4)*light*(1-sea*0.6)+ecoute)){ t.spotted=true; torpedoSpotted(t); }
     }
     if(t.fault==="premature" && t.run>t.premAt){     // magnetic-pistol premature
       t.dead=true; boom(); G.explosions.push({x:t.x,y:t.y,life:1.4,max:1.4});
@@ -205,7 +211,8 @@ function step(dt){
     }
     for(const c of G.contacts){
       if(!c.alive) continue;
-      if(dist(t.x,t.y,c.x,c.y)<80){
+      if(toucheCoque(t,c)&&!t.sourde){
+        if(t.run<250&&!t.ally){ t.sourde=true; say("Trop près : la torpille n'a pas eu le temps de s'armer. Il lui faut 250 m.","alarm"); continue; }
         t.dead=true;
         if(t.fault==="dud"){ say("Torpille au but — RATÉ ! Percuteur défectueux.","alarm"); break; }
         if(t.ally){ sinkAllied(c); break; }
@@ -454,7 +461,7 @@ let detLockSaid=false;
 function escortAI(c,dt){
   const s=G.sub;
   if(G.det>=70){ if(c.state!=="hunt"){ c.state="hunt"; } c.searchT=0; }
-  else if(G.det<25 && c.state==="hunt"){ c.state="search"; c.searchT=(G.era?G.era.search:80); c.sq=0;
+  else if(G.det<25 && c.state==="hunt"){ c.state="search"; c.searchT=(G.era?G.era.search:80)*dif().tenace; c.sq=0;
     if(s.depth>(G.layer||130)) achieve("couche");
     say("L'escorte quadrille le secteur — elle ne lâche pas.","cmd"); }
   else if(c.state==="search"){ c.searchT-=dt; if(c.searchT<=0) c.state="patrol";
@@ -504,7 +511,7 @@ function escortAI(c,dt){
         c.lkx=dec.x; c.lky=dec.y; c.fixT=4;                     // the echo returns the decoy, not us
         G.det=clamp(G.det-2.5,0,100);
       } else {
-        let layer = s.depth>(G.layer||130) ? 0.3 : (s.depth<14?0.6:1);   // deep dive (below layer) or surface duct defeats it
+        let layer = s.depth>(G.layer||130) ? 0.32 : (s.depth<14?0.6:1);   // deep dive (below layer) or surface duct defeats it
       if(G.nearIce) layer*=0.4;                                        // ice clutter masks the echo
         const stillness = 0.45+0.55*clamp(s.vel/3,0,1);          // a stopped boat is harder to pick out from the seabed
         const ret = clamp(1-dM/eraAsdic(),0,1)*layer*stillness*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
@@ -515,7 +522,14 @@ function escortAI(c,dt){
     }
     c.dcT-=dt;
     // she drops on her ESTIMATE (last Asdic fix) — if you moved in her blind spot, the pattern lands behind you
-    if(dist(c.x,c.y,c.lkx,c.lky)<230 && dM<520 && c.dcT<=0){
+    // éperonnage : un bateau à fleur d'eau sous l'étrave d'une escorte lancée
+    if(dM<34 && s.depth<13.5 && !(c.epT>G.t) && !c.sinking){ c.epT=G.t+90; const dg=(s.depth<5?46:26)*dif().dmg*(0.8+Math.random()*0.4); s.hull-=dg; secousse(1.6); boom(); creak(); vibrate([0,120,60,200]);
+      if(s.periUp){ s.periUp=false; s.periAuto=false; G.dmgScope=Math.max(G.dmgScope||0,200); }
+      say("ÉPERONNÉS ! Il nous est passé dessus. À cette immersion, l'étrave nous atteint.","alarm"); }
+    if(dM<130 && c.passe==null){ c.passe=c.hdg; }                     // la passe finie, il file droit et reprend du champ avant de revenir
+    if(c.passe!=null){ if(dM>(G.scenario.duel?1150:750)){ c.passe=null; if(G.scenario.duel){ c.ecT=120/dif().det*(0.45+Math.random()*0.3); c.ecH=norm(angTo(c.x,c.y,s.x,s.y)+(Math.random()<.5?1:-1)*(1.0+Math.random()*0.5)); say("Hydrophone : ses hélices ralentissent. Il nous écoute… il va montrer le flanc.","cmd"); } } else { tx=c.x+Math.cos(c.passe)*900; ty=c.y+Math.sin(c.passe)*900; spd=17+eb; } }
+    if(c.ecT>0){ c.ecT-=dt; tx=c.x+Math.cos(c.ecH)*900; ty=c.y+Math.sin(c.ecH)*900; spd=7; }          // duel : il lève le pied pour écouter, cap constant
+    if((dist(c.x,c.y,c.lkx,c.lky)<230 && dM<520 || dM<110 && G.det>=50) && c.dcT<=0){
       c.dcT=62*dif().dc;                                         // reload + set up the next attack run
       dropCharges(c);
       c.fixT=0;                                                  // contact lost in her own wake — must regain it
@@ -526,16 +540,16 @@ function escortAI(c,dt){
       c.sq=(c.sq||0)+1;
       const leg=400+c.sq*260, ang=c.sq*Math.PI/2 + (c.sqBase||(c.sqBase=Math.random()*TAU));
       c.px=clamp((c.lkx||s.x)+Math.cos(ang)*leg,40,WORLD-40);
-      c.py=clamp((c.lky||s.y)+Math.sin(ang)*leg,40,WORLD-40); c.fixT=6;
+      c.py=clamp((c.lky||s.y)+Math.sin(ang)*leg,40,WORLD-40); c.fixT=G.scenario.duel?60:30;         // de vrais bords de quadrillage, pas des zigzags
     }
-    tx=c.px; ty=c.py; spd=10; turn=0.06*Math.max(dif().turn,0.6);
+    tx=c.px; ty=c.py; spd=G.scenario.duel?8:10; turn=0.06*Math.max(dif().turn,0.6);
     const dM=dist(c.x,c.y,s.x,s.y);
     c.asdicT=(c.asdicT||0)-dt;
     if(dM<eraAsdic() && c.asdicT<=0){ c.asdicT=3.2; if(dM>1500) play("sonar_lointain",.7,false,0,c); else ping(900,.09,c); if(dM<2000) vibrate(22);
       G.pings.push({x:c.x,y:c.y,life:1.1,max:1.1});
       const dec=activeDecoy();
       if(dec && dist(c.x,c.y,dec.x,dec.y)<eraAsdic()){ c.lkx=dec.x; c.lky=dec.y; }
-      else { let layer=s.depth>(G.layer||130)?0.3:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
+      else { let layer=s.depth>(G.layer||130)?0.32:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
         const still=0.45+0.55*clamp(s.vel/3,0,1);
         const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
         if(ret>0.28){ G.det=clamp(G.det+ret*20,0,100); c.lkx=s.x; c.lky=s.y; c.fixT=0; } else echoDouteux(c,dM); } }
@@ -550,15 +564,15 @@ function escortAI(c,dt){
       // lone hunter: creeping expanding search around the last datum, pinging to re-acquire
       if(c.fixT<=0){ const r=350+Math.random()*1000, a=Math.random()*TAU;
         c.px=clamp((c.lkx||s.x)+Math.cos(a)*r,40,WORLD-40);
-        c.py=clamp((c.lky||s.y)+Math.sin(a)*r,40,WORLD-40); c.fixT=5; }
-      tx=c.px; ty=c.py; spd=11; turn=0.05;
+        c.py=clamp((c.lky||s.y)+Math.sin(a)*r,40,WORLD-40); c.fixT=G.scenario.duel?70:20; }
+      tx=c.px; ty=c.py; spd=G.scenario.duel?8:11; turn=0.05;
       const dM=dist(c.x,c.y,s.x,s.y);
       c.asdicT=(c.asdicT||0)-dt;
       if(dM<eraAsdic() && c.asdicT<=0){ c.asdicT=4.5; if(dM>1500) play("sonar_lointain",.7,false,0,c); else ping(900,.09,c); if(dM<2000) vibrate(22);
         G.pings.push({x:c.x,y:c.y,life:1.1,max:1.1});
         const dec=activeDecoy();
         if(dec && dist(c.x,c.y,dec.x,dec.y)<eraAsdic()){ c.lkx=dec.x; c.lky=dec.y; }
-        else { let layer=s.depth>(G.layer||130)?0.3:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
+        else { let layer=s.depth>(G.layer||130)?0.32:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
         const still=0.45+0.55*clamp(s.vel/3,0,1);
           const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
           if(ret>0.30){ G.det=clamp(G.det+ret*16,0,100); c.lkx=s.x; c.lky=s.y; } else echoDouteux(c,dM); } }
@@ -578,8 +592,9 @@ function escortAI(c,dt){
   }
   if(c.state==="hunt"){
     const dS=dist(c.x,c.y,s.x,s.y);
-    if(dS>520 && dS<3600 && s.depth<20 && !(c.evadeT>0)){          // il sait que vos tubes sont devant : il approche en lacets
-      c.wv=(c.wv==null?Math.random()*TAU:c.wv)+dt*(G.scenario.duel?0.075:0.12); const w=Math.sin(c.wv)>0?1:-1, k=(G.scenario.duel?0.62:0.4)*clamp(dif().det,0.7,1.2);
+    if(c.passe==null && !(c.ecT>0) && dS>520 && dS<3600 && s.depth<20 && !(c.evadeT>0)){          // il sait que vos tubes sont devant : il approche en lacets
+      c.wv=(c.wv==null?Math.random()*TAU:c.wv)+dt*(c.wr||0.1); const w=Math.sin(c.wv)>0?1:-1, k=(G.scenario.duel?0.62:0.4)*clamp(dif().det,0.7,1.2);
+      if(w!==c.ww){ c.ww=w; c.wr=(G.scenario.duel?0.06:0.08)+Math.random()*0.12; }        // des bords inégaux : impossible de prévoir le prochain
       const a=angTo(c.x,c.y,tx,ty)+w*k; tx=c.x+Math.cos(a)*900; ty=c.y+Math.sin(a)*900; }
   }
   if(c.evadeT>0){ c.evadeT-=dt; tx=c.x+Math.cos(c.evHdg)*900; ty=c.y+Math.sin(c.evHdg)*900; }
@@ -605,7 +620,7 @@ function steerTo(c,want,dt,frac){
   c.hdg=norm(c.hdg+c.rot*dt);
 }
 function echoDouteux(c,dM){                                  // pendant un quadrillage serré, l'opérateur finit par douter
-  if(dM<750 && G.det<30 && Math.random()<0.055*dif().det){
+  if(dM<750 && G.det<30 && Math.random()<0.05*dif().det){
     G.det=Math.max(G.det,48); c.lkx=G.sub.x+(Math.random()-.5)*300; c.lky=G.sub.y+(Math.random()-.5)*300; c.state="hunt"; c.searchT=0;
     say("L'Asdic s'attarde sur nous… il a un doute.","alarm"); }
 }

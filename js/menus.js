@@ -26,11 +26,11 @@ function hasUpg(id){ if(!UPG_CACHE) UPG_CACHE=loadUpg().owned; if(UPG_CACHE.inde
 let ANNEE_CAMP=0;
 function crushDepth(){ return CRUSH + (hasUpg('hull2')?30:0); }
 const DIFFS={
-  recrue:  {id:"recrue",  name:"Recrue",  turn:0.8, esc:-2, plane:2.1, dc:1.5, det:0.6, dmg:0.65, err:1.6, echo:0.7,
+  recrue:  {id:"recrue",  name:"Recrue",  turn:0.8, esc:-2, plane:2.1, dc:1.5, det:0.6, dmg:0.65, err:1.6, echo:0.7, tenace:1.05,
             line:"Escortes à l'oreille dure, grenades moins précises et moins violentes, avions annoncés de loin."},
-  officier:{id:"officier",name:"Officier",turn:1.0, esc:0,  plane:1.5, dc:1.0, det:1, dmg:1, err:1, echo:1,
+  officier:{id:"officier",name:"Officier",turn:1.0, esc:0,  plane:1.5, dc:1.0, det:1, dmg:1, err:1, echo:1, tenace:1.2,
             line:"L'équilibre : une approche bruyante se paie, une chasse se sème."},
-  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.35, dmg:1.2, err:0.8, echo:1.15,
+  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.35, dmg:1.2, err:0.8, echo:1.15, tenace:1.6,
             line:"On vous repère vite, les grenades tombent juste et font mal. Une erreur suffit."}
 };
 function loadDiff(){ try{ const d=localStorage.getItem("uboot_diff"); return DIFFS[d]?d:"officier"; }catch(e){ return "officier"; } }
@@ -276,6 +276,7 @@ function showOptions(){
     <div class="optGrp">Ma carrière</div>
     <p style="font-size:14px;margin:4px 0 8px">Tout tient dans un fichier : tonnage, campagne, chantier, distinctions, patrouille en cours et réglages.</p>
     <div style="display:flex;gap:8px"><button class="go" id="expBtn">Exporter</button><button class="go" id="impBtn">Importer</button></div>
+    <p id="etatCopie" style="font-size:14px;margin:8px 0 0">${autoCopie.etat()}</p>
     <div class="optGrp">Aides à la visée</div>
     ${tg("aids","Aides tactiques","ligne de tir TDC sur la carte, conseil « barre à… », fiche cible")}
     <button class="go" id="backBtn" style="margin-top:14px">Retour</button>`;
