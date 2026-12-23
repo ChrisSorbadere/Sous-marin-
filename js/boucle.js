@@ -16,6 +16,7 @@ function tournePeri(dt){
   const s=G.sub, f=s.zoom?3:1;
   G.scopeT=G.scopeRot?(G.scopeT||0)+dt:0; let v=G.scopeRot*Math.min(20,3+Math.max(0,G.scopeT-0.25)*14)/f*D2R*dt;
   if(PERI_G){ const p=PERI_G*Math.min(1,dt*9); PERI_G-=p; if(Math.abs(PERI_G)<1e-5) PERI_G=0; v+=p; }
+  tmSuivi(dt);
   if(v){ s.scopeRel=norm(s.scopeRel+v); s.scope=norm(s.hdg+s.scopeRel); }
 }
 let PERI_G=0;                                                     // glissement du doigt restant à parcourir
@@ -38,7 +39,7 @@ function loop(ts){
   const av=$(".view.on").dataset.v;
   if(av==="cockpit") drawCockpit(); else if(av==="peri") drawPeri();
   else if(av==="map") drawMap(); else updateComms(dt);
-  hud();
+  hud(); tirPanneau();
   requestAnimationFrame(loop);
 }
 const PKEY="uboot_patrol";
@@ -81,6 +82,7 @@ function resumePatrol(){
   if(!G.ghosts) G.ghosts=[];
   if(G.scenario.camp && !G.era) G.era=eraFor(G.scenario.campYear);
   G.diff=DIFFS[(G.diff&&G.diff.id)||loadDiff()]||DIFFS.officier;
+  if(!G.niv) equipage.embarque();
   if(!G.allies) G.allies=[];
   if(G.scenario.milk && !G.milk) G.milk={x:WORLD/2,y:WORLD/2,t:60,done:true};
   for(const t of G.torps) t.homing=null;           // homing refs don't survive serialization

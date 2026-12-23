@@ -10,4 +10,6 @@ Direction retenue par Chris le 22/12/2026 : **Laiton** (direction A). Le poste c
 - Pavillons : option 1, le pavillon exact du pays et de l'année, sur les navires et dans la fiche de visée. Côté allemand, aucun emblème nazi : flamme et numéro du bateau.
 - Poste central photographique (`img/`, 23/12/2026) : tôle et tuyaux en fond, lunette de laiton à vis à fente. Seuls aiguilles, chiffres et graduations sont dessinés. Le même poste, vu depuis la porte étanche, sert au menu et à l'ordre de mission. Onglet Périscope, tube rentré : le bloc oculaire du kiosque (un seul oculaire, selle) ; en hissant, on plonge dans le verre. Sans les images, le décor dessiné revient.
 - Pupitre (23/12/2026) : volant de barre rouge sombre, transmetteur d'ordres en laiton, plaques émaillées noires vissées, tir en rouge cerclé de laiton. Aux Postes, six officiers parlent en une phrase ; le détail vient au toucher.
+- Équipage (23/12/2026) : l'expérience se lit en galons de laiton sous le portrait (0 à 3) ; un blessé passe en gris, cerclé de rouge. Décorations en toutes lettres, jamais dessinées.
+- Tir manuel : pupitre sous la vue du périscope, trois mesures en onglets. L'horizon remonte pour ne jamais être caché (`TM_H`).
 - À éviter : majuscules partout, émojis dans les boutons, texte vert sur vert, vitres ou néons.

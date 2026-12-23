@@ -5,6 +5,7 @@ const ACH=[
   {id:"brasier",  ic:"🔥", t:"Brasier",               d:"Couler un pétrolier."},
   {id:"tueur",    ic:"⚔",  t:"Tueur d'escortes",      d:"Couler une corvette ou un destroyer."},
   {id:"sniper",   ic:"🎖", t:"Tir au jugé",           d:"Toucher une cible à plus de 2 500 m."},
+  {id:"manuel",   ic:"📐", t:"L'œil du commandant",   d:"Toucher une cible en tir manuel."},
   {id:"double",   ic:"✌",  t:"Coup double",           d:"Deux coups au but avec la même salve."},
   {id:"sangfroid",ic:"🧊", t:"Sang-froid",            d:"Toucher une cible alors qu'une escorte vous traque."},
   {id:"uzo",      ic:"🔭", t:"Attaque de surface",    d:"Couler un navire en tirant depuis la passerelle (UZO)."},

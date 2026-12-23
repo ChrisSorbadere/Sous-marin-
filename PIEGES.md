@@ -14,6 +14,8 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-23] Tir manuel : les navires sont dessinés environ 2,6 fois plus gros que leur angle réel. Ne jamais mesurer à l'écran un temps de passage étrave-poupe ; le chrono travaille sur la dérive du relèvement.
+- [2026-12-23] `uboot_equipage` : deux groupes, `libre` et `camp`. Les avantages passent tous par `comp(id)`, nul si l'homme est blessé ou absent.
 - [2026-12-23] Une image déjà en cache déclenche `onload` avant les scripts suivants : ne rien y utiliser qui soit déclaré plus loin (`BLOC`).
 - [2026-12-23] Copie automatique : après une réinstallation, Android refuse d'écrire sur le fichier de l'installation précédente ; `autoCopie` en crée alors un daté. Ne jamais copier une carrière vide.
 - [2026-12-23] Duel : le pilote gagnait en 1 minute en tirant à 210 m sur une cible ronde de 80 m. Coque réelle, armement à 250 m, passes et arrêts d'écoute (`c.passe`, `c.ecT`) vont ensemble : remesurer avec `tests/tableau.sh` si l'un change.

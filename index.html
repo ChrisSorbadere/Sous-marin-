@@ -28,6 +28,10 @@
   <div class="view on" data-v="cockpit"><canvas id="cvCock"></canvas></div>
   <div class="view" data-v="peri"><canvas id="cvPeri"></canvas>
     <button id="periHint">Hisser le périscope</button>
+    <div id="tirMan"><div id="tmNom"></div>
+      <div class="tmOng"><button data-o="d"><small>Distance</small><b id="tmD"></b></button><button data-o="a"><small>Angle</small><b id="tmA"></b></button><button data-o="v"><small>Vitesse</small><b id="tmV"></b></button></div>
+      <div class="tmIns"><div class="tmHaut"><canvas id="tmVue" role="img" aria-label="Maquette du navire à l'angle choisi"></canvas><p id="tmAide"></p></div>
+      <div class="tmLigne"><button id="tmMoins" aria-label="Moins">−</button><input type="range" id="tmCurseur" min="0" max="1000" step="1"><button id="tmPlus" aria-label="Plus">+</button><button id="tmX">Chrono</button></div></div></div>
     <div id="scopeCtl">
       <button id="scopeZ" aria-label="Grossissement">6×</button>
       <button id="scopeC">Proue</button>
@@ -135,6 +139,8 @@
 <script src="./js/decor.js"></script>
 <script src="./js/periscope.js"></script>
 <script src="./js/postes.js"></script>
+<script src="./js/equipage.js"></script>
+<script src="./js/tir.js"></script>
 <script src="./js/boucle.js"></script>
 <script src="./js/carriere.js"></script>
 <script src="./js/maj.js"></script>

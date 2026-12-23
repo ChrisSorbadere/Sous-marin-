@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- périscope et jumelles de passerelle ---------- */
 const POL="'Barlow SC','Barlow Semi Condensed',sans-serif";
-function vueScope(w,h){ const haut=44*DPR, r=Math.min(w*0.488,(h-haut-6*DPR)/2); return {r:Math.max(40,r), cy:haut+Math.max(40,r)}; }
+function vueScope(w,h){ const haut=44*DPR, r=Math.min(w*0.488,(h-haut-6*DPR)/2); const R=Math.max(40,r), bas=TM_H?h-TM_H*DPR-12*DPR:1e9; return {r:R, cy:Math.max(haut+46*DPR,Math.min(haut+R,bas))}; }      // le pupitre de visée ne cache jamais l'horizon
 const pavillonLisible=(c,dM,A,fog)=>dM<(A.L>0.4?2500:c.kind==="neutral"||c.lit?1900:1000)*(G.sub.zoom?1.7:1)*(1-fog*0.5);
 function nomVu(c){ return c.ident||c.kind==="battleship"||c.kind==="cruiser"||c.kind==="cve" ? shipName(c) : c.type==="escort"?"Escorte":"Navire inconnu"; }
 function etatVu(c){ return c.sinking?"en perdition":!c.ident?"pavillon encore illisible":c.kind==="neutral"?"NEUTRE, "+(c.flag||"")+" : ne pas tirer":(PAVILLONS[c.pav]||["?"])[0]+", "+(c.tons||0).toLocaleString("fr")+" t"; }
@@ -73,7 +73,7 @@ function vuePeri(w,h,cx,s,uzo,V){
   objets.sort((p,q)=>q.dM-p.dM);
   const zo=s.zoom?2.7:1, ech=d=>clamp(1600/d,0.2,3.3)*0.47*DPR*zo, vent=Math.sin(G.moonBrg)>0?1:-1;
   for(const o of objets){ const x=X(o.b), y=Y(o.dM), k=ech(o.dM);
-    if(o.t==="n") dessineNavire(cx,o,x,y+Math.sin(G.t*1.5+o.dM*0.01)*sea*k*1.6,k,A,visR,fog,sea,vent,V);
+    if(o.t==="n"){ const yy=y+Math.sin(G.t*1.5+o.dM*0.01)*sea*k*1.6; dessineNavire(cx,o,x,yy,k,A,visR,fog,sea,vent,V); if(o.c===s.tdc.tgt&&!o.g&&tmOuvert()&&s.tdc.man.o==="d") fantome(cx,o,x,yy,k,ech,A); }
     else if(o.t==="b"){ const l=o.o.r*0.9*k*1.4, H=l*0.55, c=fondu(A.b,[226,240,248],0.75), q=n=>alea(o.o.r+n); cx.globalAlpha=clamp(1.2-o.dM/(visR*1.2),0.1,1)*(1-fog*0.4);
       const P=[[-1,0],[-.72,.42+q(1)*.3],[-.4,.5+q(2)*.5],[-.12,.35+q(3)*.3],[.18,.7+q(4)*.4],[.45,.45+q(5)*.3],[.78,.25+q(6)*.2],[1,0]]; cx.fillStyle=rgb(c.map(v=>v*(0.35+A.L*0.65))); cx.beginPath(); P.forEach((u,i)=>i?cx.lineTo(x+u[0]*l,y-u[1]*H):cx.moveTo(x+u[0]*l,y)); cx.fill();
       cx.fillStyle=rgb([120,164,190].map(v=>v*(0.35+A.L*0.65)),0.7); cx.beginPath(); cx.moveTo(x+P[4][0]*l,y-P[4][1]*H); cx.lineTo(x+P[5][0]*l,y-P[5][1]*H); cx.lineTo(x+P[6][0]*l,y-P[6][1]*H); cx.lineTo(x+l,y); cx.lineTo(x+l*.3,y); cx.fill(); cx.fillStyle="rgba(150,215,225,.5)"; cx.fillRect(x-l,y-0.5*DPR,l*2,2*DPR); cx.globalAlpha=1; }
@@ -102,7 +102,7 @@ function vuePeri(w,h,cx,s,uzo,V){
   cx.save(); cx.beginPath(); if(uzo) cx.rect(0,0,w,h); else cx.arc(half,V.cy,V.r,0,TAU); cx.clip();
   drawReticle(cx,w,h,hz-bob*0.6,false,uzo,A);
   let bowT=null,bowRel=99; for(const o of drawn){ const rs=norm(angTo(s.x,s.y,o.c.x,o.c.y)-s.hdg); if(Math.abs(rs)<Math.abs(bowRel)){ bowRel=rs; bowT={...o,rs}; } }
-  const aligned=bowT&&bowT.dM<TORP_RANGE&&(bowT.dM*Math.abs(Math.sin(bowT.rs))<95), solNow=aligned||(s.tdc.on&&s.tdc.valid);
+  const aligned=!manuel()&&bowT&&bowT.dM<TORP_RANGE&&(bowT.dM*Math.abs(Math.sin(bowT.rs))<95), solNow=aligned||(s.tdc.on&&s.tdc.valid);
   if(solNow&&!G.solPrev){ uiClick(.5); vibrate(18); if(s.tdc.on) voix("fertig"); } G.solPrev=solNow;
   const rB=norm(s.hdg-cap), cB=aligned?"#7dffa5":"#ff7a58";
   if(Math.abs(rB)<FOV){ const x=half+rB*ppr; cx.strokeStyle=cB; cx.lineWidth=2*DPR; cx.setLineDash([6*DPR,5*DPR]); cx.beginPath(); cx.moveTo(x,hz-V.r*0.45); cx.lineTo(x,hz-V.r*0.20); cx.moveTo(x,hz+V.r*0.10); cx.lineTo(x,hz+V.r*0.45); cx.stroke(); cx.setLineDash([]); ptext(cx,"proue",x,hz-V.r*0.48,cB,13,"center"); }
@@ -119,7 +119,7 @@ function vuePeri(w,h,cx,s,uzo,V){
   let l2="",col="#ffd57a";
   if(tdc.on&&tdc.valid){ l2=(tdc.rng/1000).toFixed(2).replace(".",",")+" km, solution prête : feu !"; col="#7dffa5"; } else if(tdc.on) l2="hors de portée ou mauvais angle";
   else if(aligned){ l2="à la proue : feu !"; col="#7dffa5"; } else if(bowT&&bowT.dM<TORP_RANGE&&OPT.aids) l2="barre à "+(bowT.rs>0?"droite":"gauche")+", "+Math.round(Math.abs(bowT.rs)*R2D)+"°"; else if(c) l2="vu "+aspectLabel(c,s);
-  if(c||l2){ const x0=half-fw/2, H=(c?46:26)*DPR; cx.fillStyle="rgba(10,14,12,.86)"; rounded(cx,x0,y,fw,H,7*DPR); cx.fill(); cx.strokeStyle="#a77c2f"; cx.lineWidth=1.2*DPR; cx.stroke();
+  if((c||l2)&&!tmOuvert()){ const x0=half-fw/2, H=(c?46:26)*DPR; cx.fillStyle="rgba(10,14,12,.86)"; rounded(cx,x0,y,fw,H,7*DPR); cx.fill(); cx.strokeStyle="#a77c2f"; cx.lineWidth=1.2*DPR; cx.stroke();
     if(c){ let tx=x0+10*DPR; if(c.ident&&(c.pav||c.kind==="neutral")){ cx.drawImage(drapeau(c.pav||"gb"),tx,y+9*DPR,44*DPR,26*DPR); tx+=52*DPR; } const lm=x0+fw-tx-8*DPR; ptext(cx,nomVu(c)+(tdc.on?"":", "+etatVu(c)),tx,y+19*DPR,"#ece6d2",15,"left",lm); ptext(cx,tdc.on&&!tdc.valid?etatVu(c)+", "+l2:l2||etatVu(c),tx,y+37*DPR,c.kind==="neutral"&&c.ident?"#ff8a6a":col,14,"left",lm); }
     else ptext(cx,l2,half,y+18*DPR,col,14,"center",fw-12*DPR); }
 }

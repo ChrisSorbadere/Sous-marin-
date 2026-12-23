@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- carrière : export, import, copie de secours ; bouton Retour ; écran allumé ---------- */
-const CLES=["uboot_career","uboot_camp","uboot_upg","uboot_ach","uboot_best","uboot_ktb","uboot_patrol","uboot_opt","uboot_diff","uboot_tuto","uboot_mute"];
+const CLES=["uboot_career","uboot_camp","uboot_upg","uboot_ach","uboot_best","uboot_ktb","uboot_equipage","uboot_patrol","uboot_opt","uboot_diff","uboot_tuto","uboot_mute"];
 const natif=()=>{ try{ return Capacitor.isNativePlatform(); }catch(e){ return false; } };
 const greffon=n=>{ try{ return natif()&&Capacitor.isPluginAvailable(n)?(greffon[n]||(greffon[n]=Capacitor.registerPlugin(n))):null; }catch(e){ return null; } };
 const sauvegarde={

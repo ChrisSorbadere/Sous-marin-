@@ -311,6 +311,7 @@ function updatePlanes(dt){
       // spotting range depends on depth: easy on the surface, harder at periscope depth, none if deep
       const light=todInfo(G.env.clock).light;
       let spotR = s.depth<6 ? 1300 : s.depth<14 ? 650 : 0;
+      spotR*=1-0.07*comp("wache");                             // des veilleurs aguerris nous font plonger à temps
       if(light<0.35) spotR*=0.55;                             // dark nights hide you… until the Leigh Light
       if(spotR>0 && dist(p.x,p.y,s.x,s.y)<spotR){
         p.state="attack"; p.tx=s.x; p.ty=s.y; if(s.depth<6) planeSfx(p);

@@ -12,7 +12,7 @@ const TORP_RANGE=3200;      // m
 const RELOAD=120;           // rechargement d'un tube, secondes simulées (30 s réelles)
 
 /* ---------- player options (persisted) ---------- */
-const OPT_DEF={vMaster:1, vAmb:0.9, vFx:1, vVox:1, vib:true, aids:true, redNight:true, tc16:false, bigTxt:false, msgMode:"full", sousTitres:true};
+const OPT_DEF={vMaster:1, vAmb:0.9, vFx:1, vVox:1, vib:true, aids:true, redNight:true, tc16:false, bigTxt:false, msgMode:"full", sousTitres:true, tirManuel:false};
 let OPT=(()=>{ try{ return Object.assign({},OPT_DEF,JSON.parse(localStorage.getItem("uboot_opt"))||{}); }catch(e){ return Object.assign({},OPT_DEF); } })();
 function saveOpt(){ ecrire("uboot_opt",JSON.stringify(OPT)); applyOpt(); }
 function applyOpt(){

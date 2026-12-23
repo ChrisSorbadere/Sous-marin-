@@ -302,14 +302,14 @@ function updateHydrophone(dt){
   G.sound=[];
   const s=G.sub;
   if(s.depth<4){ return; }                       // surfaced: own wash drowns the hydrophone
-  const range=clamp((HYDRO_BASE - s.vel*520)*(1-G.env.weather.sea*0.45)*(hasUpg('hydro2')?1.25:1), 700, HYDRO_BASE*1.3);
+  const range=clamp((HYDRO_BASE - s.vel*520)*(1-G.env.weather.sea*0.45)*(hasUpg('hydro2')?1.25:1)*(1+0.06*comp('horcher')), 700, HYDRO_BASE*1.3);
   for(const c of G.contacts){
     if(!c.alive) continue;
     const dM=dist(s.x,s.y,c.x,c.y);
     if(dM>range) continue;
     if(c.berr===undefined) c.berr=0;
     c.berr=clamp(c.berr+(Math.random()-.5)*0.03,-0.18,0.18);  // slowly drifting bearing error
-    const err=((dM/range)*0.14 + G.env.weather.sea*0.05)*(hasUpg('hydro2')?0.55:1);
+    const err=((dM/range)*0.14 + G.env.weather.sea*0.05)*(hasUpg('hydro2')?0.55:1)*(1-0.1*comp('horcher'));
     const tb=angTo(s.x,s.y,c.x,c.y);
     G.sound.push({b:tb+c.berr*err*6, tb, strong:dM<2300, type:c.type});
   }

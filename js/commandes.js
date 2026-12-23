@@ -330,7 +330,7 @@ function launchTorp(aim){
   const est=estimateRun(aim);
   G.torps.push({x:s.x+Math.cos(aim)*30, y:s.y+Math.sin(aim)*30, ox:s.x, oy:s.y, hdg:aim, hdg0:aim, run:0,
                 fault, premAt:500+Math.random()*1600, fat, fatAt:900+Math.random()*700,
-                eta:est?est.eta:null, t0:G.t, tgtNm:est?shipName(est.c):null, salvoId:G._salvoId||0});
+                eta:est?est.eta:null, t0:G.t, tgtNm:est?shipName(est.c):null, salvoId:G._salvoId||0, man:!!(s.tdc.on&&s.tdc.valid&&s.tdc.man)});
   if(fat) say("FaT parée : course droite puis recherche en zigzag.","cmd");
   s.detSpike=(s.detSpike||0)+18; G.fired++;
 }
@@ -394,18 +394,18 @@ function fireSalvo(){
   updateFireBtn();
 }
 function startReload(tube){
-  if(G.sub.reserve>0){ G.sub.reserve--; tube.rt=RELOAD; } else { tube.rt=0; } // no reload if reserve empty
+  if(G.sub.reserve>0){ G.sub.reserve--; tube.rt=RELOAD*(1-0.06*comp("iwo")); } else { tube.rt=0; } // no reload if reserve empty
 }
 function updateTDC(dt){
   const s=G.sub, t=s.tdc;
-  if(!t.on || !t.tgt || !t.tgt.alive){ t.valid=false; if(t.on&&t.tgt&&!t.tgt.alive){t.on=false;t.tgt=null;} return; }
-  const c=t.tgt;
-  t.brg=angTo(s.x,s.y,c.x,c.y); t.rng=dist(s.x,s.y,c.x,c.y);
-  t.crs=c.hdg; t.spd=c.moored?0:(c.vNow!=null?c.vNow:c.spd);
+  if(!t.on || !t.tgt || !t.tgt.alive){ t.valid=false; t.man=null; if(t.on&&t.tgt&&!t.tgt.alive){t.on=false;t.tgt=null;} return; }
+  const c=t.tgt, m=manuel()?manSuit(t,dt||0):(t.man=null);                   // tir manuel : le calcul part des mesures, pas du vrai navire
+  t.brg=angTo(s.x,s.y,c.x,c.y); t.rng=m?manDist(m):dist(s.x,s.y,c.x,c.y);
+  t.crs=m?m.hdg:c.hdg; t.spd=m?m.v:c.moored?0:(c.vNow!=null?c.vNow:c.spd);
   // intercept solution: aim so torpedo (speed St) meets target moving at Vt
   const St=TORP_SPD;
-  const Rx=c.x-s.x, Ry=c.y-s.y;
-  const Vx=Math.cos(c.hdg)*t.spd*KN, Vy=Math.sin(c.hdg)*t.spd*KN;
+  const Rx=(m?m.px:c.x)-s.x, Ry=(m?m.py:c.y)-s.y;
+  const Vx=Math.cos(t.crs)*t.spd*KN, Vy=Math.sin(t.crs)*t.spd*KN;
   const a=Vx*Vx+Vy*Vy-St*St, b=2*(Rx*Vx+Ry*Vy), cc=Rx*Rx+Ry*Ry;
   let tau=-1;
   if(Math.abs(a)<1e-4){ if(Math.abs(b)>1e-4) tau=-cc/b; }

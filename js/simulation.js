@@ -31,7 +31,7 @@ function step(dt){
   const dieselsOn = surfaced && s.fuel>0;
   if(dieselsOn && s.vel>0.2){
     const load=Math.pow(s.vel/17.6,2.2) + (s.batt<99?0.06:0);           // recharging costs extra
-    s.fuel=clamp(s.fuel - load*0.0165*dt*(hasUpg('typeIX')?0.7:1),0,100);
+    s.fuel=clamp(s.fuel - load*0.0165*dt*(hasUpg('typeIX')?0.7:1)*(1-0.06*comp('stm')),0,100);
     if(s.fuel<25) sayOnce("fu25","Gazole : moins d'un quart des soutes. Le Chef recommande le retour.","cmd");
     if(s.fuel<10) sayOnce("fu10","Gazole : réserve critique ! Vitesse Lente conseillée.","alarm");
     if(s.fuel<=0) say("PANNE SÈCHE — les diesels s'arrêtent. Moteurs électriques seuls.","alarm");
@@ -170,7 +170,7 @@ function step(dt){
 
   // ---- damage control : one repair party, pick its priority ----
   const tgt=G.repairTgt||"auto";
-  const crewEff = (1-0.13*Math.min(G.wounded||0,3)) * (G.morale<40?0.7:1);   // wounded & shaken crews work slower
+  const crewEff = (1-0.13*Math.min(G.wounded||0,3)) * (G.morale<40?0.7:1) * (1+0.10*comp("li"));   // wounded & shaken crews work slower
   const leakRate = (tgt==="leak" ? 0.11 : tgt==="auto" ? 0.04 : 0.015)*crewEff;
   const fireRate = (tgt==="fire" ? 0.26 : tgt==="auto" ? 0.10 : 0.04)*crewEff;
   if(s.leak>0){
@@ -225,6 +225,7 @@ function step(dt){
         if(t.salvoId){ G._salvoHits=G._salvoHits||{}; G._salvoHits[t.salvoId]=(G._salvoHits[t.salvoId]||0)+1;
           if(G._salvoHits[t.salvoId]===2) achieve("double"); }
         if(t.run>2500) achieve("sniper");
+        if(t.man){ G.hitsMan=(G.hitsMan||0)+1; achieve("manuel"); }
         if(G.contacts.some(k=>k.alive&&k.type==="escort"&&k.state==="hunt")) achieve("sangfroid");
         if(t.run>(G.longestHit||0)) G.longestHit=Math.round(t.run);
         if(c.type!=="cargo" || c.sinking || Math.random()<0.35){
@@ -341,7 +342,7 @@ function step(dt){
     if(G.panicT<=0){ G.panicT=25+Math.random()*25;
       say(["« On va tous y rester… »","Des sanglots au poste avant.","« Faites-le taire, ce sonar ! »"][Math.floor(Math.random()*3)],"alarm"); } }
   if(G.phase==="transit" && !G.over){
-    G.nextConvoyT-=dt;
+    G.nextConvoyT-=dt*(1+0.12*comp("funker"));
     // crew repairs the boat while not under fire
     if(G.det<25 && s.leak<=0 && s.fire<=0 && s.hull<100) s.hull=clamp(s.hull+0.3*dt,0,100);
     if(G.nextConvoyT<=0) nextConvoy();
@@ -393,7 +394,7 @@ function step(dt){
   G.wrecks=G.wrecks.filter(w=>{ w.life-=dt; return w.life>0; });
   G.pings=G.pings.filter(p=>{ p.life-=dt; return p.life>0; });
   if(G.gunT>0) G.gunT-=dt;
-  const crewR=(1-0.10*Math.min(G.wounded||0,3))*(G.morale<40?0.85:1);
+  const crewR=(1-0.10*Math.min(G.wounded||0,3))*(G.morale<40?0.85:1)*(1+0.10*comp("li"));
   if(G.dmgScope){ G.dmgScope-=dt*crewR;
     if(G.dmgScope<=0){ G.dmgScope=0; say("Périscope réaligné — optique claire.","cmd"); } }
   if(G.dmgTube!=null){ G.dmgTubeT-=dt*crewR;
@@ -461,7 +462,7 @@ let detLockSaid=false;
 function escortAI(c,dt){
   const s=G.sub;
   if(G.det>=70){ if(c.state!=="hunt"){ c.state="hunt"; } c.searchT=0; }
-  else if(G.det<25 && c.state==="hunt"){ c.state="search"; c.searchT=(G.era?G.era.search:80)*dif().tenace; c.sq=0;
+  else if(G.det<25 && c.state==="hunt"){ c.state="search"; c.searchT=(G.era?G.era.search:80)*dif().tenace; c.sq=0; G.semees=(G.semees||0)+1;
     if(s.depth>(G.layer||130)) achieve("couche");
     say("L'escorte quadrille le secteur — elle ne lâche pas.","cmd"); }
   else if(c.state==="search"){ c.searchT-=dt; if(c.searchT<=0) c.state="patrol";
@@ -694,7 +695,7 @@ function chargeHit(cxp,cyp,fuse){
     }
     G.morale=clamp((G.morale==null?100:G.morale)-4,0,100);
     if(dmg>10 && Math.random()<0.3){ G.wounded=(G.wounded||0)+1;
-      say("Un homme est blessé ! ("+G.wounded+" blessé"+(G.wounded>1?"s":"")+" à bord)","alarm"); }
+      say("Un homme est blessé ! ("+G.wounded+" blessé"+(G.wounded>1?"s":"")+" à bord)","alarm"); equipage.blesse(); }
     vibrate(clamp(Math.round(dmg*4),40,300)); if(dmg>18) creak();
     say("Grenades sous-marines ! Secousse violente !","alarm");
     // chance of incident

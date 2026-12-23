@@ -100,6 +100,7 @@ function showBrief(){
       <span style="font-size:10px">${nxt?"prochain grade : "+nxt[1]+" ("+nxt[0].toLocaleString("fr")+" t)":"grade maximal"}</span></div>
     <div id="scenList"></div>
     <div class="mGrid">
+      <button class="go" id="showEq" style="grid-column:1/-1">Équipage</button>
       <button class="go" id="showKtb">Journal</button>
       <button class="go" id="showUpg">Chantier</button>
       <button class="go" id="showAch">Distinctions <small>${achN}/${ACH.length}</small></button>
@@ -124,7 +125,7 @@ function showBrief(){
     add(camp.over
       ? `<span class="bt">Campagne — Bataille de l'Atlantique</span><span class="bl">${camp.won?"Victoire ! Guerre traversée.":"Carrière terminée en "+camp.y+"."} Toucher : nouvelle campagne (1940).</span>`
       : `<span class="bt">Campagne — ${camp.y}</span><span class="bl">Patrouille n°${camp.p+1} · ${era.name}. La guerre évolue avec vous.</span>`,
-      "big camp",()=>{ if(loadCamp().over){ saveCamp({y:1940,p:0,over:false}); showBrief(); return; } startCampaignPatrol(); });
+      "big camp",()=>{ if(loadCamp().over){ saveCamp({y:1940,p:0,over:false}); equipage.neuf("camp"); showBrief(); return; } startCampaignPatrol(); });
   }
   add(`<span class="bt">Défi du jour — ${dsc.name}</span><span class="bl">${ds.mods.map(m=>m.t).join(" · ")}${dBest?` · <b>record : ${dBest.g}</b> (${dBest.score.toLocaleString("fr")} pts)`:" · même tirage pour tous aujourd'hui"}</span>`,
     "big daily",startDaily);
@@ -154,9 +155,9 @@ function showBrief(){
   }
   card.querySelector("#resetCar").onclick=()=>{
     askConfirm("Réinitialiser la carrière",
-      "Tout effacer : tonnage, grades, statistiques, journal de bord, améliorations, distinctions, records et patrouille sauvegardée. Cette action est définitive.",
+      "Tout effacer : tonnage, grades, équipage, statistiques, journal de bord, améliorations, distinctions, records et patrouille sauvegardée. Cette action est définitive.",
       ()=>{ saveCareer({patrols:0,tonnage:0}); saveKtb([]); saveUpg({owned:[],spent:0}); saveCamp({y:1940,p:0,over:false});
-            try{ localStorage.removeItem("uboot_ach"); localStorage.removeItem("uboot_best"); }catch(e){}
+            try{ localStorage.removeItem("uboot_ach"); localStorage.removeItem("uboot_best"); localStorage.removeItem("uboot_equipage"); }catch(e){}
             clearPatrol(); showBrief(); });
   };
   $("#majBtn").onclick=()=>Maj.verifier();
@@ -164,7 +165,7 @@ function showBrief(){
   if(typeof Maj!=="undefined") Maj.auMenu();
   card.querySelector("#showUpg").onclick=showUpgrades;
   card.querySelector("#showAch").onclick=showAchievements;
-  card.querySelector("#showOpt").onclick=showOptions;
+  card.querySelector("#showOpt").onclick=showOptions; card.querySelector("#showEq").onclick=()=>showEquipage();
   ovl.classList.remove("hide"); ovl.scrollTop=0;
 }
 function heroOff(){ document.body.classList.remove("zentrale"); const h2=$("#hero"); if(h2){ h2.className=""; h2.innerHTML=""; } }
@@ -279,6 +280,7 @@ function showOptions(){
     <p id="etatCopie" style="font-size:14px;margin:8px 0 0">${autoCopie.etat()}</p>
     <div class="optGrp">Aides à la visée</div>
     ${tg("aids","Aides tactiques","ligne de tir TDC sur la carte, conseil « barre à… », fiche cible")}
+    ${tg("tirManuel","Tir manuel","au périscope, vous mesurez vous-même distance, angle et vitesse du but")}
     <button class="go" id="backBtn" style="margin-top:14px">Retour</button>`;
   card.querySelectorAll("[data-opt]").forEach(r=>{
     r.oninput=()=>{ OPT[r.dataset.opt]=r.value/100; r.nextElementSibling&&(r.nextElementSibling.textContent=r.value); saveOpt(); };
@@ -349,7 +351,7 @@ function startCampaignPatrol(){
 function startMission(sc,prepared){
   document.body.classList.remove("menu"); menuDrone(false);
   audio(); if(!prepared || !G){ saidOnceReset(); newGame(sc); } updateFireBtn(); syncSpeedBtns();
-  ovl.classList.add("hide"); G.running=true; resize();
+  ovl.classList.add("hide"); G.running=true; resize(); equipage.embarque();
   if(G.campYear) say("Patrouille de campagne, "+G.campYear+" — "+G.era.name+".","cmd");
   say(`U-552 appareille — « ${sc.name} ». ${torpRemaining()} torpilles à bord.`,"cmd");
   play("cloche",.5,false);
@@ -444,6 +446,7 @@ function showEnd(won){
   const arch=loadKtb();
   arch.push({ts:Date.now(), scen:G.scenario.name, tons:G.patrolTons, ships:ktb.length, medal, lost:!won, grade:gr.g});
   saveKtb(arch);
+  const eqp=blocEquipage(won,gr.g);
   const newAch=Object.keys(loadAch()).length-achBefore;
   const coules=ktb.filter(e=>e.tons>0&&!/Prime/.test(e.label)).map(e=>e.tons);
   const rows = ktb.length
@@ -478,6 +481,7 @@ function showEnd(won){
     </div>
     ${won&&key?`<div class="obj" style="margin-bottom:8px">${newBest?"Nouveau record pour ce scénario — ":""}note <b>${gr.g}</b> (${gr.pts}/100)</div>`:""}
     ${newAch>0?`<div class="obj" style="color:var(--amber)">${newAch} nouvelle(s) distinction(s) obtenue(s) !</div>`:""}
+    ${eqp.html}
     <div class="ktb"><div class="ktbT">Kriegstagebuch — journal de guerre</div>
       <table>${rows}</table></div>
     <div class="obj">Carrière : <b>${car.tonnage.toLocaleString("fr")} t</b> · ${car.patrols} patrouille(s) · <b>${RANKS[ri][1]}</b>
@@ -491,6 +495,7 @@ function showEnd(won){
     <button class="go" id="upgBtn" style="margin-bottom:8px">Chantier naval</button>
     ${G.daily||(G.campYear&&loadCamp().over)?"":`<button class="go" id="reBtn" style="margin-bottom:8px">${G.campYear?"Patrouille suivante":"Recommencer"}</button>`}
     <button class="go" id="goBtn">Retour au port</button>`;
+  eqp.brancher();
   { const cv=$("#palmares"); if(cv) retourAuPort(cv,coules); }
   ovl.classList.remove("hide"); ovl.scrollTop=0;
   const sc=SCENARIOS.find(x=>x.id===G.scenario.id)||G.scenario;
@@ -501,7 +506,7 @@ function showEnd(won){
 }
 function saidOnceReset(){ for(const k in saidOnce) delete saidOnce[k]; detLockSaid=false; }
 
-if(/dbg/.test(location.hash+location.search)) window.__dbg={hud,drawPeri,voix,play,returnToBase,loadCamp,newGame,retour,sauvegarde,Maj,VOIX,get G(){return G;}, step, SCENARIOS, startMission, toggleTDC, fireOne, fireSalvo, showBriefing, showEnd, achieve};
+if(/dbg/.test(location.hash+location.search)) window.__dbg={equipage,hud,drawPeri,voix,play,returnToBase,loadCamp,newGame,retour,sauvegarde,Maj,VOIX,get G(){return G;}, step, SCENARIOS, startMission, toggleTDC, fireOne, fireSalvo, showBriefing, showEnd, achieve};
 /* ---------- démarrage ---------- */
 applyOpt(); resize(); showBrief(); requestAnimationFrame(loop);
 try{ audio(); updateSndStat(); }catch(e){}   // start decoding samples immediately (context stays suspended until first tap)

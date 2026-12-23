@@ -106,6 +106,14 @@
 <p>Une torpille ne s'arme qu'après <b>250 m</b> de course : trop près, elle cogne sans exploser. De travers, un navire offre toute sa longueur ; de face ou de dos, presque rien.</p>
 <p><span class="k">Feu 1 tube</span> lance une seule torpille. <span class="k">Feu 4 tubes</span> vide d'un coup tous les tubes parés, en éventail serré : le bouton indique combien il en part. La <b>T5 acoustique</b>, si achetée, a son bouton dans l'onglet Périscope et poursuit l'escorte la plus proche. Comme à l'époque, certaines ratent : environ une sur sept explose trop tôt ou ne se déclenche pas. Portée 3 200 m.</p>
 <div class="box">Un navire torpillé coule souvent <b>lentement</b> (il stoppe, gîte, brûle — « EN PERDITION ») : le tonnage n'est crédité qu'au naufrage. Achevez-le (2<sup>e</sup> torpille, canon) ou attendez… pendant que les escortes vous cherchent. ~1 fois sur 3 : coup fatal immédiat.</div>
+<h3>Tir manuel (option)</h3>
+<p>Options, Aides à la visée, <b>Tir manuel</b>. Le calculateur ne connaît plus que ce que vous lui donnez. Touchez un navire au périscope : l'officier torpilleur annonce une estimation à l'œil. Tirez dessus, ou corrigez-la :</p>
+<ul>
+<li><b>Distance</b> : une seconde image du navire apparaît. Bougez le curseur jusqu'à ce que la <b>ligne jaune touche le point le plus haut</b> du navire. En 6×, c'est plus précis.</li>
+<li><b>Angle</b> : tournez la maquette jusqu'à ce qu'elle ressemble au navire. 90°, il est de profil ; 0°, il vient sur vous. <span class="k">Autre bord</span> l'inverse.</li>
+<li><b>Vitesse</b> : <span class="k">Chrono</span> mesure sa dérive pendant 10 s en 1×. Réglez d'abord la distance et l'angle, le résultat en dépend.</li>
+</ul>
+<p>Le but estimé avance ensuite tout seul. S'il change de route, refaites l'angle. Touchez un onglet déjà ouvert pour replier le pupitre. Un torpilleur expérimenté se trompe moins.</p>
 <h3>Canon de 88 mm</h3>
 <p><span class="k">Canon</span> (sur les onglets autres que Périscope, 60 obus) : en <b>surface</b>, cible ≤ 1 600 m, précision selon la distance. 4-6 obus coulent un cargo. Très bruyant. Détruit aussi les infrastructures portuaires.</p>
 <h3>Leurre Bold</h3>
@@ -141,7 +149,7 @@
 <tr><td class="k">Gazole</td><td>Consommé par les diesels seuls (surface). Quasi quadratique : « Rapide » vide les soutes en ~25 min réelles, « Lente » dure des heures. Panne sèche → électriques → dérive.</td></tr>
 <tr><td class="k">Batterie</td><td>Tout dépend de la vitesse, comme sur un vrai type VII : à l'horloge du bord, plus de 50 h à Lente, 11 h à Moyenne, <b>1 h 30 à Rapide</b> (moins de 4 min réelles). Recharge complète aux diesels, en surface : <b>environ 3 h 20</b> à l'horloge du bord, soit 8 min réelles en 1×. À plat : vitesse réduite.</td></tr>
 <tr><td class="k">Radio</td><td><b>Rien ne passe en plongée.</b> Les messages du BdU et les SOS n'arrivent qu'en surface ; ceux qui vous étaient destinés vous attendent là-haut.</td></tr>
-<tr><td class="k">Équipage</td><td>Blessés (grenadages violents) et moral &lt; 40 % : réparations ralenties, voix paniquées. Le moral remonte au calme.</td></tr>
+<tr><td class="k">Équipage</td><td>Blessés (grenadages violents) et moral &lt; 40 % : réparations ralenties, voix paniquées. Le moral remonte au calme. Un officier peut être blessé : son second le remplace, sans son avantage.</td></tr>
 </table>
 
 <h2 id="aviation">9. La menace aérienne</h2>
@@ -207,6 +215,23 @@
 <p>Événements en cours de route (≤ 3) : escorte de <b>renfort</b>, <b>avarie machine</b> (vitesse bridée 60-100 s), <b>météo changeante</b>, <b>renseignement</b> (convoi signalé). Et l'Atlantique vit : <b>neutres</b> éclairés (les couler = zéro tonnage, moral −15, réprimande), <b>pêcheurs</b> qui peuvent vous signaler, <b>baleines</b>, <b>naufragés</b> dans les canots.</p>
 
 <h2 id="carriere">14. Carrière, journal, sauvegarde</h2>
+<h3>L'équipage</h3>
+<p>Vos six officiers gagnent de l'expérience à chaque patrouille réussie, plus un supplément pour un fait marquant (escorte semée, ordre accompli, trois coups au but…). Les galons se voient sous leur portrait, aux Postes et dans <span class="k">Équipage</span>, au menu.</p>
+<table>
+<tr><th>Officier</th><th>Avantage par galon (trois au plus)</th></tr>
+<tr><td class="k">Torpilles</td><td>Tubes rechargés 6 % plus vite, meilleure estimation en tir manuel</td></tr>
+<tr><td class="k">Machines</td><td>Réparations 10 % plus rapides</td></tr>
+<tr><td class="k">Hydrophone</td><td>Écoute 6 % plus loin, relèvements plus précis</td></tr>
+<tr><td class="k">Radio</td><td>Convoi suivant trouvé 12 % plus tôt</td></tr>
+<tr><td class="k">Quart</td><td>Les avions nous surprennent de 7 % moins loin</td></tr>
+<tr><td class="k">Navigation</td><td>Gazole économisé de 6 %</td></tr>
+</table>
+<ul>
+<li><b>Blessé</b> : il perd son avantage jusqu'au retour. <b>Blessé grave</b> : il manque aussi la patrouille suivante.</li>
+<li><b>Décorer</b> : au retour, avec une note B ou mieux, touchez l'homme de votre choix. Il reçoit une décoration et de l'expérience.</li>
+<li><b>Deux équipages</b> : un pour les patrouilles libres, un pour la campagne. Si le bateau est perdu en campagne, son équipage l'est aussi.</li>
+</ul>
+<h3>Le reste</h3>
 <ul>
 <li><b>Carrière</b> : tonnage cumulé → grades et médailles ; statistiques (plus long tir, grenades essuyées, meilleure patrouille) au <span class="k">Journal</span> du menu.</li>
 <li><b>Journal de quart</b> (onglet Carte) : tous les messages de la patrouille, horodatés.</li>
@@ -250,7 +275,7 @@
 <h3>Équipage</h3>
 <p>Les rapports portent l'étiquette de leur auteur : FUNKER (radio), HORCHER (hydrophone), L.I. (chef mécanicien), I.W.O. (torpilles), VEILLE, OB.STM. (navigation). Leur activité apparaît aux Postes.</p>
 <h3>Notes &amp; distinctions</h3>
-<p>Chaque patrouille reçoit une note (S, A, B, C, D) : objectif rempli, économie de torpilles, discrétion (grenadages essuyés), état de la coque, tonnage. <b>32 distinctions</b> sont à gagner (menu, Distinctions) : Premier sang, Coup double, Sous la couche, Statue de sel, Scapa Flow, Ritterkreuz…</p>
+<p>Chaque patrouille reçoit une note (S, A, B, C, D) : objectif rempli, économie de torpilles, discrétion (grenadages essuyés), état de la coque, tonnage. <b>33 distinctions</b> sont à gagner (menu, Distinctions) : Premier sang, Coup double, Sous la couche, Statue de sel, Scapa Flow, Ritterkreuz…</p>
 <h3>Difficulté</h3>
 <p><b>Recrue</b> : escortes à l'oreille dure, grenades moins précises. <b>Officier</b> : l'équilibre. <b>As</b> : on vous repère vite et les grenades tombent juste.</p>
 <h3>Voix allemandes</h3>
@@ -261,7 +286,7 @@
 <p><b>Messages à l'écran</b> : Complets, Courts (une ligne) ou Journal seul (seules les alertes critiques s'affichent). <b>Toucher un message l'efface</b> sans rien déclencher dessous ; tout reste dans le journal.</p>
 <p>Volumes séparés (ambiances, effets, voix), vibrations, éclairage rouge de nuit, messages en grand, compression ×16, aides tactiques (ligne de tir TDC, conseil « barre à… »).</p>
 <p class="d">
-U-Boot — Chasse en Atlantique · guide de la version 1.7.0 · Gute Jagd, Herr Kaleun.</p>
+U-Boot — Chasse en Atlantique · guide de la version 1.8.0 · Gute Jagd, Herr Kaleun.</p>
 <a class="top" href="#haut">▲ retour au sommaire</a>
 <a class="top" href="./index.html">Retour au jeu</a>
 </main>
