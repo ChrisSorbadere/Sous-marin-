@@ -98,21 +98,21 @@ const MAPV={z:1, cx:WORLD/2, cy:WORLD/2, toWorld:null};
     if(pts.size===2){
       p.x=nx; p.y=ny; const a=[...pts.values()];
       const d=dist(a[0].x,a[0].y,a[1].x,a[1].y);
-      if(pinch0>0) MAPV.z=clamp(z0*d/pinch0,1,8);
-    } else if(pts.size===1 && MAPV.z>1.01){
-      const sc=(Math.min(el.width,el.height)*0.94/WORLD)*MAPV.z;
-      MAPV.cx-=dx/sc; MAPV.cy-=dy/sc; p.x=nx; p.y=ny;
+      if(pinch0>0) MAPV.z=clamp(z0*d/pinch0,MAPV.min||1,8);
+    } else if(pts.size===1 && (moved>12*DPR||MAPV.libre)){
+      const sc=MAPV.sc||1;
+      MAPV.cx-=dx/sc; MAPV.cy-=dy/sc; MAPV.libre=true; p.x=nx; p.y=ny;
     }
   });
   const up=e=>{
     if(pts.has(e.pointerId) && pts.size===1 && moved<12*DPR && G && MAPV.toWorld){
       const now=performance.now();
-      if(now-lastTap<320){ MAPV.z=1; MAPV.cx=WORLD/2; MAPV.cy=WORLD/2; lastTap=0; if(G)G.courseTgt=null; }  // double-tap reset
+      if(now-lastTap<320){ MAPV.z=1; MAPV.libre=false; lastTap=0; if(G)G.courseTgt=null; }  // double-tap reset
       else {
         lastTap=now;
         const wpt=MAPV.toWorld(e.offsetX*DPR,e.offsetY*DPR);
         if(wpt.x>0&&wpt.x<WORLD&&wpt.y>0&&wpt.y<WORLD){
-          G.courseTgt={x:wpt.x,y:wpt.y}; say("En route vers le point désigné.","cmd");
+          G.courseTgt={x:wpt.x,y:wpt.y}; MAPV.compas=now; say("En route vers le point désigné.","cmd");
         }
       }
     }

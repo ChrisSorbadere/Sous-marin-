@@ -260,11 +260,7 @@
   #scopeZ{left:6px;top:50px} #scopeC{right:6px;top:50px} #scopeL{left:6px;bottom:6px} #scopeR{right:6px;bottom:6px}
   #periHint{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);z-index:7;min-height:56px;padding:0 24px;border-radius:9px;border:1px solid #ffd57a;background:#8a6420;color:#fff6df;font-weight:700;font-size:18px;white-space:nowrap}
   /* ---- carte ---- */
-  #mapCtl{position:absolute;left:8px;right:8px;top:8px;z-index:6;display:flex;gap:8px;pointer-events:none} #btnQuit{margin-left:auto;color:#ff9d84!important;border-color:#8a3b28!important}
   #hydroCtl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;z-index:6;pointer-events:none}
-  #mapInfo{position:absolute;left:8px;top:60px;max-width:80%;z-index:5;pointer-events:none;background:rgba(9,20,22,.80);border-radius:6px;padding:6px 9px;font-size:14px;line-height:1.3}
-  #mapInfo:empty,#mapZoom:empty{display:none} #mapInfo .o{color:#ffd57a} #mapInfo .m{color:#8fd0ff} #mapInfo .w{color:#b9c4b6}
-  #mapZoom{position:absolute;right:8px;bottom:60px;z-index:5;pointer-events:none;font-size:13px;color:#b9c4b6;background:rgba(9,20,22,.7);border-radius:4px;padding:2px 7px}
   /* ---- messages, sous-titres, état ---- */
   #log{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;flex-direction:column;gap:4px;z-index:8}
   body[data-vue=peri] #log{bottom:auto;top:6px} body[data-vue=map] #log{bottom:60px}
@@ -275,7 +271,7 @@
   #soustitre{position:absolute;inset:0;line-height:21px;font-size:15px;font-weight:600;color:#ffe9b8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .15s ease-out} #soustitre.on{opacity:1} #soustitre.on + #ctlGrip i{opacity:0}
   .aideSons{font-size:15px;margin:0 0 6px} .ligneSon{padding:9px 0;border-bottom:1px solid #2b372f} .ligneSon b{display:block;font-size:16px;margin-bottom:5px} .choixSon{display:flex;gap:6px} .choixSon .chip{flex:1;padding:0 6px}
   #etat{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:13;padding:4px 14px;border-radius:15px;background:#8a6420;color:#fff6df;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease-out} #etat.on{opacity:1} #etat.rouge{background:#b3321c} #etat.vert{background:#1d6b3a}
-  body[data-vue=peri] #etat{top:74px} body[data-vue=map] #etat{top:auto;bottom:14px} body.menu #etat{display:none}
+  body[data-vue=peri] #etat{top:74px} body[data-vue=map] #etat{display:none} body.menu #etat{display:none}
   #stopw{top:50px!important;right:auto!important;left:50%!important;transform:translateX(-50%)} body[data-vue=peri] #stopw{top:82px!important}
   #bandeauMaj{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;min-height:52px;border-radius:9px;border:1px solid #ffd57a;background:#8a6420;color:#fff6df;font-weight:700;font-size:17px;box-shadow:0 6px 24px #000}
   .askBtns{flex-wrap:wrap} .askBtns button,.go,.tgl,.chip,#klogClose,.stn button.rep,#tuto .tOK{min-height:46px;font-family:var(--police);text-transform:none;font-size:16px!important} .askBtns button{min-width:44%;color:#ece6d2} #askMid{background:#5a1f13;color:#ffd9cc;border:1px solid #000;border-radius:3px} #askYes{color:#ffd57a}
@@ -308,9 +304,15 @@
   .tmHaut{display:flex;align-items:center;gap:8px;min-height:36px} #tmAide{flex:1;margin:4px 0;font-size:14px;line-height:1.2;color:#ece6d2;text-wrap:pretty} #tmVue{flex:none;width:132px;height:52px;margin-top:5px;border-radius:5px;border:1px solid #6d5420}
   .tmLigne{display:flex;align-items:center;gap:8px} .tmLigne input{flex:1;min-width:0;height:44px;accent-color:var(--brass)} #tmMoins,#tmPlus{width:44px;font-size:22px} #tmX{padding:0 12px;font-size:15px;white-space:nowrap} .plie .tmIns,#tirMan .hide{display:none}
   body.tirman #scopeL,body.tirman #scopeR{display:none} body.tirman[data-vue=peri] #etat{display:none}
+  /* ---- carte papier : l'alerte et la situation sont dans l'en-tête, rien ne couvre la feuille ---- */
+  #mapInfo{position:absolute;left:0;right:0;top:0;height:48px;z-index:6;display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;background:linear-gradient(#1b231e,#0d1210);border-bottom:1px solid #6d5420;transition:background-color .15s ease-out} #mapInfo p{flex:1;min-width:0;margin:0;font-size:15px;line-height:19px} #mapInfo b,#mapInfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #mapInfo b{color:#ffd57a;font-weight:700} #mapInfo span{color:#c6cfc0;font-weight:600}
+  #mapInfo.rouge{background:#8e2414} #mapInfo.ambre{background:#6e4d12} #mapInfo.vert{background:#17512d} #mapInfo:is(.rouge,.ambre,.vert) :is(b,span){color:#fff6df} #mapInfo.rouge span{font-weight:700}
+  #mapMenu,#mapZoom{font-family:var(--police);font-weight:600;font-size:15px;cursor:pointer;color:#ffd57a;background:rgba(14,20,17,.9);border:1px solid #a77c2f} #mapMenu{flex:none;height:44px;min-width:64px;border-radius:8px}
+  #mapCtl{position:absolute;right:6px;top:52px;z-index:14;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(12,17,14,.96);border:1px solid #a77c2f} #mapCtl.ouvert{display:flex} #mapCtl button{border-radius:8px;min-width:120px} #btnQuit{color:#ff9d84!important;border-color:#8a3b28!important}
+  #mapZoom{position:absolute;right:8px;top:56px;z-index:5;min-width:48px;height:44px;border-radius:22px} #mapZoom.cache,#hydroCtl.cache{display:none} #hydroCtl button{width:48px;height:48px;padding:0;border-radius:50%}
   body[data-vue=peri] .msg:not(:last-child){display:none}
   /* la carte garde une bande pour les messages ; aux Postes, ce sont les officiers qui parlent */
-  body[data-vue=map] #cvMap{height:calc(100% - 50px)} body[data-vue=map] #log{bottom:4px} body[data-vue=map] .msg{max-width:100%} body[data-vue=map] .msg:not(:last-child){display:none} body[data-vue=map] #hydroCtl{bottom:56px} body[data-vue=map] #mapZoom{bottom:108px} body[data-vue=map] #etat{bottom:64px} body[data-vue=comms] #log .msg:not(:last-child),body[data-vue=comms] #log .msg:has(.who){display:none}
+  body[data-vue=map] #cvMap{position:absolute;left:0;top:48px;height:calc(100% - 98px)} body[data-vue=map] #log{bottom:4px} body[data-vue=map] .msg{max-width:100%} body[data-vue=map] .msg:not(:last-child){display:none} body[data-vue=map] #hydroCtl{bottom:56px} body[data-vue=comms] #log .msg:not(:last-child),body[data-vue=comms] #log .msg:has(.who){display:none}
   body[data-vue=map] #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(#0a100e,#070a09);border-top:1px solid #6d5420;z-index:3;pointer-events:none}
   #comms{padding:8px;background:linear-gradient(rgba(6,9,8,.72),rgba(6,9,8,.86)),#0c100e url(../img/poste-portrait.webp) center 30%/cover}
   .postes{display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(60px,1fr);gap:5px;min-height:100%}

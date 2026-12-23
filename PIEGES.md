@@ -11,9 +11,11 @@
 - [2026-12-23] « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise. Traductions des voix : seulement dans la bande au-dessus des commandes, jamais sur la vue.
 - [2026-12-23] Endurance d'un vrai type VII, à l'horloge du bord (1 h = 600 s simulées) : air 24 h, batterie plus de 50 h à Lente et 1 h 30 à Rapide. Ne pas s'en servir pour créer de la tension.
 - [2026-12-23] Aucune réception radio en plongée. Faire plutôt : `radioDit` ou `radioReport`, qui gardent le message jusqu'à la surface.
+- [2026-12-23] Aucun bandeau ni message par-dessus la carte (l'alerte « Repéré » gênait la lecture). Faire plutôt : en-tête coloré (`etatBord`).
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-23] Carte : le fond imprimé est mis en cache (`CARTE_CLE`). Toute nouvelle donnée fixe doit entrer dans la clé, sinon elle n'apparaît pas.
 - [2026-12-23] Tir manuel : les navires sont dessinés environ 2,6 fois plus gros que leur angle réel. Ne jamais mesurer à l'écran un temps de passage étrave-poupe ; le chrono travaille sur la dérive du relèvement.
 - [2026-12-23] `uboot_equipage` : deux groupes, `libre` et `camp`. Les avantages passent tous par `comp(id)`, nul si l'homme est blessé ou absent.
 - [2026-12-23] Une image déjà en cache déclenche `onload` avant les scripts suivants : ne rien y utiliser qui soit déclaré plus loin (`BLOC`).

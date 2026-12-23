@@ -40,11 +40,12 @@
     </div>
   </div>
   <div class="view" data-v="map"><canvas id="cvMap"></canvas>
-    <div id="mapCtl"><button id="btnBase">Rentrer</button><button id="btnKlog">Journal</button><button id="btnQuit">Quitter</button></div>
-    <div id="mapInfo"></div><div id="mapZoom"></div>
+    <div id="mapInfo"><p><b id="mapObj"></b><span id="mapSit" role="status"></span></p><button id="mapMenu" aria-expanded="false" aria-controls="mapCtl">Menu</button></div>
+    <div id="mapCtl"><button id="btnKlog">Journal</button><button id="btnBase">Rentrer</button><button id="btnQuit">Quitter</button></div>
+    <button id="mapZoom" class="cache" aria-label="Revoir toute la carte"></button>
     <div id="hydroCtl">
-      <button id="hydroL">◄ Écoute</button>
-      <button id="hydroR">Écoute ►</button>
+      <button id="hydroL" aria-label="Tourner l'écoute à gauche">◄</button>
+      <button id="hydroR" aria-label="Tourner l'écoute à droite">►</button>
     </div>
   </div>
   <div class="view" data-v="comms"><div id="comms"></div></div>

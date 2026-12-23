@@ -67,6 +67,8 @@ function updateComms(dt){
 
 /* ---------- HUD ---------- */
 const poser=(id,t)=>{ const e=$(id); if(e.textContent!==t) e.textContent=t; };
+// l'état d'alerte, en une phrase : bandeau dans les vues, en-tête sur la carte
+function etatBord(){ const e=k=>G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state===k); return e("hunt")?["Repéré : ils foncent sur nous","rouge"]:e("search")?["Ils nous cherchent","ambre"]:G.totalSilence?["Silence total","vert"]:["",""]; }
 function hud(){
   const s=G.sub, pc=v=>Math.round(v==null?100:v)+" %";
   poser("#sDepth",Math.round(s.depth)+" m"); poser("#sHead",String(Math.round((s.hdg*R2D+90+360)%360)).padStart(3,"0")+"°"); poser("#sSpeed",s.vel.toFixed(1).replace(".",","));
@@ -75,8 +77,7 @@ function hud(){
   const hunted=G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state==="hunt"), searched=G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state==="search");
   if(hunted && !G._wasHunted) play("cloche",.6,false);
   G._wasHunted=hunted;
-  const et=$("#etat"), tx=hunted?"Repéré : ils foncent sur nous":searched?"Ils nous cherchent":G.totalSilence?"Silence total":"";
-  poser("#etat",tx); et.className=tx?(hunted?"on rouge":searched?"on":"on vert"):"";
+  const et=$("#etat"), [tx,cl]=etatBord(); poser("#etat",tx); et.className=tx?"on "+cl:"";
   $("#alert").classList.toggle("on", hunted);
   $("#gHull").classList.toggle("cache",s.hull>=70); $("#gFuel").classList.toggle("cache",(s.fuel==null?100:s.fuel)>=30);
   $("#gFuel").classList.toggle("warn",s.fuel<20); $("#gAir").classList.toggle("warn",s.air<30); $("#gBatt").classList.toggle("warn",s.batt<20); $("#gHull").classList.toggle("warn",s.hull<45); $("#gDepth").classList.toggle("warn",s.depth>crushDepth());

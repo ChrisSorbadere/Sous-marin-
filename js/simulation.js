@@ -419,6 +419,7 @@ function step(dt){
     while(G.trails.length>4) G.trails.shift();
     G.trails=G.trails.filter(tr=>G.t-tr.t<22);
   }
+  G.routeT=(G.routeT||0)-dt; if(G.routeT<=0){ G.routeT=20; const R=G.route||(G.route=[]), p=R[R.length-1]; if(!p||dist(p[0],p[1],s.x,s.y)>25) R.push([Math.round(s.x),Math.round(s.y),Math.round(G.t)]); if(R.length>500) G.route=R.filter((_,i)=>i%2===0||i>400); }   // la route tracée sur la carte
   updateMission(dt);
   updateEvents(dt);
   if(tutoStep>=0 && TUTO[tutoStep].done()) tutoAdvance();
