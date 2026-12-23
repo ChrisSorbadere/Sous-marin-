@@ -16,7 +16,7 @@ addEventListener("resize",resize);
 /* ---------- the Zentrale: brass instruments, depth profile, warning lamps ---------- */
 // décor photographique ; tant qu'une image manque, le décor dessiné prend sa place
 const IMG={};
-if(typeof Image==="function") for(const n of ["poste-portrait","poste-paysage","cadran"]){ const i=new Image(); i.onload=()=>{ IMG[n]=i; CLOISON=null; FIXES.clear(); }; i.src="./img/"+n+".webp"; }
+if(typeof Image==="function") for(const n of ["poste-portrait","poste-paysage","cadran","periscope"]){ const i=new Image(); i.onload=()=>{ IMG[n]=i; CLOISON=null; BLOC=null; FIXES.clear(); }; i.src="./img/"+n+".webp"; }
 const FIXES=new Map();                                      // cadrans : la partie immobile n'est dessinée qu'une fois
 function fixe(cx,cle,x,y,r,fn){
   const R=Math.ceil(r*1.34), k=cle+"|"+Math.round(r); let c=FIXES.get(k);

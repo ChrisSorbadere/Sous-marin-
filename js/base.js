@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.4.0";                                  // à garder identique dans package.json, version.json et sw.js
+const VERSION="1.5.0";                                  // à garder identique dans package.json, version.json et sw.js
 /* ---------- stockage : toute écriture passe par ecrire(), qui prévient si la mémoire est pleine ---------- */
 let stockPlein=false;
 function ecrire(k,v){

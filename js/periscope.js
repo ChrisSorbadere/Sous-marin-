@@ -5,14 +5,33 @@ function vueScope(w,h){ const haut=44*DPR, r=Math.min(w*0.488,(h-haut-6*DPR)/2);
 const pavillonLisible=(c,dM,A,fog)=>dM<(A.L>0.4?2500:c.kind==="neutral"||c.lit?1900:1000)*(G.sub.zoom?1.7:1)*(1-fog*0.5);
 function nomVu(c){ return c.ident||c.kind==="battleship"||c.kind==="cruiser"||c.kind==="cve" ? shipName(c) : c.type==="escort"?"Escorte":"Navire inconnu"; }
 function etatVu(c){ return c.sinking?"en perdition":!c.ident?"pavillon encore illisible":c.kind==="neutral"?"NEUTRE, "+(c.flag||"")+" : ne pas tirer":(PAVILLONS[c.pav]||["?"])[0]+", "+(c.tons||0).toLocaleString("fr")+" t"; }
+// le bloc oculaire du périscope, tube rentré ; quand il se hisse, on plonge dans l'oculaire et la vue s'ouvre (OEIL : 0 = rentré, 1 = œil au verre)
+let OEIL=0, OEIL_T=0, BLOC=null;
+const OC={x:0.5,y:0.2985,r:0.0475};                                // place du verre dans l'image
+function blocOculaire(cx,w,h,V,p){
+  const im=IMG.periscope; if(!im) return false;
+  const c0=Math.max(w,h), y0=clamp(h*0.31-OC.y*c0,h-c0,0)+OC.y*c0, e=p*p*(3-2*p), c1=V.r*1.02/OC.r, c=c0*Math.pow(c1/c0,e), ox=w/2, oy=y0+(V.cy-y0)*e;
+  if(p<=0){ if(!BLOC||BLOC.width!==w||BLOC.height!==h){ BLOC=toile(w,h); const b=BLOC.getContext("2d"); b.imageSmoothingQuality="high"; b.drawImage(im,ox-OC.x*c,oy-OC.y*c,c,c); const g=b.createLinearGradient(0,h*0.5,0,h); g.addColorStop(0,"rgba(5,7,6,0)"); g.addColorStop(1,"rgba(5,7,6,.7)"); b.fillStyle=g; b.fillRect(0,0,w,h); }
+    cx.drawImage(BLOC,0,0); return true; }
+  cx.save(); cx.beginPath(); cx.rect(0,0,w,h); cx.arc(ox,oy,OC.r*c,0,TAU,true); cx.clip("evenodd"); cx.globalAlpha=1-clamp((p-0.72)/0.28,0,1); cx.drawImage(im,ox-OC.x*c,oy-OC.y*c,c,c); cx.restore(); return true;
+}
+function etiquette(cx,txt,x,y,taille,col){ cx.font=`600 ${taille*DPR}px ${POL}`; const l=cx.measureText(txt).width||0; cx.fillStyle="rgba(6,9,8,.74)"; rounded(cx,x-l/2-9*DPR,y-taille*1.12*DPR,l+18*DPR,taille*1.55*DPR,5*DPR); cx.fill(); ptext(cx,txt,x,y,col,taille,"center"); }
 function drawPeri(){
   const w=cvP.width,h=cvP.height,cx=cxP,s=G.sub; cx.setTransform(1,0,0,1,0,0); cx.globalAlpha=1;
   const uzo=s.depth<4, up=uzo||(s.peri>0.9&&s.depth<=PERISCOPE_DEPTH), V=vueScope(w,h), hint=$("#periHint");
+  const mt=performance.now(), dm=Math.min(0.1,(mt-OEIL_T)/1000); OEIL_T=mt; OEIL=uzo||!IMG.periscope?(up?1:0):clamp(OEIL+(up?dm/1.1:-dm/0.6),0,1);
+  if(PERI_VU!==up){ PERI_VU=up; document.body.classList.toggle("tuberentre",!up); }
   hint.style.display=up?"none":""; if(!up){ const t=s.periAuto?"En route vers 12 m…":s.periUp?"Le périscope se hisse…":s.depth<=PERISCOPE_DEPTH&&s.tDepth<=14?"Hisser le périscope":"Monter à 12 m et hisser"; if(hint.textContent!==t) hint.textContent=t; }
   cx.fillStyle="#050706"; cx.fillRect(0,0,w,h);
-  if(!up){ G.lastDrawn=[]; anneau(cx,w,V); cx.save(); cx.beginPath(); cx.arc(w/2,V.cy,V.r,0,TAU); cx.clip(); cx.fillStyle="#070b0a"; cx.fillRect(0,0,w,h); drawReticle(cx,w,h,V.cy,true); cx.restore();
-    ptext(cx,s.depth>PERISCOPE_DEPTH?"Trop profond : "+Math.round(s.depth)+" m":"Périscope rentré",w/2,V.cy-62*DPR,"#e6e0cc",17,"center");
-    ptext(cx,s.depth>PERISCOPE_DEPTH?"Il se hisse à 14 m ou moins":"Personne ne nous voit, et nous ne voyons rien",w/2,V.cy+62*DPR,"#a9b3a4",14,"center"); return; }
+  if(!up){ G.lastDrawn=[]; const bas=s.depth>PERISCOPE_DEPTH, m1=bas?"Trop profond : "+Math.round(s.depth)+" m":"Périscope rentré", m2=bas?"Il se hisse à 14 m ou moins":"Personne ne nous voit, et nous ne voyons rien";
+    if(blocOculaire(cx,w,h,V,OEIL)){ if(OEIL<=0){ etiquette(cx,m1,w/2,h*0.70-40*DPR,17,"#f3ead0"); etiquette(cx,m2,w/2,h*0.70+52*DPR,14,"#cfd6c8"); } return; }
+    anneau(cx,w,V); cx.save(); cx.beginPath(); cx.arc(w/2,V.cy,V.r,0,TAU); cx.clip(); cx.fillStyle="#070b0a"; cx.fillRect(0,0,w,h); drawReticle(cx,w,h,V.cy,true); cx.restore();
+    ptext(cx,m1,w/2,h*0.70-44*DPR,"#e6e0cc",17,"center"); ptext(cx,m2,w/2,h*0.70+52*DPR,"#a9b3a4",14,"center"); return; }
+  vuePeri(w,h,cx,s,uzo,V);
+  if(OEIL<1) blocOculaire(cx,w,h,V,OEIL);
+}
+let PERI_VU=null;
+function vuePeri(w,h,cx,s,uzo,V){
   const env=G.env, A=ambiance(), visR=currentVisRange(), fog=env.fogCur!=null?env.fogCur:env.weather.fog, sea=env.weather.sea, FOV=curFOV(), half=w*0.5, ppr=half/FOV, cap=s.scope, wx=env.weather.id;
   const bob=(Math.sin(G.t*1.1)*0.55+Math.sin(G.t*1.9+1.3)*0.45)*sea*V.r*(uzo?0.10:0.08), roll=uzo?Math.sin(G.t*0.8+0.4)*sea*0.04:0, hz=V.cy-V.r*0.06+bob;
   const X=b=>half+norm(b-cap)*ppr, eye=uzo?7:3.5, Y=d=>hz+Math.min(V.r*0.7,Math.atan(eye/Math.max(d,8))*ppr*1.3), voit=(b,m)=>Math.abs(norm(b-cap))<FOV+(m||0);
