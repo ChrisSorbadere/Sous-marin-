@@ -14,6 +14,8 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-23] Une image déjà en cache déclenche `onload` avant les scripts suivants : ne rien y utiliser qui soit déclaré plus loin (`BLOC`).
+- [2026-12-23] Pour ajouter les portraits : `img/equipage.webp` (3 × 2 cases, ordre `ORDRE_POSTES`), `PORTRAITS=true`, et le fichier dans `sw.js`.
 - [2026-12-22] Voix reçues en un seul enregistrement de 10 s : `outils/sons-prepare.sh` les découpe par réplique ; le sous-titre de `VOIX` doit dire exactement ce qui est prononcé.
 - [2026-12-23] `nom.mp3` = son d'origine, `nom_b.mp3` = nouveau ; Chris choisit dans la liste des sons (`OPT.sons`). Par défaut : origine pour les événements, nouveau pour les boucles (`NEUF_DEFAUT`).
 - [2026-12-23] La rotation du périscope était multipliée par la vitesse du temps (250°/s). Tout geste du joueur se compte en temps réel (`tournePeri`), pas dans `step`.

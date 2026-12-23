@@ -6,7 +6,7 @@ const pavillonLisible=(c,dM,A,fog)=>dM<(A.L>0.4?2500:c.kind==="neutral"||c.lit?1
 function nomVu(c){ return c.ident||c.kind==="battleship"||c.kind==="cruiser"||c.kind==="cve" ? shipName(c) : c.type==="escort"?"Escorte":"Navire inconnu"; }
 function etatVu(c){ return c.sinking?"en perdition":!c.ident?"pavillon encore illisible":c.kind==="neutral"?"NEUTRE, "+(c.flag||"")+" : ne pas tirer":(PAVILLONS[c.pav]||["?"])[0]+", "+(c.tons||0).toLocaleString("fr")+" t"; }
 // le bloc oculaire du périscope, tube rentré ; quand il se hisse, on plonge dans l'oculaire et la vue s'ouvre (OEIL : 0 = rentré, 1 = œil au verre)
-let OEIL=0, OEIL_T=0, BLOC=null;
+let OEIL=0, OEIL_T=0;
 const OC={x:0.5,y:0.2985,r:0.0475};                                // place du verre dans l'image
 function blocOculaire(cx,w,h,V,p){
   const im=IMG.periscope; if(!im) return false;

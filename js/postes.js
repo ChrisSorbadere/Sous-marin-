@@ -1,96 +1,67 @@
 "use strict";
-let commsT=0;
+/* ---------- les postes : chaque officier fait son rapport ---------- */
+let commsT=0, posteVu=null, posteDom=null;
+const ORDRE_POSTES=["iwo","li","horcher","funker","wache","stm"], PORTRAITS=false;      // PORTRAITS : la planche img/equipage.webp est là
+const METIER={iwo:"Torpilles",li:"Machines",horcher:"Hydrophone",funker:"Radio",wache:"Quart",stm:"Navigation"};
+const DIT={};                                                    // dernière parole de chaque officier : {txt, t, cls}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const deg=a=>String(Math.round((a*R2D+90+360)%360)).padStart(3,"0")+"°", fr1=v=>v.toFixed(1).replace(".",",");
+const heuresBatterie=s=>s.batt/((0.0018+9.3e-6*Math.pow(Math.max(0,s.vel),4.5))*(hasUpg("batt2")?0.65:1))/600;   // heures du bord à l'allure actuelle
+const duree=h=>h>=48?"plus de "+Math.floor(h/24)+" jours":h>=2?Math.round(h)+" h":Math.max(1,Math.round(h*60))+" min";
+const tubeRt=t=>Math.max(1,Math.ceil(t.rt/SIM));
+
+// une phrase, et un niveau : 0 rien à signaler, 1 à surveiller, 2 urgent
+function rapport(id){
+  const s=G.sub, vivants=G.contacts.filter(c=>c.alive), chasse=vivants.some(c=>c.type==="escort"&&c.state==="hunt");
+  if(id==="iwo"){ const n=tubesPares(), r=s.tubes.filter(t=>!t.loaded&&t.rt>0&&t.rt<1e6).sort((a,b)=>a.rt-b.rt)[0];
+    if(s.tdc.on&&s.tdc.valid) return ["Solution prête, "+(s.tdc.rng/1000).toFixed(1).replace(".",",")+" km. À vos ordres.",0];
+    if(G.dmgTube!=null) return ["Tube "+(G.dmgTube+1)+" déformé. "+(n?n+(n>1?" tubes parés.":" tube paré."):"Aucun autre tube prêt."),1];
+    if(!n) return [r?"Aucun tube paré. Le premier dans "+tubeRt(r)+" s.":"Plus une torpille à bord.",r?1:2];
+    return [(n===s.tubes.length?(n>1?"Les "+n+" tubes sont parés":"Tube paré"):n+(n>1?" tubes parés":" tube paré")+(r?", le suivant dans "+tubeRt(r)+" s":""))+". "+(s.reserve?s.reserve+" en réserve.":"Plus de réserve."),0]; }
+  if(id==="li"){
+    if(s.leak>0&&s.fire>0) return ["Voie d'eau et incendie ! On se bat sur les deux.",2];
+    if(s.leak>0) return ["Voie d'eau ! On colmate.",2]; if(s.fire>0) return ["Incendie à bord ! On étouffe les flammes.",2];
+    if(s.depth>crushDepth()) return ["La coque ne tiendra pas à cette profondeur !",2]; if(s.hull<30) return ["Coque à "+Math.round(s.hull)+" %. Elle ne supportera plus grand-chose.",2];
+    if(G.engineFail>0) return ["Avarie machine. Lente au mieux, on répare.",1]; if(s.air<30) return ["L'air est vicié. Il faut ventiler.",s.air<15?2:1]; if(s.depth>=4&&s.batt<20) return ["Batterie à "+Math.round(s.batt)+" %. Il faudra recharger.",1]; if(s.fuel<25) return ["Gazole à "+Math.round(s.fuel)+" %. Pensons au retour.",1];
+    return [s.depth<4?(s.batt<99?"Diesels en marche, la batterie se recharge.":"Diesels en marche, batterie pleine."):s.vel<0.4?"Moteurs stoppés, tout est calme.":"À cette allure, batterie pour "+duree(heuresBatterie(s))+".",s.hull<60?1:0]; }
+  if(id==="horcher"){
+    if(s.depth<4) return ["En surface, je n'entends que nos diesels.",0]; const S=G.sound.filter(q=>q.type!=="whale"), e=S.filter(q=>q.type==="escort");
+    if(chasse) return ["Hélices rapides sur nous"+(e.length?", au "+deg(e[0].b):"")+" !",2]; if(e.length) return ["Escorte au "+deg(e[0].b)+(e[0].strong?", toute proche.":", encore loin."),e[0].strong?1:0];
+    if(S.length) return [(S.length>1?S.length+" bruits d'hélices":"Un bruit d'hélice")+", le plus net au "+deg(S[0].b)+".",0]; return [G.sound.length?"Rien que des baleines.":"Rien. La mer est vide.",0]; }
+  if(id==="funker"){ const q=(G.radioQ||[]).length;
+    if(s.depth>=4) return [q||G.missionAnnT>0?"Sourds en plongée. Des messages doivent nous attendre en surface.":"Antenne coupée, rien ne passe en plongée.",q?1:0];
+    if(q) return ["Je prends un message, patience…",0]; return [G.mission&&G.mission.state!=="done"&&G.missionAnnT<=0?"Ordre reçu : "+missionShort(G.mission).toLowerCase()+".":"À l'écoute du B.d.U.",0]; }
+  if(id==="wache"){
+    if(G.planes.some(p=>p.state==="attack")&&s.depth<20) return ["Avion en attaque !",2]; if(s.depth>=4) return [s.periUp&&s.peri>0.8?"Au chaud. C'est vous qui voyez, au périscope.":"Relevés, trempés, on sèche au poste central.",0];
+    if(G.planes.length) return ["Avion en vue !",2]; const n=(G.lastDrawn||[]).length, v=currentVisRange(); return [G.env.weather.name+", on voit à "+(v>=WORLD?"perte de vue":fr1(v/1000)+" km")+". Horizon "+(vivants.some(c=>c.seen!==undefined&&G.t-c.seen<20)?"occupé.":"vide."),0]; }
+  const w=G.courseTgt; if(w){ const d=dist(s.x,s.y,w.x,w.y), v=s.vel*KN; return ["Route au "+deg(angTo(s.x,s.y,w.x,w.y))+", "+fr1(d/1000)+" km"+(v>0.2?", encore "+duree(d/v/600):"")+".",0]; }
+  return ["Secteur "+grid(s.x,s.y)+", cap au "+deg(s.hdg)+(G.current&&G.current.v>0.3?". Un courant nous dérive.":"."),0];
+}
+// le détail d'un officier : lignes [intitulé, valeur, couleur]
+function detailPoste(id){
+  const s=G.sub, pc=v=>Math.round(v==null?100:v)+" %", etat=(v,a,b)=>v<a?"bad":v<b?"amb":"ok";
+  if(id==="iwo") return [...s.tubes.map((t,i)=>["Tube "+(i+1),G.dmgTube===i?"déformé, "+Math.ceil(G.dmgTubeT/SIM)+" s":t.loaded?"paré":t.rt>0&&t.rt<1e6?"recharge, "+tubeRt(t)+" s":"vide",G.dmgTube===i?"bad":t.loaded?"ok":"amb"]),
+    ["Torpilles en réserve",String(s.reserve),s.reserve?"":"bad"],["Calculateur (TDC)",s.tdc.on?(s.tdc.valid?"solution prête":"hors de portée ou mauvais angle"):"aucune cible",s.tdc.on?(s.tdc.valid?"ok":"amb"):""],["Tirées, au but",G.fired+", "+G.hits],["Obus de 88 mm",String(G.shells),G.shells?"":"bad"],["Leurres Bold",String(G.bolds),G.bolds?"":"bad"],
+    ["Coulés",G.scenario.duel?"le destroyer reste à couler":G.merchSunk+" sur "+G.need,G.need&&G.merchSunk>=G.need?"ok":""],["Tonnage de la patrouille",(G.patrolTons||0).toLocaleString("fr")+" t"],["Moral de l'équipage",pc(G.morale),etat(G.morale==null?100:G.morale,40,70)],["Blessés",String(G.wounded||0),G.wounded>0?"amb":"ok"]];
+  if(id==="li") return [["Voie d'eau",s.leak>0?"on colmate":"aucune",s.leak>0?"bad":"ok"],["Incendie",s.fire>0?"en cours":"aucun",s.fire>0?"bad":"ok"],["Coque",pc(s.hull),etat(s.hull,30,60)],["Profondeur limite",crushDepth()+" m",s.depth>crushDepth()?"bad":""],["Machines",G.engineFail>0?"avarie, vitesse limitée":"en ordre",G.engineFail>0?"bad":"ok"],["Périscope",G.dmgScope?"faussé, "+Math.ceil(G.dmgScope/SIM)+" s":"en ordre",G.dmgScope?"bad":"ok"],
+    ["Propulsion",s.depth<4&&s.fuel>0?"diesels":"moteurs électriques"],...(s.depth>=4?[["Batterie à cette allure",duree(heuresBatterie(s)),etat(s.batt,20,50)],["Air",duree(s.air*0.24/(G.scenario.biber?4:1))+" de plongée",etat(s.air,30,60)]]:[["Batterie",pc(s.batt)+(s.batt<99&&s.fuel>0?", en charge":""),etat(s.batt,20,50)]]),["Gazole",pc(s.fuel),etat(s.fuel==null?100:s.fuel,10,25)],["Ballasts",s.ballast>70?"noyés":s.ballast<20?"chassés":"à l'équilibre"]];
+  if(id==="horcher"){ const S=s.depth<4?[]:G.sound.slice(0,6); return [...(S.length?S.map(q=>["Au "+deg(q.b),(q.type==="escort"?"hélices rapides, une escorte":q.type==="whale"?"une baleine":"hélices lentes, un cargo")+(q.strong?", proche":", loin"),q.type==="escort"?(q.strong?"bad":"amb"):""]):[["Écoute",s.depth<4?"impossible en surface":"aucun bruit"]]),["Couche thermique",Math.round(G.layer||130)+" m",s.depth>(G.layer||130)?"ok":""],["Notre bruit",G.totalSilence?"silence total":s.silent?"réduit":s.vel>6?"fort":"normal",G.totalSilence?"ok":s.vel>6?"amb":""]]; }
+  if(id==="funker"){ const o=G.mission&&G.missionAnnT<=0?missionOrderText(G.mission):null; return [["Antenne",s.depth<4?"en réception":"coupée en plongée",s.depth<4?"ok":"amb"],["Messages en attente",(G.radioQ||[]).length?"oui, en surface":"non",(G.radioQ||[]).length?"amb":""],["Ordre du B.d.U.",!G.mission?"aucun ordre particulier":G.mission.state==="done"?"accompli":G.missionAnnT>0?"rien reçu pour l'instant":(o||missionShort(G.mission)).replace(/^ORDRE : /,""),G.mission&&G.mission.state==="done"?"ok":"amb"],...(G.intel||[]).slice(-3).reverse().map(q=>["Convoi signalé il y a "+duree(Math.max(0,G.t-q.time)/600),"secteur "+grid(q.x,q.y)])]; }
+  if(id==="wache") return [["Heure",todInfo(G.env.clock).label.toLowerCase()+", "+Math.floor(((G.env.clock%24)+24)%24)+" h"],["Météo",G.env.weather.name.toLowerCase()],["Visibilité",currentVisRange()>=WORLD?"maximale":fr1(currentVisRange()/1000)+" km"],["Lune",G.moon>0.7?"pleine, nuits claires":G.moon<0.25?"nouvelle, nuits noires":"partielle"],["Avions",!G.air?"aucun attendu ici":s.depth>=6?"on ne voit rien en plongée":G.planes.length?G.planes.length+" en vue":"aucun en vue",G.planes.length&&s.depth<20?"bad":""]];
+  return [["Secteur",grid(s.x,s.y)],["Cap",deg(s.hdg)],["Barre",s.rudder<-0.12?"à gauche":s.rudder>0.12?"à droite":"à zéro"],["Assiette",s.pitch>0.05?"en plongée":s.pitch<-0.05?"en remontée":"nulle"],["Point de route",G.courseTgt?"au "+deg(angTo(s.x,s.y,G.courseTgt.x,G.courseTgt.y))+", à "+fr1(dist(s.x,s.y,G.courseTgt.x,G.courseTgt.y)/1000)+" km":"aucun, posez-le sur la carte"],["Courant",G.current&&G.current.v>0.05?"vers le "+deg(G.current.a):"négligeable"],["Situation",G.phase==="transit"?"entre deux convois":"au contact"]];
+}
+function portrait(id){ const i=ORDRE_POSTES.indexOf(id); return PORTRAITS?`<i class="tete photo" style="background-position:${i%3*50}% ${(i/3|0)*100}%"></i>`:`<i class="tete">${CREW[id].tag.replace(/[^A-Z]/g,"").slice(0,2)}</i>`; }
+function batitPostes(el){
+  posteDom={vu:posteVu}; const c=CREW[posteVu];
+  if(!posteVu){ el.innerHTML='<div class="postes">'+ORDRE_POSTES.map(id=>`<button class="poste" data-p="${id}">${portrait(id)}<span class="pt"><span class="pn">${METIER[id]}<small>${CREW[id].name}</small></span><span class="pr"></span></span></button>`).join("")+"</div>"; for(const b of el.querySelectorAll(".poste")) b.onclick=()=>{ uiClick(.4); posteVu=b.dataset.p; commsT=0; el.scrollTop=0; }; }
+  else { el.innerHTML=`<div class="fichePoste"><div class="pTete">${portrait(posteVu)}<span class="pt"><span class="pn">${METIER[posteVu]}<small>${c.name}</small></span><span class="pr"></span></span><button class="pRetour" id="pRetour">Retour</button></div><div class="pLignes"></div>`+(posteVu==="li"?'<div class="pRep"><b>Réparer d\'abord</b><div>'+[["auto","Au mieux"],["leak","Voie d'eau"],["fire","Incendie"],["hull","Coque"]].map(([k,t])=>`<button class="rep" data-rep="${k}">${t}</button>`).join("")+"</div></div>":"")+"</div>"; el.querySelector("#pRetour").onclick=()=>{ uiClick(.4); posteVu=null; commsT=0; }; }
+}
 function updateComms(dt){
-  commsT-=dt; if(commsT>0) return; commsT=0.25;
-  const s=G.sub, el=$("#comms");
-  const car=G.contacts.filter(c=>c.type==="cargo"&&c.alive).length;
-  const esc=G.contacts.filter(c=>c.type==="escort"&&c.alive).length;
-  let near=1e9; for(const c of G.contacts){ if(c.alive) near=Math.min(near,dist(s.x,s.y,c.x,c.y)); }
-  const submerged=s.depth>4;
-  const rud=s.rudder<-0.12?"Bâbord":s.rudder>0.12?"Tribord":"Zéro";
-  const hd=String(Math.round((s.hdg*R2D+90+360)%360)).padStart(3,"0");
-  const hullCls=s.hull<30?"bad":s.hull<60?"amb":"ok";
-  const detCls=G.det>=70?"bad":G.det>=35?"amb":"ok";
-  const stn=(t,L)=>`<div class="stn"><h3>${t}</h3>${L.map(([k,v,c])=>
-    `<div class="ln"><b>${k}</b><span class="${c||''}">${v}</span></div>`).join("")}</div>`;
-  el.innerHTML=
-   stn("Torpilles",[
-     ["Tubes parés", loadedTubes()+" / 4", loadedTubes()?"ok":"amb"],
-     ["En réserve", String(s.reserve)],
-     ["Total restant", String(torpRemaining()), torpRemaining()?"":"bad"],
-     ["TDC", s.tdc.on?(s.tdc.valid?"solution prête":"verrouillé"):"désengagé", s.tdc.on?(s.tdc.valid?"ok":"amb"):""],
-     ["Tirées / touchées", G.fired+" / "+G.hits],
-     ["Obus de 88 mm", String(G.shells), G.shells?"":"bad"],
-     ["Leurres Bold", String(G.bolds), G.bolds?"":"bad"],
-   ])+
-   stn("Propulsion",[
-     ["Source", submerged?"Moteurs électriques":"Diesels (recharge)", submerged?"ok":"amb"],
-     ["Régime", MACHINE[s.spd]],
-     ["Vitesse", s.vel.toFixed(1)+" nd"],
-     ["Batterie", Math.round(s.batt)+" %", s.batt<20?"bad":s.batt<50?"amb":"ok"],
-   ])+
-   stn("Coque",[
-     ["Intégrité", Math.round(s.hull)+" %", hullCls],
-     ["État", s.hull<30?"CRITIQUE":s.hull<60?"Endommagée":"Intacte", hullCls],
-     ["Profondeur", Math.round(s.depth)+" m / cote "+Math.round(s.tDepth)+" m", s.depth>crushDepth()?"bad":""],
-   ])+
-   stn("Avaries — équipe de réparation",[
-     ["Voie d'eau", s.leak>0?"ACTIVE — colmatage":"Néant", s.leak>0?"bad":"ok"],
-     ["Périscope", G.dmgScope?"FAUSSÉ — réparation "+Math.ceil(G.dmgScope)+" s":"En état", G.dmgScope?"bad":"ok"],
-     ["Tubes avant", G.dmgTube!=null?"Tube "+(G.dmgTube+1)+" HS — "+Math.ceil(G.dmgTubeT)+" s":"Tous en état", G.dmgTube!=null?"amb":"ok"],
-     ["Blessés", String(G.wounded||0), (G.wounded||0)>0?"amb":"ok"],
-     ["Moral", (G.morale==null?100:Math.round(G.morale))+" %", G.morale<40?"bad":G.morale<70?"amb":"ok"],
-     ["Incendie", s.fire>0?"ACTIF":"Néant", s.fire>0?"bad":"ok"],
-     ["Machines", G.engineFail>0?"AVARIE — vitesse limitée":"Nominales", G.engineFail>0?"bad":"ok"],
-     ["Gazole", Math.round(s.fuel==null?100:s.fuel)+" %", (s.fuel==null?100:s.fuel)<10?"bad":(s.fuel==null?100:s.fuel)<25?"amb":"ok"],
-     ["Air (CO₂)", Math.round(s.air==null?100:s.air)+" %", (s.air==null?100:s.air)<30?"bad":(s.air==null?100:s.air)<60?"amb":"ok"],
-     ["Ballasts", Math.round(s.ballast)+" %"+(s.ballast>70?" (noyés)":s.ballast<20?" (chassés)":" (neutre)")],
-   ]).slice(0,-6)+
-     `<div class="ln" style="gap:5px;justify-content:flex-start;padding-top:5px">
-       <button class="rep${(G.repairTgt||"auto")==="auto"?" on":""}" data-rep="auto">Auto</button>
-       <button class="rep${G.repairTgt==="leak"?" on":""}" data-rep="leak">Voie d'eau</button>
-       <button class="rep${G.repairTgt==="fire"?" on":""}" data-rep="fire">Incendie</button>
-       <button class="rep${G.repairTgt==="hull"?" on":""}" data-rep="hull">Coque</button>
-     </div></div>`+
-   stn("Sonar / Veille",[
-     ["Hydrophone", s.depth<4?"inutilisable (surface)":(G.sound.length?G.sound.length+" bruit(s) d'hélice":"silence"),
-       s.depth<4?"amb":G.sound.length?"ok":""],
-     ["Plus proche (relèvement)", G.sound.length?String(Math.round((G.sound[0].b*R2D+90+360)%360)).padStart(3,"0")+"°":"—"],
-     ["Couche thermique (bathy.)", Math.round(G.layer||130)+" m — plonger dessous aveugle l'Asdic"],
-   ].concat(G.air?[["Veille aérienne (visuelle)",
-       G.planes.some(p=>p.state==="attack")?"AVION EN ATTAQUE":(s.depth<6?(G.planes.length?G.planes.length+" en vue":"RAS"):"— (en plongée)"),
-       G.planes.some(p=>p.state==="attack")?"bad":(s.depth<6&&G.planes.length?"amb":"")]]:[]))+
-   stn("Conditions",[
-     ["Météo", G.env.weather.name],
-     ["Heure", todInfo(G.env.clock).label+" — "+String(Math.floor(((G.env.clock%24)+24)%24)).padStart(2,"0")+"h"],
-     ["Visibilité", (currentVisRange()>=WORLD?"maximale":Math.round(currentVisRange())+" m")],
-     ["Lune", G.moon>0.7?"pleine — nuits claires":G.moon<0.25?"nouvelle — nuits noires":"partielle"],
-   ])+
-   stn("Patrouille",[
-     [G.scenario.duel?"Adversaire":"Convoi n°", G.scenario.duel?"Destroyer":String(G.convoyNum||1)],
-     [G.scenario.duel?"Objectif":"Objectif convoi",
-        G.scenario.duel?"Couler le destroyer":(G.merchSunk+" / "+G.need+" coulé(s)"),
-        (!G.scenario.duel&&G.merchSunk>=G.need)?"ok":""],
-     ["Discrétion", G.totalSilence?"SILENCE TOTAL":(s.silent?"Silencieux":"Normal"),
-        G.totalSilence?"ok":(s.silent?"amb":"")],
-     ["Ordre BdU", !G.mission?"—":G.mission.state==="done"?"ACCOMPLI":G.missionAnnT>0?"En attente radio"
-        :missionShort(G.mission),
-        G.mission&&G.mission.state==="done"?"ok":"amb"],
-     ["Phase", G.phase==="transit"?"Patrouille / réparations":"Engagement", G.phase==="transit"?"amb":""],
-     ["Tonnage patrouille", (G.patrolTons||0).toLocaleString("fr")+" t"],
-   ])+
-   stn("Équipage — officiers",[
-     [CREW.iwo.tag+" · "+CREW.iwo.name, s.tdc.on?"au TDC":"attaque / torpilles", s.tdc.on?"ok":""],
-     [CREW.li.tag+" · "+CREW.li.name, (s.leak>0||s.fire>0)?"lutte contre l'avarie":"machines, assiette", (s.leak>0||s.fire>0)?"bad":""],
-     [CREW.horcher.tag+" · "+CREW.horcher.name, s.depth<4?"hydrophone muet (surface)":(G.sound.length?G.sound.length+" contact(s)":"écoute"), G.sound.length?"ok":""],
-     [CREW.funker.tag+" · "+CREW.funker.name, "veille radio BdU"],
-     [CREW.stm.tag+" · "+CREW.stm.name, G.courseTgt?"route vers le point":"navigation"],
-   ])+
-   stn("Barre",[
-     ["Cap", hd+"°"],
-     ["Gouvernail", rud],
-     ["Assiette", s.pitch>0.05?"Plongée":s.pitch<-0.05?"Cabré":"Nulle"],
-   ]);
+  commsT-=dt; if(commsT>0&&posteDom&&posteDom.vu===posteVu) return; commsT=0.25;
+  const el=$("#comms"); if(!posteDom||posteDom.vu!==posteVu||!el.firstElementChild) batitPostes(el);
+  const met=(b,id)=>{ if(!b) return; const [r,n]=rapport(id), d=DIT[CREW[id].tag], parle=d&&performance.now()-d.t<7000&&n<2, t=parle?d.txt:r, p=b.querySelector(".pr"); if(p.textContent!==t) p.textContent=t; b.classList.toggle("n1",n===1); b.classList.toggle("n2",n===2); b.classList.toggle("parle",!!parle); };
+  if(!posteVu) for(const b of el.querySelectorAll(".poste")) met(b,b.dataset.p);
+  else { met(el.querySelector(".pTete"),posteVu); const h=detailPoste(posteVu).map(([k,v,c])=>`<div class="ln"><b>${esc(k)}</b><span class="${c||""}">${esc(v)}</span></div>`).join(""); if(posteDom.h!==h){ posteDom.h=h; el.querySelector(".pLignes").innerHTML=h; } for(const b of el.querySelectorAll(".rep")) b.classList.toggle("on",(G.repairTgt||"auto")===b.dataset.rep); }
 }
 
 /* ---------- HUD ---------- */
@@ -115,7 +86,7 @@ function hud(){
   const obs=s.scopeType==="obs"; poser("#scopeT",obs?"Veille":"Attaque"); poser("#scopeTDC",s.tdc.on?"Libérer":"Viser"); $("#scopeTDC").classList.toggle("on",s.tdc.on);
   $('[data-set="0"]').classList.toggle("on", surf); $('[data-set="12"]').classList.toggle("on", !surf && s.depth<=PERISCOPE_DEPTH); $("#bDeep").classList.toggle("on", s.depth>(G.layer||130));
   $("#bSilent").classList.toggle("on", s.silent);
-  $("#mLab").classList.toggle("bride",G.engineFail>0); syncSpeedBtns();
+  drawPupitre();
   // torpedo stopwatch — run time of the nearest-to-impact torpedo, in real seconds
   let swBest=null, swN=0;
   for(const t of G.torps){ if(t.ally||t.eta==null) continue; const rem=t.eta-(G.t-t.t0);

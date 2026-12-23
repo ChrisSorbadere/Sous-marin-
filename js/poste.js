@@ -11,11 +11,11 @@ function resize(){
     cv.width=Math.max(1,r.width*DPR); cv.height=Math.max(1,r.height*DPR);
   }
 }
-addEventListener("resize",resize);
+addEventListener("resize",()=>{ resize(); ajustePlaques(); });
 
 /* ---------- the Zentrale: brass instruments, depth profile, warning lamps ---------- */
 // décor photographique ; tant qu'une image manque, le décor dessiné prend sa place
-const IMG={};
+const IMG={}; let BLOC=null;                                // BLOC : bloc oculaire mis à l'échelle (periscope.js) ; déclaré ici car une image en cache arrive avant ce script
 if(typeof Image==="function") for(const n of ["poste-portrait","poste-paysage","cadran","periscope"]){ const i=new Image(); i.onload=()=>{ IMG[n]=i; CLOISON=null; BLOC=null; FIXES.clear(); }; i.src="./img/"+n+".webp"; }
 const FIXES=new Map();                                      // cadrans : la partie immobile n'est dessinée qu'une fois
 function fixe(cx,cle,x,y,r,fn){

@@ -103,18 +103,15 @@
     <button class="b" id="bDecoy">Leurre</button>
     <button class="b" id="bGun">Canon</button>
   </div>
-  <div class="row">
-    <button class="b" data-h="bab" aria-label="Barre à gauche">◄</button>
-    <button class="b" data-h="tri" aria-label="Barre à droite">►</button>
-    <button class="b" id="mMoins" aria-label="Moins vite">−</button>
-    <div id="mLab">Lente</div>
-    <button class="b" id="mPlus" aria-label="Plus vite">+</button>
-  </div>
-  <div class="row">
-    <button class="b" data-set="0">Surface</button>
-    <button class="b" data-set="12">Périsc.</button>
-    <button class="b" id="bDeep">Profond</button>
-    <button class="b" id="bSilent">Silence</button>
+  <div class="row duo">
+    <canvas id="volant" role="img" aria-label="Volant : tenir à gauche ou à droite pour tourner"></canvas>
+    <div class="plaques">
+      <button class="b" data-set="0">Surface</button>
+      <button class="b" data-set="12">Périsc.</button>
+      <button class="b" id="bDeep">Profond</button>
+      <button class="b" id="bSilent">Silence</button>
+    </div>
+    <canvas id="telegraphe" role="slider" tabindex="0" aria-label="Ordre machine" aria-valuemin="0" aria-valuemax="3"></canvas>
   </div>
   <div class="row gros">
     <button class="b" id="bCrash">Plongée d'urgence</button>
@@ -133,6 +130,7 @@
 <script src="./js/simulation.js"></script>
 <script src="./js/navires.js"></script>
 <script src="./js/poste.js"></script>
+<script src="./js/pupitre.js"></script>
 <script src="./js/carte.js"></script>
 <script src="./js/decor.js"></script>
 <script src="./js/periscope.js"></script>

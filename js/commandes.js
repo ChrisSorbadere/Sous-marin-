@@ -27,6 +27,7 @@ function say(txt,cls=""){
   const who=speaker(txt);
   if(who){ const w=document.createElement("span"); w.className="who"; w.textContent=who.tag; d.appendChild(w); }
   d.appendChild(document.createTextNode(txt));
+  if(who&&typeof DIT!=="undefined") DIT[who.tag]={txt,t:performance.now(),cls};
   const mode=OPT.msgMode||"full";
   if(mode!=="log" || cls==="alarm"){                  // "journal only" still shows the critical alarms
     const life = mode==="short" ? 4000 : cls==="alarm" ? 6500 : 5000;
@@ -67,8 +68,6 @@ function bindHold(sel,on,off){
   el.addEventListener("pointerleave",u);
   el.addEventListener("pointercancel",u);
 }
-bindHold('[data-h="bab"]',()=>{rud=-1; if(G)G.courseTgt=null;},()=>rud=0);
-bindHold('[data-h="tri"]',()=>{rud=1; if(G)G.courseTgt=null;},()=>rud=0);
 document.body.dataset.vue="cockpit";
 // the helm panel is only live while a patrol is running (belt and braces with body.menu)
 $("#ctl").addEventListener("click",e=>{ if(!G||!G.sub||!G.running){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
@@ -198,7 +197,7 @@ $("#btnBase").onclick=()=>{
 };
 // machine
 const MACHINE=["Stop","Lente","Moyenne","Rapide"];
-function syncSpeedBtns(){ if(!G||!G.sub) return; const el=$("#mLab"), t=MACHINE[G.sub.spd]; if(el.textContent!==t) el.textContent=t; $("#mMoins").disabled=G.sub.spd<=0; $("#mPlus").disabled=G.sub.spd>=3; }
+function syncSpeedBtns(){}                                    // le transmetteur suit G.sub.spd tout seul
 function machine(d){
   audio(); let s=clamp(G.sub.spd+d,0,3);
   if(G.sub.silent && s>1){ s=1; say("Plongée silencieuse : vitesse limitée.","cmd"); }
@@ -206,7 +205,6 @@ function machine(d){
   if(s===3 && (G.dcs||[]).some(q=>q.tb>G.t)) voix("hart");
   G.sub.spd=s; syncSpeedBtns(); play("manometre",.4,false);
 }
-$("#mMoins").onclick=()=>machine(-1); $("#mPlus").onclick=()=>machine(1);
 // « Profond » : juste sous la couche thermique, sans dépasser la cote de sécurité
 $("#bDeep").onclick=()=>{ if(!G||!G.sub) return; const s=G.sub; if(s.depth<6) ballastSfx(); s.periAuto=false; s.tDepth=Math.round(Math.min((G.layer||130)+15,crushDepth()-8)); say("On descend sous la couche, à "+s.tDepth+" m.","cmd"); };
 // ballast / depth
