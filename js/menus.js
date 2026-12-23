@@ -90,7 +90,7 @@ function showBrief(){
   let ri=0; for(let i=0;i<RANKS.length;i++) if(car.tonnage>=RANKS[i][0]) ri=i;
   const nxt=RANKS[ri+1], prog = nxt ? clamp((car.tonnage-RANKS[ri][0])/(nxt[0]-RANKS[ri][0]),0,1) : 1;
   const dk=dayKey(), ds=dailySpec(dk), dsc=SCENARIOS.find(x=>x.id===ds.id), dBest=best["daily:"+dk];
-  const hero=$("#hero"); hero.className="tall";
+  document.body.classList.add("zentrale"); const hero=$("#hero"); hero.className="tall";
   hero.innerHTML=`<div><div class="title">U-BOOT</div>
     <div class="tsub">Chasse en Atlantique · 1939 – 1945</div></div>`;
   card.innerHTML=`
@@ -167,7 +167,7 @@ function showBrief(){
   card.querySelector("#showOpt").onclick=showOptions;
   ovl.classList.remove("hide"); ovl.scrollTop=0;
 }
-function heroOff(){ const h2=$("#hero"); if(h2){ h2.className=""; h2.innerHTML=""; } }
+function heroOff(){ document.body.classList.remove("zentrale"); const h2=$("#hero"); if(h2){ h2.className=""; h2.innerHTML=""; } }
 /* ---------- daily challenge: same draw for every player, all day ---------- */
 function dayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function hashStr(s){ let x=2166136261; for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619); } return x>>>0; }
@@ -206,7 +206,7 @@ function dateBdu(){ if(!G.jour) G.jour=[1+Math.floor(Math.random()*28),anneeJeu(
 function convoiType(){ const a=anneeJeu(); return a<=1940?"HX":["HX","SC"][G.jour?G.jour[0]%2:0]; }
 function showBriefing(sc,opt){
   opt=opt||{};
-  heroOff();
+  heroOff(); document.body.classList.add("zentrale");
   if(briefTyper){ clearInterval(briefTyper); briefTyper=null; }
   saidOnceReset();
   if(opt.daily){ const rnd=Math.random; Math.random=seeded(opt.spec.seed); try{ newGame(sc); } finally { Math.random=rnd; }

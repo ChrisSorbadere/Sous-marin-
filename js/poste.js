@@ -14,14 +14,20 @@ function resize(){
 addEventListener("resize",resize);
 
 /* ---------- the Zentrale: brass instruments, depth profile, warning lamps ---------- */
+// décor photographique ; tant qu'une image manque, le décor dessiné prend sa place
+const IMG={};
+if(typeof Image==="function") for(const n of ["poste-portrait","poste-paysage","cadran"]){ const i=new Image(); i.onload=()=>{ IMG[n]=i; CLOISON=null; FIXES.clear(); }; i.src="./img/"+n+".webp"; }
 const FIXES=new Map();                                      // cadrans : la partie immobile n'est dessinée qu'une fois
 function fixe(cx,cle,x,y,r,fn){
-  const R=Math.ceil(r*1.22), k=cle+"|"+Math.round(r); let c=FIXES.get(k);
+  const R=Math.ceil(r*1.34), k=cle+"|"+Math.round(r); let c=FIXES.get(k);
   if(!c){ c=toile(R*2,R*2); fn(c.getContext("2d"),R,R); FIXES.set(k,c); if(FIXES.size>30) FIXES.delete(FIXES.keys().next().value); }
   cx.drawImage(c,x-R,y-R);
 }
 function cloison(w,h){                                       // tôle peinte, rivets, conduites
-  const c=toile(w,h), x=c.getContext("2d"), g=x.createLinearGradient(0,0,w*0.3,h); g.addColorStop(0,"#333c36"); g.addColorStop(1,"#1a201c"); x.fillStyle=g; x.fillRect(0,0,w,h);
+  const c=toile(w,h), x=c.getContext("2d"), im=IMG[w>h*1.15?"poste-paysage":"poste-portrait"];
+  if(im){ const e=Math.max(w/im.width,h/im.height), l=im.width*e, H=im.height*e; x.imageSmoothingQuality="high"; x.drawImage(im,(w-l)/2,Math.min(0,(h-H)*0.12),l,H);
+    x.fillStyle="rgba(8,11,10,.30)"; x.fillRect(0,0,w,h); const b=x.createLinearGradient(0,h*0.45,0,h); b.addColorStop(0,"rgba(8,11,10,0)"); b.addColorStop(1,"rgba(8,11,10,.55)"); x.fillStyle=b; x.fillRect(0,0,w,h); return c; }
+  const g=x.createLinearGradient(0,0,w*0.3,h); g.addColorStop(0,"#333c36"); g.addColorStop(1,"#1a201c"); x.fillStyle=g; x.fillRect(0,0,w,h);
   for(let i=0;i<260;i++){ x.fillStyle=`rgba(${alea(i)>.5?"255,255,255":"0,0,0"},${(0.012+alea(i+3)*0.022).toFixed(3)})`; x.fillRect(alea(i+5)*w,alea(i+7)*h,(10+alea(i+9)*90)*DPR,(1+alea(i+11)*3)*DPR); }
   for(let i=0;i<9;i++){ const px=alea(i+40)*w, py=alea(i+60)*h; x.strokeStyle="rgba(126,82,48,.20)"; x.lineWidth=(1+alea(i))*DPR; x.beginPath(); x.moveTo(px,py); x.lineTo(px+2*DPR,py+(14+alea(i+2)*34)*DPR); x.stroke(); }
   const riv=(a,b)=>{ const q=x.createRadialGradient(a-DPR,b-DPR,0,a,b,3.4*DPR); q.addColorStop(0,"#7a857b"); q.addColorStop(1,"#141815"); x.fillStyle=q; x.beginPath(); x.arc(a,b,3*DPR,0,TAU); x.fill(); };
@@ -38,16 +44,17 @@ function drawCockpit(){
   const osc=Math.sin(G.t*8)*Math.abs(s.depth-G._needleDepth)*0.5+needleJitter(s)*180, larg=w>h*1.7, m=14*DPR;
   const petits=[["Batterie",s.batt,20],["Air",s.air==null?100:s.air,25],["Coque",s.hull,40],["Gazole",s.fuel==null?100:s.fuel,20]];
   let R1,R2,bx,by,bw,bh;
-  if(larg){ R1=Math.min(h*0.30,w*0.135); R2=Math.min(h*0.125,w*0.052);
-    cadranProf(cx,m+R1*1.12,m+R1*1.1,R1,s,osc); drawCompass(cx,m+R1*3.5,m+R1*1.1,R1,s);
-    petits.forEach((q,i)=>petit(cx,m+R2*1.2+i*(R1*4.6-R2*1.4)/3.4,h-m-R2*1.2-15*DPR,R2,q));
-    bx=m+R1*4.9; by=m; bw=w-bx-m; bh=h-m*2-30*DPR; }
-  else { R1=Math.min(w*0.222,h*0.205); R2=Math.min(w*0.104,h*0.092);
-    cadranProf(cx,w*0.265,m+R1*1.12,R1,s,osc); drawCompass(cx,w*0.735,m+R1*1.12,R1,s);
-    petits.forEach((q,i)=>petit(cx,m+(w-2*m)*(i+0.5)/4,h-m-R2*1.1-18*DPR,R2,q));
-    bx=m; by=m+R1*2.3+8*DPR; bw=w-2*m; bh=h-by-m-R2*2.3-18*DPR-34*DPR; }
+  if(larg){ R1=Math.min(h*0.250,w*0.128); R2=Math.min(h*0.098,w*0.050);
+    cadranProf(cx,m+R1*1.2,m+R1*1.18,R1,s,osc); drawCompass(cx,m+R1*3.72,m+R1*1.18,R1,s);
+    petits.forEach((q,i)=>petit(cx,m+R2*1.2+i*(R1*4.6-R2*1.4)/3.4,h-m*0.6-R2*1.22-20*DPR,R2,q));
+    bx=m+R1*5.15; by=m; bw=w-bx-m; bh=h-m*2-30*DPR; }
+  else { R1=Math.min(w*0.200,h*0.190); R2=Math.min(w*0.094,h*0.086);
+    cadranProf(cx,w*0.258,m+R1*1.2,R1,s,osc); drawCompass(cx,w*0.742,m+R1*1.2,R1,s);
+    petits.forEach((q,i)=>petit(cx,m+(w-2*m)*(i+0.5)/4,h-m*0.6-R2*1.22-20*DPR,R2,q));
+    bx=m; by=m+R1*2.44+8*DPR; bw=w-2*m; bh=h-by-m*0.6-R2*2.46-20*DPR-42*DPR; }
   if(bh>40*DPR) drawProfile(cx,bx,by,bw,bh,s);
   // voyants
+  cx.fillStyle="rgba(8,11,10,.62)"; rounded(cx,bx,by+bh+6*DPR,bw,33*DPR,5*DPR); cx.fill();
   const ly=by+bh+17*DPR, V=[["Feu",s.fire>0,"#ff5a3a"],["Voie d'eau",s.leak>0,"#ff5a3a"],["Asdic",G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state==="hunt"),"#ff9a3a"],["Pression",s.depth>crushDepth()-15,"#ff5a3a"],["Machine",G.engineFail>0,"#ff9a3a"]];
   V.forEach(([lb,on,col],i)=>drawBulb(cx,bx+bw*(i+0.5)/V.length,ly,4.2*DPR,on,col,lb));
   // fire aboard: smoke creeps across the compartment
@@ -70,12 +77,15 @@ function cadranProf(cx,x,y,r,s,osc){
   drawDial(cx,x,y,r,{cle:"prof"+crushDepth(),min:0,max:300,val:G._needleDepth+osc,major:50,minor:10,face:"#efe6cd",ink:"#1d1b14",label:"Tiefe",digits:Math.round(s.depth)+" m",red:[crushDepth(),300],bug:s.tDepth,mark:G.layer}); }
 function petit(cx,x,y,r,q){
   drawDial(cx,x,y,r,{cle:q[0],min:0,max:100,val:q[1],major:25,minor:12.5,face:"#15191b",ink:"#ece4cc",red:[0,q[2]],small:true,digits:String(Math.round(q[1]))});
-  ptext(cx,q[0],x,y+r*1.1+15*DPR,q[1]<q[2]?"#ff8a6a":"#e6e0cc",14,"center"); }
+  cx.fillStyle="rgba(8,11,10,.62)"; rounded(cx,x-34*DPR,y+r*1.22+3*DPR,68*DPR,17*DPR,4*DPR); cx.fill();
+  ptext(cx,q[0],x,y+r*1.22+16*DPR,q[1]<q[2]?"#ff8a6a":"#e6e0cc",14,"center"); }
 function bezel(cx,x,y,r){
   let g=cx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.2,x,y,r*1.12);
   g.addColorStop(0,"#f3d98e"); g.addColorStop(0.55,"#b08a3a"); g.addColorStop(1,"#4a3814");
   cx.fillStyle="rgba(0,0,0,.55)"; cx.beginPath(); cx.arc(x+2*DPR,y+3*DPR,r*1.1,0,TAU); cx.fill();
   cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,r*1.1,0,TAU); cx.fill();
+  if(IMG.cadran){ const q=cx.createRadialGradient(x+2*DPR,y+5*DPR,r*1.05,x+2*DPR,y+5*DPR,r*1.32); q.addColorStop(0,"rgba(0,0,0,.75)"); q.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=q; cx.fillRect(x-r*1.4,y-r*1.4,r*2.8,r*2.8);
+    cx.imageSmoothingQuality="high"; cx.drawImage(IMG.cadran,x-r*1.24,y-r*1.24,r*2.48,r*2.48); return true; }
   cx.strokeStyle="rgba(0,0,0,.6)"; cx.lineWidth=1*DPR; cx.stroke();
   for(let k=0;k<6;k++){ const a=k/6*TAU+0.3; cx.fillStyle="#3a2c10"; cx.beginPath(); cx.arc(x+Math.cos(a)*r*1.05,y+Math.sin(a)*r*1.05,Math.max(1.2*DPR,r*0.025),0,TAU); cx.fill(); }
 }
@@ -86,7 +96,7 @@ function glass(cx,x,y,r){
 }
 function drawDial(cx,x,y,r,o){
   const a0=Math.PI*0.75, sweep=Math.PI*1.5, A=v=>a0+sweep*clamp((v-o.min)/(o.max-o.min),0,1);
-  fixe(cx,o.cle,x,y,r,(c,X,Y)=>{ bezel(c,X,Y,r); const g=c.createRadialGradient(X,Y,r*0.2,X,Y,r); g.addColorStop(0,o.face); g.addColorStop(1,o.small?"#0b0e0f":"#d3c8a8"); c.fillStyle=g; c.beginPath(); c.arc(X,Y,r,0,TAU); c.fill();
+  fixe(cx,o.cle,x,y,r,(c,X,Y)=>{ const photo=bezel(c,X,Y,r); if(!photo||o.small){ const g=c.createRadialGradient(X,Y,r*0.2,X,Y,r); g.addColorStop(0,o.face); g.addColorStop(1,o.small?"#0b0e0f":"#d3c8a8"); c.fillStyle=g; c.globalAlpha=photo?0.93:1; c.beginPath(); c.arc(X,Y,r,0,TAU); c.fill(); c.globalAlpha=1; }
     if(o.red){ c.strokeStyle="rgba(196,50,32,.9)"; c.lineWidth=r*0.10; c.beginPath(); c.arc(X,Y,r*0.83,A(o.red[0]),A(o.red[1])); c.stroke(); }
     c.strokeStyle=o.ink; c.fillStyle=o.ink; for(let v=o.min;v<=o.max+1e-6;v+=o.minor){ const a=A(v), maj=Math.abs(v/o.major-Math.round(v/o.major))<1e-6, r0=r*(maj?0.72:0.8); c.lineWidth=(maj?2:1)*DPR; c.beginPath(); c.moveTo(X+Math.cos(a)*r0,Y+Math.sin(a)*r0); c.lineTo(X+Math.cos(a)*r*0.9,Y+Math.sin(a)*r*0.9); c.stroke();
       if(maj&&!o.small){ c.font=`600 ${Math.max(11*DPR,r*0.17)}px ${POL}`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(String(Math.round(v)),X+Math.cos(a)*r*0.54,Y+Math.sin(a)*r*0.54); } }
@@ -102,7 +112,7 @@ function drawDial(cx,x,y,r,o){
   glass(cx,x,y,r);
 }
 function drawCompass(cx,x,y,r,s){
-  fixe(cx,"compasfond",x,y,r,(c,X,Y)=>{ bezel(c,X,Y,r); const g=c.createRadialGradient(X,Y,r*0.2,X,Y,r); g.addColorStop(0,"#1c2224"); g.addColorStop(1,"#0c0f10"); c.fillStyle=g; c.beginPath(); c.arc(X,Y,r,0,TAU); c.fill(); });
+  fixe(cx,"compasfond",x,y,r,(c,X,Y)=>{ bezel(c,X,Y,r); const g=c.createRadialGradient(X,Y,r*0.2,X,Y,r); g.addColorStop(0,"#1c2224"); g.addColorStop(1,"#0c0f10"); c.fillStyle=g; c.globalAlpha=IMG.cadran?0.94:1; c.beginPath(); c.arc(X,Y,r,0,TAU); c.fill(); });
   const hd=s.hdg+Math.PI/2;
   cx.save(); cx.translate(x,y); cx.rotate(-hd+needleJitter(s)*2);
   fixe(cx,"rose",0,0,r,(c,X,Y)=>{ for(let d=0;d<360;d+=5){ const a=d*D2R-Math.PI/2, maj=d%30===0, mid=d%10===0; c.strokeStyle=maj?"#f0e6c0":"rgba(240,230,192,.55)"; c.lineWidth=(maj?2:1)*DPR; const q=r*(maj?0.74:mid?0.8:0.85); c.beginPath(); c.moveTo(X+Math.cos(a)*q,Y+Math.sin(a)*q); c.lineTo(X+Math.cos(a)*r*0.92,Y+Math.sin(a)*r*0.92); c.stroke();

@@ -22,7 +22,7 @@ let PERI_G=0;                                                     // glissement 
 function loop(ts){
   const dt=Math.min(0.05,(ts-last)/1000)||0; last=ts;
   if(document.hidden){ requestAnimationFrame(loop); return; }
-  if(document.body.classList.contains("menu")) drawTitle(ts);
+  if(document.body.classList.contains("menu")&&!document.body.classList.contains("zentrale")) drawTitle(ts);
   if(!G){ requestAnimationFrame(loop); return; }   // chooser open, no game yet
   if(G.running && !G.over && !G.pause){
     for(let r=dt*SIM*TC;r>1e-6&&!G.over;r-=0.25) step(Math.min(r,0.25));       // petits pas : 8× et 16× restent justes en plein combat

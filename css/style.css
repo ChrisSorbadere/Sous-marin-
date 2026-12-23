@@ -148,7 +148,10 @@
   .rankBar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-d),var(--amber))}
   /* ---- title screen & menus ---- */
   #cvTitle{position:absolute;inset:0;z-index:19;display:none;width:100%;height:100%}
-  body.menu #cvTitle{display:block}
+  body.menu #cvTitle{display:block} body.menu.zentrale #cvTitle{display:none}
+  /* le poste central, vu depuis la porte étanche : menu et ordre de mission */
+  #scene{position:absolute;inset:0;z-index:19;display:none;background:#050606 url(../img/zentrale.webp) center -9vh/max(122vw,62vh) auto no-repeat} body.menu.zentrale #scene{display:block} body.menu.zentrale #ovl{background:linear-gradient(rgba(3,6,8,.18),rgba(3,6,8,.10) 30%,rgba(3,6,8,.62) 75%)}
+  @media (orientation:landscape){#scene{background-size:100vw auto;background-position:center 24%}}
   body.menu .tabs{display:none}
   body.menu #ovl{background:linear-gradient(rgba(3,6,8,.10),rgba(3,6,8,.55) 40%,rgba(3,6,8,.85))}
   body.menu .card{background:linear-gradient(rgba(18,24,20,.80),rgba(8,11,9,.92));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
