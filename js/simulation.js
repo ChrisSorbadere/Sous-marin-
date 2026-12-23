@@ -32,7 +32,8 @@ function step(dt){
   }
   // battery : electric motors drain submerged (or when out of fuel); diesels recharge on the surface
   if(dieselsOn){ s.batt=clamp(s.batt+0.6*(hasUpg('batt2')?1.3:1)*dt,0,100); }
-  else { s.batt=clamp(s.batt-(0.025+s.vel*0.0175)*(hasUpg('batt2')?0.65:1)*dt,0,100); }
+  // chiffres d'un type VII C à l'horloge du bord (1 h = 600 s simulées) : 2,5 nœuds plus de 50 h, 5 nœuds 11 h, 8 nœuds 1 h 30
+  else { s.batt=clamp(s.batt-(0.0018+9.3e-6*Math.pow(Math.max(0,s.vel),4.5))*(hasUpg('batt2')?0.65:1)*dt,0,100); }
   if(!dieselsOn && s.batt<=1){ if(s.spd>1){ s.spd=1; syncSpeedBtns(); }
     sayOnce("batt", surfaced?"Batterie à plat, soutes vides — nous dérivons. Rentrez (Carte, « Rentrer ») tant que c'est possible."
                             :"Batterie à plat — vitesse réduite. Faire surface aux diesels.","alarm"); }
@@ -146,11 +147,11 @@ function step(dt){
   updateTDC(dt);
 
   // leak: takes on water -> slow sink + hull stress; auto-stabilises slowly if shallow & slow
-  // ---- air / CO2 : the boat holds ~10 real minutes of air submerged ----
+  // ---- air / CO₂ : 24 h de plongée à l'horloge du bord, soit 1 h réelle en 1× ; 15 min pour le Biber ----
   const snork = hasUpg('schnorchel') && s.depth<=PERISCOPE_DEPTH && s.depth>=4 && G.det<40;
   if(snork){ s.batt=clamp(s.batt+0.25*dt,0,100); s.air=clamp(s.air+3*dt,0,100); }
   if(s.depth>=4){
-    s.air=clamp(s.air - (snork?0:dt*(0.042 + s.fire*0.10))*(G.scenario.biber?2.8:G.scenario.v2?0.6:1),0,100);
+    s.air=clamp(s.air - (snork?0:dt*(0.00694 + s.fire*0.02))*(G.scenario.biber?4:1),0,100);
     if(s.air<40) sayOnce("air40","L'air se vicie — l'équipage respire mal. Il faudra ventiler.","cmd");
     if(s.air<15) sayOnce("air15","CO₂ critique ! Faites surface pour ventiler !","alarm");
     if(s.air<=0){ s.hull-=dt*2.5; sayOnce("air0","L'équipage suffoque !","alarm"); }
@@ -297,7 +298,8 @@ function step(dt){
   }
 
   // radio intelligence drops
-  G.radioT-=dt; if(G.radioT<=0){ radioReport(); G.radioT=85+Math.random()*75; }
+  updateRadio(dt);
+  G.radioT-=dt; if(G.radioT<=0){ radioReport(!G.radioDep); G.radioDep=true; G.radioT=85+Math.random()*75; }
 
   // visual confirmation: mark contacts "seen" when in visual range & in view
   const visR=currentVisRange(), surf=s.depth<4, scopeOK=s.peri>0.8 && s.depth<=PERISCOPE_DEPTH;
@@ -429,8 +431,8 @@ function step(dt){
     c.sinkT-=dt;
     if(c.sinking){
     if(c.sosT!=null){ c.sosT-=dt;
-      if(c.sosT<=0){ c.sosT=8+Math.random()*6; play("morse",.35,false);
-        sayOnce("sos"+(c.id||(c.id=Math.random())),"Radio : SOS capté — « "+shipName(c)+", torpillé, nous coulons… »","cmd"); } }
+      if(c.sosT<=0){ c.sosT=8+Math.random()*6; if(enOndes()){ play("morse",.35,false);
+        sayOnce("sos"+(c.id||(c.id=Math.random())),"Radio : SOS capté — « "+shipName(c)+", torpillé, nous coulons… »","cmd"); } } }
     if(c.ammo && Math.random()<dt*0.12){ surfBoom(); G.explosions.push({x:c.x+(Math.random()-.5)*40,y:c.y+(Math.random()-.5)*40,life:1.6,max:1.6});
       if(dist(s.x,s.y,c.x,c.y)<2600) vibrate(30); }        // munitions cooking off
     if(c.breakT>0){ c.breakT-=dt;

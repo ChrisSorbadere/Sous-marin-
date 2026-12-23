@@ -127,7 +127,8 @@ function hud(){
     sw.classList.add("on"); sw.classList.toggle("hot",sec<=5);
     if(sec!==G._swSec){ G._swSec=sec; if(sec<=10||sec%5===0) tickSfx(sec<=3); }
   } else if(sw.classList.contains("on")){ sw.classList.remove("on","hot"); G._swSec=null; }
-  { const n=s.tubes.filter(t=>t.loaded).length, rt=Math.min(...s.tubes.filter(t=>!t.loaded&&t.rt>0&&t.rt<1e6).map(t=>t.rt)); poser("#bFire", n?"Feu, "+n+(n>1?" tubes":" tube"):isFinite(rt)?"Recharge "+Math.ceil(rt/SIM)+" s":"Tubes vides"); }
+  { const n=tubesPares(), rt=Math.min(...s.tubes.filter(t=>!t.loaded&&t.rt>0&&t.rt<1e6).map(t=>t.rt));
+    poser("#bFire", n?"Feu 1 tube":isFinite(rt)?"Recharge "+Math.ceil(rt/SIM)+" s":"Tubes vides"); poser("#bSalvo", n>1?"Feu "+n+" tubes":"Salve"); }
   // night red-light mode inside the boat
   document.body.classList.toggle("night", OPT.redNight && todInfo(G.env.clock).light<=0.30);
   // deck gun & Bold decoy availability + stock readouts

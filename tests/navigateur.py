@@ -32,7 +32,7 @@ def main():
         print("Périscope"); c,pg=page(b); pg.evaluate(LANCER,["wolf","G.contacts=[];G.sub.depth=G.sub.tDepth=30"]); pg.click('.tab[data-v=peri]')
         pg.wait_for_timeout(300); ok(pg.is_visible("#periHint"),"le bouton « hisser » est au milieu de la vue"); pg.click("#periHint"); pg.evaluate("TC=8"); pg.wait_for_timeout(5500)
         ok(pg.evaluate("G.sub.periUp&&G.sub.peri>.9&&G.sub.depth<14"),"un seul geste depuis 30 m : le périscope est hissé",pg.evaluate("[G.sub.depth,G.sub.peri]")); ok(not pg.is_visible("#periHint"),"la vue s'ouvre");
-        tour="""async tc=>{TC=tc;G.sub.zoom=false;const a=G.sub.scopeRel;G.scopeRot=1;await new Promise(r=>setTimeout(r,1000));G.scopeRot=0;return Math.abs(norm(G.sub.scopeRel-a))*R2D}"""
+        tour="""async tc=>{TC=tc;G.sub.zoom=false;const a=G.sub.scopeRel;G.scopeRot=1;await new Promise(r=>{const f=()=>(G.scopeT||0)>=1?r():requestAnimationFrame(f);G.scopeT=0;f()});G.scopeRot=0;return Math.abs(norm(G.sub.scopeRel-a))*R2D}"""
         r=[pg.evaluate(tour,1),pg.evaluate(tour,8)]; ok(4<r[0]<16 and abs(r[0]-r[1])<4,"le périscope tourne lentement, même en 8×",r)
         r=pg.evaluate("async()=>{TC=8;G.contacts=[{...SCENARIOS&&{},type:'cargo',kind:'liberty',x:G.sub.x+1500,y:G.sub.y,hdg:0,spd:3,vel:3,alive:true,hp:100,tons:5000,maxTons:5000}];await new Promise(r=>setTimeout(r,600));return TC}"); ok(r==8,"l'accélération tient au contact",r)
         r=pg.evaluate("async()=>{TC=1;chargeBoom({x:G.sub.x+150,y:G.sub.y,fuse:20});await new Promise(r=>setTimeout(r,120));const a=document.querySelector('#stage').style.transform;await new Promise(r=>setTimeout(r,2500));return [a,document.querySelector('#stage').style.transform]}"); ok("translate" in r[0] and r[1]=="","l'écran tressaille puis se calme",r)

@@ -38,7 +38,21 @@ function grid(x,y){
 /* ---------- radio intelligence (uncertain, sometimes false) ---------- */
 function aliveMerch(){ return G.contacts.filter(c=>c.type==="cargo"&&c.alive&&!c.withdraw); }
 function centroid(a){ return {x:a.reduce((s,k)=>s+k.x,0)/a.length, y:a.reduce((s,k)=>s+k.y,0)/a.length}; }
-function radioReport(){
+// En plongée, aucune réception : le message attend que le bateau soit en surface (un seul rapport de convoi en attente, le plus récent compte)
+const enOndes=()=>G.sub.depth<4;
+function radioAttend(m){
+  G.radioQ=G.radioQ||[]; if(!(m.rapport&&G.radioQ.some(q=>q.rapport))&&G.radioQ.length<3) G.radioQ.push(m);
+  if(!G.sourd){ G.sourd=true; say("Radio coupée en plongée. À l'heure des émissions, il faudra être en surface.","cmd"); }
+}
+function radioDit(txt){ if(enOndes()) say(txt,"cmd"); else radioAttend({txt}); }
+function updateRadio(dt){
+  if(!enOndes()){ G.radioQT=14; return; }                       // le temps de brancher l'antenne
+  if(!G.radioQ||!G.radioQ.length) return;
+  G.radioQT=(G.radioQT==null?14:G.radioQT)-dt; if(G.radioQT>0) return;
+  G.radioQT=28; const m=G.radioQ.shift(); G.sourd=false; if(m.rapport) radioReport(); else say(m.txt,"cmd");
+}
+function radioReport(depart){
+  if(!enOndes()&&!depart){ radioAttend({rapport:true}); return; }
   const m=aliveMerch();
   const bogus = Math.random()<0.22 || m.length===0;
   let x,y,course;
@@ -52,7 +66,7 @@ function radioReport(){
   }
   G.intel.push({x,y,course,time:G.t,r:800+Math.random()*600});
   if(G.intel.length>4) G.intel.shift();
-  say("Radio B.d.U. : convoi signalé secteur "+grid(x,y)+".","cmd");
+  say(depart&&!enOndes()?"Dernier message reçu avant la plongée : convoi, secteur "+grid(x,y)+".":"Radio B.d.U. : convoi signalé secteur "+grid(x,y)+".","cmd");
 }
 
 /* ---------- passive sonar (hydrophone) — bearings only ---------- */
@@ -96,7 +110,7 @@ function updateEvents(dt){
   } else if(ev==="intel"){
     G.nextConvoyT=Math.min(G.nextConvoyT||30, 12);
     radioReport();
-    say("Radio BdU : convoi signalé à proximité — route d'interception favorable !","cmd");
+    if(enOndes()) say("Radio BdU : convoi signalé à proximité — route d'interception favorable !","cmd");
   }
 }
 function updateMission(dt){
@@ -104,7 +118,8 @@ function updateMission(dt){
   const s=G.sub;
   if(G.missionAnnT>0){
     G.missionAnnT-=dt;
-    if(G.missionAnnT<=0){
+    if(G.missionAnnT<=0&&!enOndes()){ G.missionAnnT=14; if(!G.sourd) radioAttend({rapport:true}); }      // l'ordre arrivera en surface
+    else if(G.missionAnnT<=0){
       if(M.type==="troop") say("Radio BdU : un TRANSPORT DE TROUPES voyage dans le convoi. Priorité absolue — prime au tonnage.","cmd");
       else if(M.type==="weather") say("Radio BdU : rapport météo exigé au point marqué sur la carte. Émission en SURFACE, 2 minutes.","cmd");
       else if(M.type==="straggler"){

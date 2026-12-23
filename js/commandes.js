@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- messages ---------- */
 const logEl=$("#log");
-function radioBeep(txt){ if(/BdU|Radio|renseignement|convoi signalé/i.test(txt)) play("morse",.5,false); if(/^Radio B/.test(txt)) play("enigma",.35,false); }
+function radioBeep(txt){ if(G&&G.sub&&G.sub.depth>=4) return; if(/BdU|Radio|renseignement|convoi signalé/i.test(txt)) play("morse",.5,false); if(/^Radio B/.test(txt)) play("enigma",.35,false); }
 /* ---- the crew: every report comes from someone ---- */
 const CREW={
   funker:{tag:"FUNKER", name:"Funkmaat Hofmann", role:"Radio"},
@@ -12,7 +12,7 @@ const CREW={
   stm:{tag:"OB.STM.", name:"Obersteuermann Krüger", role:"Navigation"},
 };
 function speaker(t){
-  if(/^Radio|BdU|B\.d\.U|SOS|Renseignement|Metox/i.test(t)) return CREW.funker;
+  if(/^Radio|^Dernier message|BdU|B\.d\.U|SOS|Renseignement|Metox/i.test(t)) return CREW.funker;
   if(/^Hydrophone|hélices|baleine|^Sonar|Asdic est aveugle/i.test(t)) return CREW.horcher;
   if(/voie d'eau|incendie|feu au|court-circuit|coque|Tube \d|Tube recharg|réparation|batterie|gazole|panne|l'air|CO₂|suffoque|ventilation|Machines|AVARIE|Périscope réaligné|pression|pont est balayé/i.test(t)) return CREW.li;
   if(/^Veille|avion|AVION|LEIGH|Hurricane|naufragés|glace|MINE|mouill|^Bas-fond|pêche nous a vus|CAM-SHIP|PORTE-AVIONS/i.test(t)) return CREW.wache;
@@ -422,11 +422,13 @@ function updateTDC(dt){
   } else { t.valid=false; }
 }
 $("#bFire").onclick=fireOne;
-$("#bSalvo").onclick=()=>{ if(!G||!G.sub) return; if(hasUpg('t5')) fireT5(); else fireSalvo(); };
+$("#bSalvo").onclick=fireSalvo;
+$("#bT5").onclick=()=>{ if(G&&G.sub&&!G.over){ fireT5(); updateFireBtn(); } };
+const tubesPares=()=>G.sub.tubes.filter((t,i)=>t.loaded&&i!==G.dmgTube).length;
 function updateFireBtn(){
-  const rem=torpRemaining(), any=loadedTubes()>0;
-  $("#bFire").disabled=!any;
-  $("#bSalvo").disabled=loadedTubes()<(hasUpg('t5')?1:2);
+  const n=tubesPares();
+  $("#bFire").disabled=n<1; $("#bSalvo").disabled=n<2;
+  $("#bT5").disabled=n<1; $("#bT5").classList.toggle("hide",!hasUpg("t5"));
 }
 // TDC acquire / release (lock the target under the crosshair)
 function toggleTDC(){

@@ -11,7 +11,7 @@ const UPG=[
   {id:"typeIX", an:1940, name:"Type IX (grande autonomie)", cost:30000, desc:"+6 torpilles de réserve, consommation de gazole réduite de 30 %."},
   {id:"schnorchel", an:1944, name:"Schnorchel", cost:45000, desc:"Recharge batterie et ventile l'air à l'immersion périscopique."},
   {id:"metox", an:1942, name:"Détecteur Metox", cost:20000, desc:"Alerte quand un avion arrive (radar ennemi) — sans position."},
-  {id:"t5", an:1943, name:"Torpille acoustique T5", cost:60000, desc:"Bouton Salve = torpille qui poursuit l'escorte la plus proche."},
+  {id:"t5", an:1943, name:"Torpille acoustique T5", cost:60000, desc:"Bouton T5 (onglet Périscope) : une torpille qui poursuit l'escorte la plus proche."},
   {id:"fat", an:1943, name:"Torpilles FaT (zigzag)", cost:25000, desc:"Un tir sans solution serpente dans le convoi après sa course initiale."},
   {id:"batt2", an:1940, name:"Batteries améliorées", cost:20000, desc:"Autonomie électrique +35 %, recharge +30 % — restez plus longtemps sous l'eau."},
   {id:"hydro2", an:1940, name:"Hydrophones perfectionnés", cost:18000, desc:"Portée d'écoute +25 %, relèvements nettement plus précis."},

@@ -264,7 +264,7 @@ function spawnHazards(scen){
       const a=Math.random()*TAU, rr=Math.sqrt(Math.random())*zr;
       G.mines.push({x:zx+Math.cos(a)*rr, y:zy+Math.sin(a)*rr, live:true});
     }
-    say("Renseignement : champ de mines signalé dans le secteur.","cmd");
+    say("Consigne de départ : champ de mines dans le secteur, il est porté sur la carte.","cmd");
   }
 }
 

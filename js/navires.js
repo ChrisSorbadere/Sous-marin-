@@ -108,9 +108,9 @@ function sinkAllied(c){
   c.alive=false; surfBoom(); 
   G.explosions.push({x:c.x,y:c.y,life:2.6,max:2.6}); G.wrecks.push({x:c.x,y:c.y,life:600});
   if(c.type==="cargo"){ G.merchSunk++; G.allySunk=(G.allySunk||0)+1; G.det=clamp(G.det-8,0,100);   // escorts turn away
-    say("La meute frappe ! "+shipLabel(c)+" torpillé par un U-Boot allié ("+G.merchSunk+"/"+G.need+").","cmd");
+    say((enOndes()?"La meute frappe ! ":"Hydrophone : explosion lointaine, la meute frappe ! ")+shipLabel(c)+" torpillé par un U-Boot allié ("+G.merchSunk+"/"+G.need+").","cmd");
     if(G.merchSunk>=G.need && G.ownSunk) disperseConvoy(true);
-  } else say("Un U-Boot allié a coulé une escorte !","cmd");
+  } else say(enOndes()?"Un U-Boot allié a coulé une escorte !":"Hydrophone : une escorte coule au loin, touchée par un U-Boot allié !","cmd");
 }
 const SHIPDB={
   liberty:{cls:"Cargo type Liberty (EC2)", kn:11, names:["SS Empire Kestrel","SS Clan Mackinnon","SS Harbledown","SS Ocean Pilgrim","SS Baron Ardrossan","SS Tregarthen","SS Cape Wrath","SS Norfolk Star","SS Stonepool","SS Fort Chimo","SS Pacific Ranger","SS Silverlaurel","SS Westland Trader","SS Coultarn","SS Glenroy Bay","SS Hallfried","SS Loch Maddy","SS Anselm Park"]},
@@ -244,7 +244,7 @@ function nextConvoy(){
   spawnConvoy(G.scenario);
   for(const c of G.contacts) if(!c.withdraw) auLarge(c, c.moored?9:16);
   if(G.scenario.duel){ G.det=Math.max(G.det,42); say("Un nouveau destroyer fait route sur vous.","alarm"); }
-  else { radioReport(); say("Veille renforcée : un nouveau convoi serait dans le secteur.","cmd"); }
+  else { radioReport(); if(enOndes()) say("Veille renforcée : un nouveau convoi serait dans le secteur.","cmd"); }
 }
 function flashScreen(){
   const f=$("#flash"); if(!f) return;

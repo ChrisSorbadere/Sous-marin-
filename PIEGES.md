@@ -9,6 +9,8 @@
 - [2026-12-22] Pas de rechargement pendant une patrouille. Faire plutôt : bandeau au menu.
 - [2026-12-23] L'accélération du temps ne se coupe jamais seule, même au contact. La lenteur réelle (plongée ~1 m/s) est voulue : c'est au joueur d'accélérer.
 - [2026-12-23] « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise. Traductions des voix : seulement dans la bande au-dessus des commandes, jamais sur la vue.
+- [2026-12-23] Endurance d'un vrai type VII, à l'horloge du bord (1 h = 600 s simulées) : air 24 h, batterie plus de 50 h à Lente et 1 h 30 à Rapide. Ne pas s'en servir pour créer de la tension.
+- [2026-12-23] Aucune réception radio en plongée. Faire plutôt : `radioDit` ou `radioReport`, qui gardent le message jusqu'à la surface.
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
