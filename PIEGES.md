@@ -3,7 +3,7 @@
 ## À retenir
 - [2026-12-22] Le U-Boot n'a pas de sonar actif : seuls les ennemis en chasse émettent. Faire plutôt : hydrophone, bruits perçus, avertissements de l'équipage (`discretion`). Navires lents à tourner, avions rares.
 - [2026-12-22] Un geste impossible doit s'accomplir ou s'expliquer. Faire plutôt : « Hisser » remonte de lui-même à 12 m puis hisse.
-- [2026-12-23] Rien par-dessus la vue ni la carte. Faire plutôt : en-tête coloré (`etatBord`), traductions et consignes de la leçon dans des bandes sous la vue. « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise.
+- [2026-12-26] Rien par-dessus la vue, la carte ni les Postes. Faire plutôt : alerte (`etatBord`) dans l'en-tête de la carte, le bord haut du périscope ou la bande au-dessus des commandes, traductions et consignes de la leçon dans des bandes sous la vue. « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise.
 - [2026-12-22] Toute durée de simulation se date avec `G.t`, jamais `setTimeout` ni `Date.now`. Faire plutôt : `G.t + secondes`, sinon 4× et 8× faussent la règle.
 - [2026-12-22] Même adresse web que les autres applis. Faire plutôt : clés `uboot_*` et caches `uboot-*` seulement, jamais `localStorage.clear()`.
 - [2026-12-22] Pas de rechargement pendant une patrouille. Faire plutôt : bandeau au menu.

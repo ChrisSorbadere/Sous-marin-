@@ -67,7 +67,7 @@ function updateComms(dt){
 
 /* ---------- HUD ---------- */
 const poser=(id,t)=>{ const e=$(id); if(e.textContent!==t) e.textContent=t; };
-// l'état d'alerte, en une phrase : bandeau dans les vues, en-tête sur la carte
+// l'état d'alerte, en une phrase : bande au-dessus des commandes, en-tête sur la carte, bord haut au périscope
 function etatBord(){ const e=k=>G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state===k); return e("hunt")?["Repéré : ils foncent sur nous","rouge"]:e("search")?["Ils nous cherchent","ambre"]:G.totalSilence?["Silence total","vert"]:G.risque?[RISQUES[G.risque.k].b,"ambre"]:["",""]; }
 function hud(){
   const s=G.sub, pc=v=>Math.round(v==null?100:v)+" %";

@@ -77,6 +77,16 @@ def main():
         ok(pg.evaluate("()=>{try{sauvegarde.lire('{\"jeu\":\"autre\"}');return false}catch(e){return true}}"),"un mauvais fichier est refusé")
         pg.evaluate("localStorage.setItem('uboot_patrol','{\"patrolTons\":0}')"); pg.reload(); pg.wait_for_timeout(700); ok(pg.locator("#scenList button").count()>10,"une sauvegarde abîmée ne vide plus le menu"); ok(pg.evaluate("loadCareer().tonnage")==54321,"la carrière est intacte")
         ok(pg.evaluate("autoCopie.etat()").startswith("Dans le navigateur"),"dans le navigateur, conseil d'exporter"); c.close()
+        print("Avis d'alerte")
+        for nom,w,h in (("tel",360,740),("petit",360,640),("paysage",800,360),("pc",1366,768)):
+            c,pg=page(b,w,h,nom!="pc"); pg.evaluate(LANCER,["survive","G.imp=null;G.sub.depth=G.sub.tDepth=60"]); r=[]
+            for v in ("cockpit","comms","peri"):
+                pg.click(f'.tab[data-v={v}]'); pg.wait_for_timeout(350)
+                r+=pg.evaluate("""v=>{const e=document.querySelector('#etat'),b=e.getBoundingClientRect(),k=[],x=a=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;if(getComputedStyle(e).opacity<.9||!b.width||!/Repéré/.test(e.textContent))k.push(v+' absent');for(const q of ['#stage','#status','.b','.feu','.tab'])for(const o of document.querySelectorAll(q))if(o.offsetParent&&x(o.getBoundingClientRect()))k.push(v+' couvre '+(o.id||o.textContent.trim()));if(b.bottom>innerHeight||e.scrollWidth>e.clientWidth+1)k.push(v+' coupé');return k}""",v); pg.screenshot(path=f"{D}/{nom}_avis_{v}.png")
+            ok(not r,f"{nom} : l'avis « Repéré » ne couvre rien",r[:4])
+            if nom=="tel":
+                r=pg.evaluate("()=>{vxFin=0;vxDer={};voix('wassereinbruch');return [getComputedStyle(document.querySelector('#etat')).color,document.querySelector('#soustitre').textContent]}"); ok("0)" in r[0] and r[1],"une traduction prend la place du texte, la couleur reste",r); pg.click("#ctlGrip"); pg.wait_for_timeout(200); ok(pg.evaluate("document.querySelector('#ctl').classList.contains('fold')") and pg.is_visible("#etat"),"la poignée marche encore sous l'avis")
+            ok(not pg.err,f"{nom} : aucune erreur",pg.err[:2]); c.close()
         print("Le coup au but"); c,pg=page(b); pg.evaluate(LANCER,["wolf",""]); pg.click('.tab[data-v=peri]')
         SCENE="""([d,kind,h])=>{TC=1;const s=G.sub;G.evtT=G.nextConvoyT=1e9;G.terrain.blobs=[];G.bergs=[];G.env.weather=WEATHERS[0];G.env.fogCur=0;G.env.visCur=1.2;G.env.clock=h;G.moon=.5;s.depth=s.tDepth=12;s.periUp=true;s.peri=1;OEIL=1;s.zoom=false;s.spd=0;s.scopeRel=.3;s.scope=norm(s.hdg+.3);const b=s.scope;G.contacts=[{type:'cargo',kind,flag:'Suède',x:s.x+Math.cos(b)*d,y:s.y+Math.sin(b)*d,hdg:b+1.5,spd:0,vNow:0,moored:true,alive:true,hp:3,tons:7000}];G.torps=[];G.ghosts=[];G.wrecks=[];G.zigT=1e9;window.C=G.contacts[0];shipInfo(C);C.ident=true;window.PAV=[];if(!window.FL){window.FL=flotte;flotte=(...a)=>{PAV.push(a[4]);FL(...a)}}}"""
         LARG="()=>PLANS[planDe(C)].L*echelle(dist(C.x,C.y,G.sub.x,G.sub.y))*0.47*DPR"
