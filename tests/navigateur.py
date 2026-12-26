@@ -77,6 +77,20 @@ def main():
         ok(pg.evaluate("()=>{try{sauvegarde.lire('{\"jeu\":\"autre\"}');return false}catch(e){return true}}"),"un mauvais fichier est refusé")
         pg.evaluate("localStorage.setItem('uboot_patrol','{\"patrolTons\":0}')"); pg.reload(); pg.wait_for_timeout(700); ok(pg.locator("#scenList button").count()>10,"une sauvegarde abîmée ne vide plus le menu"); ok(pg.evaluate("loadCareer().tonnage")==54321,"la carrière est intacte")
         ok(pg.evaluate("autoCopie.etat()").startswith("Dans le navigateur"),"dans le navigateur, conseil d'exporter"); c.close()
+        print("Première patrouille")
+        for nom,w,h in (("tel",360,740),("petit",360,640),("paysage",800,360),("pc",1366,768)):
+            c,pg=page(b,w,h,nom!="pc"); pg.get_by_text("Première patrouille").first.click(); pg.wait_for_timeout(300); pg.get_by_text("Appareiller").click(); pg.wait_for_timeout(700); r=[]
+            for n in range(11):
+                pg.evaluate("n=>tutoVa(n)",n); pg.wait_for_timeout(120)
+                r+=pg.evaluate("""n=>{const q=s=>document.querySelector(s).getBoundingClientRect(),t=q('#tuto'),v=q('#stage'),k=[];const x=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;if(x(t,v))k.push(n+' sur la vue');if(t.right>innerWidth+1||t.bottom>innerHeight+1)k.push(n+' hors écran');if(v.height<150)k.push(n+' vue '+v.height);for(const b of document.querySelectorAll('.b,.feu,.tab')){if(b.offsetParent&&x(t,b.getBoundingClientRect()))k.push(n+' sur '+b.textContent.trim())}return k}""",n)
+            ok(not r and not pg.err,f"{nom} : la consigne ne couvre ni la vue ni un bouton",(r+pg.err)[:5]); pg.screenshot(path=f"{D}/{nom}_lecon.png")
+            if nom=="tel":
+                pg.evaluate("()=>{tutoVa(8);savePatrol()}"); pg.reload(); pg.wait_for_timeout(700); pg.get_by_text("Reprendre").first.click(); pg.wait_for_timeout(500); ok(pg.evaluate("tutoStep")==8 and pg.is_visible("#tuto") and pg.evaluate("G.diff.dmg")<.5,"la leçon reprend à la même étape",pg.evaluate("[tutoStep,G.diff.dmg]"))
+                r=[]
+                for _ in range(4): r.append(pg.inner_text("#bSilent").replace("\n"," ")+str(pg.evaluate("G.sub.spd"))); pg.click("#bSilent"); pg.wait_for_timeout(150)
+                ok(r[1:]==["Silence lente1","Silence stop0","Silence1"],"J4. Silence : lente, stop, fin",r); pg.click("#tutoOK"); ok(not pg.is_visible("#tuto") and pg.locator(".cible").count()==0,"« Arrêter » coupe la leçon")
+                pg.click('.tab[data-v=peri]'); pg.evaluate("()=>{G.sub.silent=false;G.sub.depth=G.sub.tDepth=12;G.sub.periUp=true}"); pg.wait_for_timeout(300); a=pg.inner_text("#bPeri"); pg.click('.tab[data-v=map]'); pg.click("#mapMenu"); ok(a=="Baisser" and pg.inner_text("#btnBase")=="Rentrer au port","J8. « Baisser » et « Rentrer au port »",[a,pg.inner_text("#btnBase")])
+            c.close()
         print("Copie automatique (appli)"); c,pg=page(b)
         faux="""x=>{const d=window.__fic=x.fic||{};window.__refus=x.refus||0;Object.defineProperty(Capacitor,'isNativePlatform',{value:()=>true,configurable:true});
           greffon.Filesystem={checkPermissions:async()=>({publicStorage:'granted'}),writeFile:async o=>{const k=o.directory+'/'+o.path;if(o.directory=='DOCUMENTS'&&window.__refus&&!/\\d{4}-/.test(k))throw new Error('EACCES');d[k]=o.data;return{}},readFile:async o=>{const v=d[o.directory+'/'+o.path];if(v==null)throw new Error('absent');return{data:v}}};

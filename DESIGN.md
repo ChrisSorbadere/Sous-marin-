@@ -13,4 +13,5 @@ Direction retenue par Chris le 22/12/2026 : **Laiton** (direction A). Le poste c
 - Équipage (23/12/2026) : l'expérience se lit en galons de laiton sous le portrait (0 à 3) ; un blessé passe en gris, cerclé de rouge. Décorations en toutes lettres, jamais dessinées.
 - Tir manuel : pupitre sous la vue du périscope, trois mesures en onglets. L'horizon remonte pour ne jamais être caché (`TM_H`).
 - Carte (23/12/2026) : papier marine jauni, côtes gravées, sondes, quadrats, rose des vents ; tout ce qui bouge est au crayon. Encre : nous et les cargos ; rouge : danger et objectifs ; vert : écoute et tir ; bleu : radio, aiguille d'écoute. Rien ne se pose sur la feuille : l'alerte et la situation vont dans l'en-tête, les messages dessous.
+- Leçon (26/12/2026) : bande sombre à liseré vert entre la vue et les chiffres, bouton attendu cerclé de vert (`.cible`). Elle pousse la mise en page, elle ne recouvre rien.
 - À éviter : majuscules partout, émojis dans les boutons, texte vert sur vert, vitres ou néons.

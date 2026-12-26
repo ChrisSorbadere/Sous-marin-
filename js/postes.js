@@ -14,7 +14,7 @@ const tubeRt=t=>Math.max(1,Math.ceil(t.rt/SIM));
 function rapport(id){
   const s=G.sub, vivants=G.contacts.filter(c=>c.alive), chasse=vivants.some(c=>c.type==="escort"&&c.state==="hunt");
   if(id==="iwo"){ const n=tubesPares(), r=s.tubes.filter(t=>!t.loaded&&t.rt>0&&t.rt<1e6).sort((a,b)=>a.rt-b.rt)[0];
-    if(s.tdc.on&&s.tdc.valid) return ["Solution prête, "+(s.tdc.rng/1000).toFixed(1).replace(".",",")+" km. À vos ordres.",0];
+    if(s.tdc.on&&s.tdc.valid) { const e=etatTir(portee(s.tdc)), km=(s.tdc.rng/1000).toFixed(1).replace(".",",")+" km. "; return [e.n===2?"Solution prête, "+km+"À vos ordres.":e.n===1?"C'est loin, "+km+"Rapprochons-nous.":"Trop près pour tirer. Prenons du champ.",e.n===0?1:0]; }
     if(G.dmgTube!=null) return ["Tube "+(G.dmgTube+1)+" déformé. "+(n?n+(n>1?" tubes parés.":" tube paré."):"Aucun autre tube prêt."),1];
     if(!n) return [r?"Aucun tube paré. Le premier dans "+tubeRt(r)+" s.":"Plus une torpille à bord.",r?1:2];
     return [(n===s.tubes.length?(n>1?"Les "+n+" tubes sont parés":"Tube paré"):n+(n>1?" tubes parés":" tube paré")+(r?", le suivant dans "+tubeRt(r)+" s":""))+". "+(s.reserve?s.reserve+" en réserve.":"Plus de réserve."),0]; }
@@ -68,7 +68,7 @@ function updateComms(dt){
 /* ---------- HUD ---------- */
 const poser=(id,t)=>{ const e=$(id); if(e.textContent!==t) e.textContent=t; };
 // l'état d'alerte, en une phrase : bandeau dans les vues, en-tête sur la carte
-function etatBord(){ const e=k=>G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state===k); return e("hunt")?["Repéré : ils foncent sur nous","rouge"]:e("search")?["Ils nous cherchent","ambre"]:G.totalSilence?["Silence total","vert"]:["",""]; }
+function etatBord(){ const e=k=>G.contacts.some(c=>c.alive&&c.type==="escort"&&c.state===k); return e("hunt")?["Repéré : ils foncent sur nous","rouge"]:e("search")?["Ils nous cherchent","ambre"]:G.totalSilence?["Silence total","vert"]:G.risque?[RISQUES[G.risque.k].b,"ambre"]:["",""]; }
 function hud(){
   const s=G.sub, pc=v=>Math.round(v==null?100:v)+" %";
   poser("#sDepth",Math.round(s.depth)+" m"); poser("#sHead",String(Math.round((s.hdg*R2D+90+360)%360)).padStart(3,"0")+"°"); poser("#sSpeed",s.vel.toFixed(1).replace(".",","));
@@ -84,10 +84,10 @@ function hud(){
   // les boutons montrent l'état réel du bateau
   const surf=s.depth<4;
   document.body.classList.toggle("ensurface",surf);
-  $("#bPeri").classList.toggle("on", s.periUp); $("#bPeri").classList.toggle("attend", !!s.periAuto); poser("#bPeri", surf?"Jumelles":s.periUp?"Rentrer":s.periAuto?"Annuler":"Hisser"); $("#bPeri").disabled=surf;
+  $("#bPeri").classList.toggle("on", s.periUp); $("#bPeri").classList.toggle("attend", !!s.periAuto); poser("#bPeri", surf?"Jumelles":s.periUp?"Baisser":s.periAuto?"Annuler":"Hisser"); $("#bPeri").disabled=surf;
   const obs=s.scopeType==="obs"; poser("#scopeT",obs?"Veille":"Attaque"); poser("#scopeTDC",s.tdc.on?"Libérer":"Viser"); $("#scopeTDC").classList.toggle("on",s.tdc.on);
   $('[data-set="0"]').classList.toggle("on", surf); $('[data-set="12"]').classList.toggle("on", !surf && s.depth<=PERISCOPE_DEPTH); $("#bDeep").classList.toggle("on", s.depth>(G.layer||130));
-  $("#bSilent").classList.toggle("on", s.silent);
+  $("#bSilent").classList.toggle("on", s.silent); poser("#bSilent",!s.silent?"Silence":s.spd>0?"Silence lente":"Silence stop"); tutoMarque();
   drawPupitre();
   // torpedo stopwatch — run time of the nearest-to-impact torpedo, in real seconds
   let swBest=null, swN=0;

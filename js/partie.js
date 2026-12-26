@@ -129,6 +129,7 @@ function newGame(scen){
   G.ktb=[];
   if(scen.port) for(const c of G.contacts) if(c.type==="escort" && dist(c.x,c.y,G.sub.x,G.sub.y)<6300){
     const a=angTo(G.sub.x,G.sub.y,c.x,c.y); c.x=clamp(G.sub.x+Math.cos(a)*6500,100,WORLD-100); c.y=clamp(G.sub.y+Math.sin(a)*6500,100,WORLD-100); auLarge(c,16); }
+  if(scen.ecole) preparerEcole();
   if(scen.duel) G.det=45;                          // the destroyer is already onto you
 }
 function placeSub(){
@@ -137,6 +138,7 @@ function placeSub(){
   while(seabedAt(G.sub.x,G.sub.y)<60 && tries<40);            // start in deep water
 }
 function spawnConvoy(scen){
+  if(scen.ecole) return;
   if(scen.drumbeat){
     // coastal shipping lane: freighters steaming with their lights on, silhouetted against the shore glow
     const coast=G.terrain.blobs.find(b=>!b.reef && b.rx>=WORLD*0.4);

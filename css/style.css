@@ -55,13 +55,10 @@
   #askNo{background:linear-gradient(#2c352e,#171d18);color:var(--txt-dim);border:1px solid #000;border-top:1px solid #3a463c}
   #askYes{background:linear-gradient(#3a4a3c,#1c241e);color:var(--amber);border:1px solid var(--brass-d);border-top:1px solid var(--brass)}
   /* ---- tutorial bubble ---- */
-  #tuto{position:absolute;left:10px;right:10px;bottom:64px;z-index:15;display:none;
-    background:rgba(10,18,12,.95);border:1px solid var(--phos-d);border-left:4px solid var(--phos);
-    border-radius:5px;padding:10px 12px;font-size:14px;line-height:1.5;color:var(--txt)}
-  #tuto.on{display:block}
-  #tuto b{color:var(--phos)}
-  #tuto .tOK{float:right;margin-left:10px;background:none;border:1px solid var(--phos-d);
-    color:var(--phos);border-radius:3px;padding:3px 10px;font:inherit;font-size:13px}
+  #tuto{display:none;flex:none;align-items:center;gap:10px;padding:7px 8px 7px 12px;min-height:58px;background:#131b17;border-top:1px solid #6d5420;border-left:4px solid var(--phos);font-size:15px;line-height:1.28;color:#ece6d2}
+  #tuto.on{display:flex} body.menu #tuto{display:none} #tutoTxt{flex:1;min-width:0;text-wrap:pretty} #tuto b{color:var(--phos)} #tuto small{font-size:13px;color:#b9c2b2;font-variant-numeric:tabular-nums}
+  #tuto .tOK{flex:none;padding:0 12px;background:none;border:1px solid #6d5420;border-radius:8px;color:#ffd57a;font-weight:600}
+  .cible{outline:3px solid #7dffa5!important;outline-offset:1px;animation:cible 1.1s ease-in-out infinite} @keyframes cible{50%{outline-color:rgba(125,255,165,.25)}} @media (prefers-reduced-motion:reduce){.cible{animation:none}}
   /* ---- torpedo stopwatch ---- */
   #stopw{position:absolute;top:76px;right:8px;z-index:13;pointer-events:none;display:none;text-align:center;
     background:radial-gradient(circle at 50% 35%,#f4ecd4,#cbbd92);color:#1b1a14;border:3px solid #8a6e2e;border-radius:26px;
@@ -284,8 +281,8 @@
   @media (max-height:660px){:root{--bouton:44px} .row.gros .b{min-height:48px} #ctl{gap:5px}}
   /* ---- paysage : la vue à gauche, les commandes à droite ---- */
   @media (orientation:landscape) and (max-height:620px){
-    body:not(.menu){display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) min(46vw,380px)}
-    .tabs{grid-area:1/1/2/3} .tabs button{height:40px} body:not(.menu) #stage{grid-area:2/1/4/2} #status{grid-area:2/2/3/3;align-self:start} body[data-vue=cockpit]:not(.menu) #status{display:flex} #ctl{grid-area:3/2/4/3;align-self:end;padding-right:max(8px,env(safe-area-inset-right,0px))}
+    body:not(.menu){display:grid;grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) min(46vw,380px)}
+    .tabs{grid-area:1/1/2/3} .tabs button{height:40px} body:not(.menu) #stage{grid-area:2/1/4/2} #status{grid-area:2/2/3/3;align-self:start} body[data-vue=cockpit]:not(.menu) #status{display:flex} #tuto{grid-area:4/1/5/2;min-height:0} #ctl{grid-area:3/2/5/3;align-self:end;padding-right:max(8px,env(safe-area-inset-right,0px))}
     :root{--bouton:41px} .row.gros .b{min-height:46px} #ctl{gap:4px} #ctlGrip{display:none!important} button.b{font-size:15px} .gz .v{font-size:17px} .gz .l{font-size:12px} #status{min-height:0}
   }
   @media (min-width:900px) and (min-height:621px){ body:not(.menu){display:grid;grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr)} body:not(.menu) #ctl{width:min(100%,760px);margin:auto} }

@@ -83,6 +83,7 @@ function resumePatrol(){
   if(G.scenario.camp && !G.era) G.era=eraFor(G.scenario.campYear);
   G.diff=DIFFS[(G.diff&&G.diff.id)||loadDiff()]||DIFFS.officier;
   if(!G.niv) equipage.embarque();
+  if(G.scenario.ecole) G.diff={...DIFFS.recrue,dmg:0.35};
   if(!G.allies) G.allies=[];
   if(G.scenario.milk && !G.milk) G.milk={x:WORLD/2,y:WORLD/2,t:60,done:true};
   for(const t of G.torps) t.homing=null;           // homing refs don't survive serialization
@@ -90,6 +91,7 @@ function resumePatrol(){
   document.body.classList.remove("menu");
   saidOnceReset(); ovl.classList.add("hide"); resize(); updateFireBtn(); syncSpeedBtns();
   say("Patrouille reprise.","cmd");
+  tutoStart(G.scenario);
 }
 addEventListener("pagehide",savePatrol);
 addEventListener("visibilitychange",()=>{ if(document.hidden) savePatrol(); });

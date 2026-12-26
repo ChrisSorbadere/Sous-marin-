@@ -103,8 +103,9 @@ function vuePeri(w,h,cx,s,uzo,V){
   drawReticle(cx,w,h,hz-bob*0.6,false,uzo,A);
   let bowT=null,bowRel=99; for(const o of drawn){ const rs=norm(angTo(s.x,s.y,o.c.x,o.c.y)-s.hdg); if(Math.abs(rs)<Math.abs(bowRel)){ bowRel=rs; bowT={...o,rs}; } }
   const aligned=!manuel()&&bowT&&bowT.dM<TORP_RANGE&&(bowT.dM*Math.abs(Math.sin(bowT.rs))<95), solNow=aligned||(s.tdc.on&&s.tdc.valid);
-  if(solNow&&!G.solPrev){ uiClick(.5); vibrate(18); if(s.tdc.on) voix("fertig"); } G.solPrev=solNow;
-  const rB=norm(s.hdg-cap), cB=aligned?"#7dffa5":"#ff7a58";
+  const tirNow=s.tdc.on&&s.tdc.valid?etatTir(portee(s.tdc)):aligned?etatTir(bowT.dM):null;
+  if(tirNow&&tirNow.n===2&&!G.solPrev){ uiClick(.5); vibrate(18); if(s.tdc.on) voix("fertig"); } G.solPrev=!!(tirNow&&tirNow.n===2);
+  const rB=norm(s.hdg-cap), cB=aligned&&etatTir(bowT.dM).n===2?"#7dffa5":aligned?"#ffd57a":"#ff7a58";
   if(Math.abs(rB)<FOV){ const x=half+rB*ppr; cx.strokeStyle=cB; cx.lineWidth=2*DPR; cx.setLineDash([6*DPR,5*DPR]); cx.beginPath(); cx.moveTo(x,hz-V.r*0.45); cx.lineTo(x,hz-V.r*0.20); cx.moveTo(x,hz+V.r*0.10); cx.lineTo(x,hz+V.r*0.45); cx.stroke(); cx.setLineDash([]); ptext(cx,"proue",x,hz-V.r*0.48,cB,13,"center"); }
   if(!uzo){ g=cx.createRadialGradient(half,V.cy,V.r*0.62,half,V.cy,V.r); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(0.8,"rgba(0,0,0,.32)"); g.addColorStop(1,"rgba(0,0,0,.92)"); cx.fillStyle=g; cx.fillRect(0,0,w,h); }
   cx.restore();
@@ -117,12 +118,15 @@ function vuePeri(w,h,cx,s,uzo,V){
   // ---- fiche : cible verrouillée, ou navire au centre
   const tdc=s.tdc, c=tdc.on&&tdc.tgt&&tdc.tgt.alive?tdc.tgt:centre&&Math.abs(cRel)<8*D2R?centre.c:null, y=V.cy+V.r*0.52, fw=Math.min(w-16*DPR,V.r*1.62);
   let l2="",col="#ffd57a";
-  if(tdc.on&&tdc.valid){ l2=(tdc.rng/1000).toFixed(2).replace(".",",")+" km, solution prête : feu !"; col="#7dffa5"; } else if(tdc.on) l2="hors de portée ou mauvais angle";
-  else if(aligned){ l2="à la proue : feu !"; col="#7dffa5"; } else if(bowT&&bowT.dM<TORP_RANGE&&OPT.aids) l2="barre à "+(bowT.rs>0?"droite":"gauche")+", "+Math.round(Math.abs(bowT.rs)*R2D)+"°"; else if(c) l2="vu "+aspectLabel(c,s);
+  if(tdc.on&&tdc.valid){ l2=(tdc.rng/1000).toFixed(2).replace(".",",")+" km, "+tirNow.t; col=tirNow.col; } else if(tdc.on) l2="hors de portée ou mauvais angle";
+  else if(aligned){ l2="à la proue, "+tirNow.t; col=tirNow.col; } else if(bowT&&bowT.dM<TORP_RANGE&&OPT.aids) l2="barre à "+(bowT.rs>0?"droite":"gauche")+", "+Math.round(Math.abs(bowT.rs)*R2D)+"°"; else if(c) l2="vu "+aspectLabel(c,s);
   if((c||l2)&&!tmOuvert()){ const x0=half-fw/2, H=(c?46:26)*DPR; cx.fillStyle="rgba(10,14,12,.86)"; rounded(cx,x0,y,fw,H,7*DPR); cx.fill(); cx.strokeStyle="#a77c2f"; cx.lineWidth=1.2*DPR; cx.stroke();
     if(c){ let tx=x0+10*DPR; if(c.ident&&(c.pav||c.kind==="neutral")){ cx.drawImage(drapeau(c.pav||"gb"),tx,y+9*DPR,44*DPR,26*DPR); tx+=52*DPR; } const lm=x0+fw-tx-8*DPR; ptext(cx,nomVu(c)+(tdc.on?"":", "+etatVu(c)),tx,y+19*DPR,"#ece6d2",15,"left",lm); ptext(cx,tdc.on&&!tdc.valid?etatVu(c)+", "+l2:l2||etatVu(c),tx,y+37*DPR,c.kind==="neutral"&&c.ident?"#ff8a6a":col,14,"left",lm); }
     else ptext(cx,l2,half,y+18*DPR,col,14,"center",fw-12*DPR); }
 }
+// le tir en trois mots : la torpille s'arme à 250 m, et au-delà de 2 200 m elle laisse au navire le temps de virer
+function etatTir(d){ return d<300?{n:0,t:"trop près, reculez",col:"#ff8a6a"}:d>2200?{n:1,t:"loin, tir incertain",col:"#ffd57a"}:{n:2,t:"bon tir : feu !",col:"#7dffa5"}; }
+const portee=t=>t.tau>0?Math.min(t.rng,t.tau*TORP_SPD):t.rng;
 function anneau(cx,w,V){ const g=cx.createLinearGradient(w/2-V.r,V.cy-V.r,w/2+V.r,V.cy+V.r); g.addColorStop(0,"#e9c877"); g.addColorStop(0.45,"#8d6a2a"); g.addColorStop(1,"#3a2a0e"); cx.strokeStyle=g; cx.lineWidth=5*DPR; cx.beginPath(); cx.arc(w/2,V.cy,V.r,0,TAU); cx.stroke(); }
 function dessineNavire(cx,o,x,y,k,A,visR,fog,sea,vent,V){
   const c=o.c, plan=planDe(c), p=PLANS[plan], s=G.sub, kk=k*(p.L<70?1.35:1), px=p.L*kk, res=px<110?140:px<230?280:px<460?560:900;

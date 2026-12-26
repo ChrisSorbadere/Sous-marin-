@@ -41,7 +41,7 @@
   </div>
   <div class="view" data-v="map"><canvas id="cvMap"></canvas>
     <div id="mapInfo"><p><b id="mapObj"></b><span id="mapSit" role="status"></span></p><button id="mapMenu" aria-expanded="false" aria-controls="mapCtl">Menu</button></div>
-    <div id="mapCtl"><button id="btnKlog">Journal</button><button id="btnBase">Rentrer</button><button id="btnQuit">Quitter</button></div>
+    <div id="mapCtl"><button id="btnKlog">Journal</button><button id="btnBase">Rentrer au port</button><button id="btnQuit">Quitter</button></div>
     <button id="mapZoom" class="cache" aria-label="Revoir toute la carte"></button>
     <div id="hydroCtl">
       <button id="hydroL" aria-label="Tourner l'écoute à gauche">◄</button>
@@ -56,7 +56,6 @@
   <div id="alert"></div>
   <div id="etat" role="status"></div>
   <div id="flick" style="position:absolute;inset:0;z-index:11;pointer-events:none;background:#000;opacity:0"></div>
-  <div id="tuto"><span id="tutoTxt"></span><button class="tOK" id="tutoOK">OK</button></div>
   <div id="klog" class="hide">
     <div class="klogCard">
       <h2>Journal de quart</h2>
@@ -82,6 +81,7 @@
   </div>
 </div>
 
+<div id="tuto" role="status"><span id="tutoTxt"></span><button class="tOK" id="tutoOK">Arrêter</button></div>
 <div id="status">
   <div class="gz" id="gDepth"><div class="l">Prof.</div><div class="v" id="sDepth">0</div></div>
   <div class="gz" id="gCap"><div class="l">Cap</div><div class="v" id="sHead">000°</div></div>
@@ -141,6 +141,7 @@
 <script src="./js/periscope.js"></script>
 <script src="./js/postes.js"></script>
 <script src="./js/equipage.js"></script>
+<script src="./js/ecole.js"></script>
 <script src="./js/tir.js"></script>
 <script src="./js/boucle.js"></script>
 <script src="./js/carriere.js"></script>

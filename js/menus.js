@@ -3,9 +3,9 @@
 const ovl=$("#ovl"), card=$("#card");
 const QUICK_HINT=`
     <details class="hint"><summary style="cursor:pointer;color:var(--txt)">Aide rapide</summary>
-      <p style="margin:6px 0 0"><b>Trouver</b> : renseignements radio (cercles ambre) + hydrophone (carte, ◄ Écoute ►), puis périscope.
-      <b>Viser</b> : touchez un navire au périscope ; quand la solution passe au vert, <b>Feu</b>. Le chronomètre compte la course de la torpille.
-      <b>Survivre</b> : sous la couche thermique, bouton Silence, leurre Bold, et barre toute quand l'escorte passe au-dessus.
+      <p style="margin:6px 0 0"><b>Trouver</b> : renseignements radio (cercles bleus) + hydrophone (carte, ◄ ►), puis périscope.
+      <b>Viser</b> : touchez un navire au périscope ; quand la fiche passe au vert, <b>Feu</b>. Le chronomètre compte la course de la torpille.
+      <b>Survivre</b> : bouton Profond pour passer sous la couche, Silence deux fois pour arrêter les machines, leurre Bold, puis changement de route quand les grenades explosent.
       Tout le détail dans le <b>Guide du commandant</b>.</p></details>`;
 const UPG=[
   {id:"typeIX", an:1940, name:"Type IX (grande autonomie)", cost:30000, desc:"+6 torpilles de réserve, consommation de gazole réduite de 30 %."},
@@ -26,11 +26,11 @@ function hasUpg(id){ if(!UPG_CACHE) UPG_CACHE=loadUpg().owned; if(UPG_CACHE.inde
 let ANNEE_CAMP=0;
 function crushDepth(){ return CRUSH + (hasUpg('hull2')?30:0); }
 const DIFFS={
-  recrue:  {id:"recrue",  name:"Recrue",  turn:0.8, esc:-2, plane:2.1, dc:1.5, det:0.6, dmg:0.65, err:1.6, echo:0.7, tenace:1.05,
+  recrue:  {id:"recrue",  name:"Recrue",  turn:0.8, esc:-2, plane:2.1, dc:1.5, det:0.6, dmg:0.65, err:1.6, echo:0.7, montee:1.2, tenace:1.05,
             line:"Escortes à l'oreille dure, grenades moins précises et moins violentes, avions annoncés de loin."},
-  officier:{id:"officier",name:"Officier",turn:1.0, esc:0,  plane:1.5, dc:1.0, det:1, dmg:1, err:1, echo:1, tenace:1.2,
+  officier:{id:"officier",name:"Officier",turn:1.0, esc:0,  plane:1.5, dc:1.0, det:1, dmg:1, err:1, echo:1, montee:1.8, tenace:1.2,
             line:"L'équilibre : une approche bruyante se paie, une chasse se sème."},
-  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.35, dmg:1.2, err:0.8, echo:1.15, tenace:1.6,
+  as:      {id:"as",      name:"As",      turn:1.25,  esc:2,  plane:1.0, dc:0.8, det:1.35, dmg:1.2, err:0.8, echo:1.15, montee:2.8, tenace:1.6,
             line:"On vous repère vite, les grenades tombent juste et font mal. Une erreur suffit."}
 };
 function loadDiff(){ try{ const d=localStorage.getItem("uboot_diff"); return DIFFS[d]?d:"officier"; }catch(e){ return "officier"; } }
@@ -66,8 +66,10 @@ const SCEN_GROUPS=[
   ["Convois", ["wolf","coastal","atlantic","meute","drumbeat","river"]],
   ["Opérations spéciales", ["scapa","commando","milchkuh","minelay","port","biber","v2"]],
   ["Épreuves", ["survive","duel"]],
+  ["Pour apprendre", ["ecole"]],
 ];
 const BDU_ORDERS={
+  ecole:"Un cargo sans escorte passe dans votre secteur. Mer calme, plein jour. L'équipage vous guide : trouver, viser, tirer, puis disparaître.",
   wolf:"Cargo isolé signalé dans votre secteur, escorté d'une seule corvette. Interceptez et coulez. Économisez vos torpilles.",
   coastal:"Trafic côtier dense. Trois cargos, une escorte. Gare aux hauts-fonds et aux champs de mines. Coulez-en deux.",
   atlantic:"Convoi HX en route vers l'Angleterre : cinq navires, deux escortes, couverture aérienne possible. Restez au contact, attaquez de nuit.",
@@ -120,6 +122,7 @@ function showBrief(){
   const snap=loadPatrol();
   if(snap && snap.patrolTons!=null)
     add(`<span class="bt">Reprendre la patrouille</span><span class="bl">${snap.scenario?snap.scenario.name:""} · ${(snap.patrolTons||0).toLocaleString("fr")} t · coque ${Math.round(snap.sub.hull)}%</span>`,"big resume",resumePatrol);
+  if(!car.patrols&&!car.tonnage) add(`<span class="bt">Première patrouille</span><span class="bl">Un cargo seul, l'équipage vous guide. Le meilleur départ si vous découvrez le jeu.</span>`,"big resume",()=>showBriefing(SCENARIOS.find(x=>x.id==="ecole")));
   {
     const camp=loadCamp(), era=eraFor(camp.y);
     add(camp.over
@@ -357,39 +360,11 @@ function startMission(sc,prepared){
   play("cloche",.5,false);
   tutoStart(sc);
 }
-/* ---------- first-run tutorial : four contextual steps ---------- */
-let tutoStep=-1;
-const TUTO=[
-  {txt:"<b>1/4 — Plongez.</b> Touchez <b>Périsc.</b> (rangée Immersion) pour rejoindre l'immersion périscopique (12 m).",
-   done:()=>G.sub.depth>=8},
-  {txt:"<b>2/4 — Hissez le périscope.</b> Touchez le bouton <b>Périscope ▲</b>, puis ouvrez l'onglet Périscope. Glissez le doigt sur la vue pour balayer l'horizon.",
-   done:()=>G.sub.periUp},
-  {txt:"<b>3/4 — Trouvez le convoi.</b> Ouvrez la <b>Carte</b> : ralliez le cercle ambre (renseignement radio). Touchez la carte pour mettre le cap ; pincez pour zoomer.",
-   done:()=>G.contacts.some(c=>c.alive&&c.seen!==undefined&&G.t-c.seen<10)},
-  {txt:"<b>4/4 — Tirez.</b> Au périscope, touchez un navire pour l'acquérir au <b>TDC</b>, attendez « SOLUTION » en vert, puis <b>FEU</b>.",
-   done:()=>G.fired>0},
-];
-function tutoStart(sc){
-  tutoStep=-1; $("#tuto").classList.remove("on");
-  let done=false; try{ done=localStorage.getItem("uboot_tuto")==="1"; }catch(e){}
-  if(done||sc.duel) return;
-  tutoStep=0; tutoShow();
-}
-function tutoShow(){ $("#tutoTxt").innerHTML=TUTO[tutoStep].txt; $("#tuto").classList.add("on"); }
-function tutoAdvance(){
-  tutoStep++;
-  if(tutoStep>=TUTO.length){ tutoStep=-1; $("#tuto").classList.remove("on");
-    ecrire("uboot_tuto","1");
-    say("Bonne chasse, Kapitän !","cmd"); return; }
-  tutoShow();
-}
 $("#comms").addEventListener("pointerdown",e=>{
   const b=e.target.closest("[data-rep]"); if(!b||!G) return;
   G.repairTgt = b.dataset.rep==="auto" ? null : b.dataset.rep;
   say("Équipe de réparation : priorité "+({leak:"voie d'eau",fire:"incendie",hull:"coque"}[b.dataset.rep]||"répartie")+".","cmd");
 });
-$("#tutoOK").onclick=()=>{ tutoStep=-1; $("#tuto").classList.remove("on");
-  ecrire("uboot_tuto","1"); };
 /* ---------- patrol grading ---------- */
 function gradePatrol(won){
   if(!won) return {pts:0, g:"—"};

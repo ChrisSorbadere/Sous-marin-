@@ -180,7 +180,7 @@ function updateMission(dt){
       missionDone("Dix minutes — ils rentrent bredouilles. Vous leur avez échappé !");
       for(const c of G.contacts){ if(c.alive){ c.withdraw=true; c.state="patrol"; } }
       G.phase="transit"; G.nextConvoyT=1e9; G.det=0;
-      say("Rentrez à la base (Carte, « Rentrer ») pour clore la patrouille.","cmd");
+      say("Rentrez à la base (Carte, Menu, « Rentrer au port ») pour clore la patrouille.","cmd");
     }
     else if(Math.ceil(M.t)%600===0) sayOnce("sv"+Math.ceil(M.t),"Tenez bon — encore "+Math.ceil(M.t/60/4)+" min (temps réel).","cmd");
   }
@@ -354,6 +354,9 @@ function hydroAudio(){
 /* ---------- scenarios ---------- */
 function anneeJeu(){ return (G&&G.scenario&&(G.scenario.campYear||G.scenario.an))||1942; }
 const SCENARIOS=[
+  {id:"ecole", an:1941, name:"Première patrouille", ecole:true,
+   line:"Un cargo seul. L'équipage vous guide pas à pas, du périscope à la fuite.",
+   merchants:0, escorts:0, air:false, need:1, coast:0},
   {id:"wolf", an:1941, name:"Loup solitaire",
    line:"1 cargo · 1 escorte — coulez le cargo.",
    merchants:1, escorts:1, air:false, need:1, coast:0.4},

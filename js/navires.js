@@ -47,7 +47,7 @@ function achieve(id){
     G.eventLog.push({h:String(hh).padStart(2,"0")+":00", txt:"★ Distinction : "+d.t+" — "+d.d, cls:"cmd"}); }
 }
 const saidOnce={};
-function sayOnce(key,txt,cls){ if(saidOnce[key])return; saidOnce[key]=1; say(txt,cls); }
+function sayOnce(key,txt,cls,qui){ if(saidOnce[key])return; saidOnce[key]=1; say(txt,cls,qui); }
 
 function logSink(label,tons,x,y){
   if(!G.ktb) G.ktb=[];
@@ -220,11 +220,11 @@ function disperseConvoy(success){
     if(G.scenario.drumbeat) achieve("paukenschlag");
     if(G.scenario.pack) achieve("meute"); }
   const oneShot = G.scenario.anchorage||G.scenario.biber||G.scenario.commando||
-                  G.scenario.minelay||G.scenario.port||G.scenario.v2;
+                  G.scenario.minelay||G.scenario.port||G.scenario.v2||G.scenario.ecole;
   G.nextConvoyT = oneShot ? 1e9 : 45+Math.random()*40;
   if(oneShot && success){
     say(G.scenario.anchorage ? "Le mouillage est en flammes ! Sortez de la baie et rentrez à la base !"
-        : "Objectif atteint — rentrez à la base (Carte, « Rentrer »).","alarm");
+        : "Objectif atteint — rentrez à la base (Carte, Menu, « Rentrer au port »).","alarm");
   }
   for(const c of G.contacts){                       // survivors run for the horizon, visibly
     if(!c.alive||c.sinking) continue;

@@ -1,20 +1,20 @@
 # PIEGES — U-Boot
 
 ## À retenir
-- [2026-12-22] Le U-Boot n'a pas de sonar actif : seuls les ennemis en chasse émettent. Faire plutôt : hydrophone et bruits perçus.
-- [2026-12-22] Navires lents à tourner, avions rares. Faire plutôt : varier les situations, pas la vivacité.
+- [2026-12-22] Le U-Boot n'a pas de sonar actif : seuls les ennemis en chasse émettent. Faire plutôt : hydrophone, bruits perçus, avertissements de l'équipage (`discretion`). Navires lents à tourner, avions rares.
 - [2026-12-22] Un geste impossible doit s'accomplir ou s'expliquer. Faire plutôt : « Hisser » remonte de lui-même à 12 m puis hisse.
+- [2026-12-23] Rien par-dessus la vue ni la carte. Faire plutôt : en-tête coloré (`etatBord`), traductions et consignes de la leçon dans des bandes sous la vue. « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise.
 - [2026-12-22] Toute durée de simulation se date avec `G.t`, jamais `setTimeout` ni `Date.now`. Faire plutôt : `G.t + secondes`, sinon 4× et 8× faussent la règle.
 - [2026-12-22] Même adresse web que les autres applis. Faire plutôt : clés `uboot_*` et caches `uboot-*` seulement, jamais `localStorage.clear()`.
 - [2026-12-22] Pas de rechargement pendant une patrouille. Faire plutôt : bandeau au menu.
 - [2026-12-23] L'accélération du temps ne se coupe jamais seule, même au contact. La lenteur réelle (plongée ~1 m/s) est voulue : c'est au joueur d'accélérer.
-- [2026-12-23] « Alarm ! » : garder `vx_alarm.mp3` d'origine, seule prise. Traductions des voix : seulement dans la bande au-dessus des commandes, jamais sur la vue.
 - [2026-12-23] Endurance d'un vrai type VII, à l'horloge du bord (1 h = 600 s simulées) : air 24 h, batterie plus de 50 h à Lente et 1 h 30 à Rapide. Ne pas s'en servir pour créer de la tension.
 - [2026-12-23] Aucune réception radio en plongée. Faire plutôt : `radioDit` ou `radioReport`, qui gardent le message jusqu'à la surface.
-- [2026-12-23] Aucun bandeau ni message par-dessus la carte (l'alerte « Repéré » gênait la lecture). Faire plutôt : en-tête coloré (`etatBord`).
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-26] Traque : attaques rares (112 s) mais dangereuses (46). Chaque bonne tactique doit avoir une issue : le remous des grenades fait perdre le contact si l'on est en silence sous 30 m. Avant ce réglage, se taire à Lente ne servait à rien (20 min de grenades). Remesurer les quatre conduites si l'un des chiffres change.
+- [2026-12-26] « Première patrouille » impose `G.diff` (Recrue, dégâts réduits) : `resumePatrol` doit le remettre, puis rappeler `tutoStart`. L'étape est dans `G.lecon`.
 - [2026-12-23] Carte : le fond imprimé est mis en cache (`CARTE_CLE`). Toute nouvelle donnée fixe doit entrer dans la clé, sinon elle n'apparaît pas.
 - [2026-12-23] Tir manuel : les navires sont dessinés environ 2,6 fois plus gros que leur angle réel. Ne jamais mesurer à l'écran un temps de passage étrave-poupe ; le chrono travaille sur la dérive du relèvement.
 - [2026-12-23] `uboot_equipage` : deux groupes, `libre` et `camp`. Les avantages passent tous par `comp(id)`, nul si l'homme est blessé ou absent.

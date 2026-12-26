@@ -41,7 +41,7 @@ function step(dt){
   // chiffres d'un type VII C à l'horloge du bord (1 h = 600 s simulées) : 2,5 nœuds plus de 50 h, 5 nœuds 11 h, 8 nœuds 1 h 30
   else { s.batt=clamp(s.batt-(0.0018+9.3e-6*Math.pow(Math.max(0,s.vel),4.5))*(hasUpg('batt2')?0.65:1)*dt,0,100); }
   if(!dieselsOn && s.batt<=1){ if(s.spd>1){ s.spd=1; syncSpeedBtns(); }
-    sayOnce("batt", surfaced?"Batterie à plat, soutes vides — nous dérivons. Rentrez (Carte, « Rentrer ») tant que c'est possible."
+    sayOnce("batt", surfaced?"Batterie à plat, soutes vides — nous dérivons. Rentrez (Carte, Menu, « Rentrer au port ») tant que c'est possible."
                             :"Batterie à plat — vitesse réduite. Faire surface aux diesels.","alarm"); }
   else if(s.batt>15){ saidOnce.batt=0; }
   let effSpd=(G.engineFail>0)?Math.min(s.spd,1):s.spd;   // machinery casualty caps at Lente
@@ -65,7 +65,7 @@ function step(dt){
     const dM2=dist(s.x,s.y,c.x,c.y);
     if(dM2<330 && s.depth>20 && !c._passed && c.spd>1){
       c._passed=true; duck(2); play("navire_passe",.9,false,0.85); voix("zerstoerer");
-      say("Ses hélices passent au-dessus de nous… tout le bord lève les yeux.","cmd");
+      repete("dessus",["Ses hélices passent au-dessus de nous. Tout le bord lève les yeux.","Il est juste au-dessus.","Le voilà. On entend battre ses hélices à travers la coque."],"cmd","horcher");
     } else if(dM2>800) c._passed=false;
   }
   G.nearIce = (G.bergs||[]).some(b=>dist(s.x,s.y,b.x,b.y)<b.r+220);
@@ -365,10 +365,12 @@ function step(dt){
                          : (0.30 + s.vel*0.80 + s.peri*1.0*pf);
     if(s.depth<4) noise += 2.6*(0.3+0.7*light);     // surfaced: spotted by day, less at night
     noise += (s.detSpike>0?2.4:0) + s.leak*0.5 + s.fire*0.4;
-    const depthHide=clamp(s.depth/60,0,1)*0.6;
+    const depthHide=clamp(s.depth/60,0,1)*0.6+(s.silent&&s.depth>(G.layer||130)?0.22:0);
     detRate=Math.max(detRate, near*(noise-depthHide)*2.4 - 0.8);
   }
+  discretion(dt);
   if(s.detSpike>0) s.detSpike=Math.max(0,s.detSpike-dt*1);
+  if(s.silent && s.depth>30 && G.t<(G.remous||0)) detRate=Math.min(detRate,-1.1);     // ses propres grenades l'assourdissent : c'est le moment de s'écarter
   if(s.onBottom && s.vel<1.2) detRate-=1.4;          // lying doggo on the seabed
   // "silence total" : silent + stopped + no recent noise → the boat all but vanishes
   G.totalSilence = s.silent && s.vel<0.4 && (s.detSpike||0)<=0 && s.depth>=4;
@@ -376,7 +378,8 @@ function step(dt){
     if(G.contacts.some(c=>c.alive&&c.type==="escort"&&(c.state==="hunt"||c.state==="search"))){ G._silT=(G._silT||0)+dt; if(G._silT>=120) achieve("statue"); } }
   else { G._silT=0; saidOnce.siltot=0; }
   if(s.depth>220) G._abyss=true; else if(G._abyss && s.depth<150){ G._abyss=false; achieve("abysse"); }
-  G.det=clamp(G.det+(detRate>0?detRate*dif().det:detRate)*dt,0,100);
+  { const traque=G.contacts.some(c=>c.alive&&c.type==="escort"&&(c.state==="hunt"||c.state==="search")), up=detRate*dif().det;   // avant l'alerte, l'oreille ennemie doute un moment : le bord a le temps de réagir
+    G.det=clamp(G.det+(detRate>0?(traque?up:Math.min(up,dif().montee||1.8)):detRate)*dt,0,100); }
   // ---- audio ambience ----
   if(planeSnd && s.depth>=6){ try{ planeSnd.stop(); }catch(e){} planeSnd=null; }  // underwater: no aircraft noise
   engineSet(s.vel, s.depth<4);
@@ -422,7 +425,7 @@ function step(dt){
   G.routeT=(G.routeT||0)-dt; if(G.routeT<=0){ G.routeT=20; const R=G.route||(G.route=[]), p=R[R.length-1]; if(!p||dist(p[0],p[1],s.x,s.y)>25) R.push([Math.round(s.x),Math.round(s.y),Math.round(G.t)]); if(R.length>500) G.route=R.filter((_,i)=>i%2===0||i>400); }   // la route tracée sur la carte
   updateMission(dt);
   updateEvents(dt);
-  if(tutoStep>=0 && TUTO[tutoStep].done()) tutoAdvance();
+  ecole(dt);
   G.ghosts=(G.ghosts||[]).filter(g=>{ g.t+=dt; if(Math.random()<dt*2) G.smokes.push({x:g.x+(Math.random()-.5)*30,y:g.y,t:5+Math.random()*4,drift:(Math.random()-.3)*8,r:18+Math.random()*24}); return g.t<g.T; });
   G.smokes=(G.smokes||[]).filter(p=>{ p.t-=dt; p.y-=6*dt; p.x+=p.drift*dt; return p.t>0; });
   for(const c of G.contacts){ if(c.alive && c.smoke && Math.random()<dt*3)
@@ -465,7 +468,7 @@ function escortAI(c,dt){
   if(G.det>=70){ if(c.state!=="hunt"){ c.state="hunt"; } c.searchT=0; }
   else if(G.det<25 && c.state==="hunt"){ c.state="search"; c.searchT=(G.era?G.era.search:80)*dif().tenace; c.sq=0; G.semees=(G.semees||0)+1;
     if(s.depth>(G.layer||130)) achieve("couche");
-    say("L'escorte quadrille le secteur — elle ne lâche pas.","cmd"); }
+    repete("quadrille",["Elle a perdu le contact. Elle quadrille le secteur.","Elle nous cherche ailleurs. Restons muets.","Plus d'écho sur nous. Elle recommence ses ronds."],"cmd","horcher"); }
   else if(c.state==="search"){ c.searchT-=dt; if(c.searchT<=0) c.state="patrol";
     if(G.det>=45) { c.state="hunt"; } }
 
@@ -516,10 +519,10 @@ function escortAI(c,dt){
         let layer = s.depth>(G.layer||130) ? 0.32 : (s.depth<14?0.6:1);   // deep dive (below layer) or surface duct defeats it
       if(G.nearIce) layer*=0.4;                                        // ice clutter masks the echo
         const stillness = 0.45+0.55*clamp(s.vel/3,0,1);          // a stopped boat is harder to pick out from the seabed
-        const ret = clamp(1-dM/eraAsdic(),0,1)*layer*stillness*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
+        const ret = clamp(1-dM/eraAsdic(),0,1)*layer*stillness*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1)*(s.silent?0.8:1);
         if(ret>0.25 && dM>280){ c.lkx=s.x+(Math.random()-.5)*120; c.lky=s.y+(Math.random()-.5)*120; c.fixT=4;
           G.det=clamp(G.det+ret*22,0,100); }
-        else if(dM<=280) sayOnce("blind","Il passe à l'attaque — son Asdic est aveugle sous lui : MAINTENANT, barre toute !","cmd");
+        else if(dM<=280) sayOnce("blind","Il passe à l'attaque. Sous lui, son Asdic est aveugle : barre toute, maintenant !","cmd","horcher");
       }
     }
     c.dcT-=dt;
@@ -532,7 +535,7 @@ function escortAI(c,dt){
     if(c.passe!=null){ if(dM>(G.scenario.duel?1150:750)){ c.passe=null; if(G.scenario.duel){ c.ecT=120/dif().det*(0.45+Math.random()*0.3); c.ecH=norm(angTo(c.x,c.y,s.x,s.y)+(Math.random()<.5?1:-1)*(1.0+Math.random()*0.5)); say("Hydrophone : ses hélices ralentissent. Il nous écoute… il va montrer le flanc.","cmd"); } } else { tx=c.x+Math.cos(c.passe)*900; ty=c.y+Math.sin(c.passe)*900; spd=17+eb; } }
     if(c.ecT>0){ c.ecT-=dt; tx=c.x+Math.cos(c.ecH)*900; ty=c.y+Math.sin(c.ecH)*900; spd=7; }          // duel : il lève le pied pour écouter, cap constant
     if((dist(c.x,c.y,c.lkx,c.lky)<230 && dM<520 || dM<110 && G.det>=50) && c.dcT<=0){
-      c.dcT=62*dif().dc;                                         // reload + set up the next attack run
+      c.dcT=112*dif().dc;                                         // reload + set up the next attack run
       dropCharges(c);
       c.fixT=0;                                                  // contact lost in her own wake — must regain it
     }
@@ -553,7 +556,7 @@ function escortAI(c,dt){
       if(dec && dist(c.x,c.y,dec.x,dec.y)<eraAsdic()){ c.lkx=dec.x; c.lky=dec.y; }
       else { let layer=s.depth>(G.layer||130)?0.32:(s.depth<14?0.6:1); if(G.nearIce) layer*=0.4;
         const still=0.45+0.55*clamp(s.vel/3,0,1);
-        const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1);
+        const ret=clamp(1-dM/eraAsdic(),0,1)*layer*still*(1-G.env.weather.sea*0.6)*dif().echo*(hasUpg('alberich')?0.62:1)*(G.t<(G.remous||0)?0.35:1)*(s.silent?0.8:1);
         if(ret>0.28){ G.det=clamp(G.det+ret*20,0,100); c.lkx=s.x; c.lky=s.y; c.fixT=0; } else echoDouteux(c,dM); } }
   } else if(c.withdraw){
     const ex=c.x<WORLD/2?-100:WORLD+100, ey=c.y<WORLD/2?-100:WORLD+100;
@@ -643,6 +646,30 @@ function hazardWant(c,want){
   const d=dist(c.x,c.y,z.x,z.y);
   return d<z.r+400 ? angTo(z.x,z.y,c.x,c.y) : want;
 }
+/* ---- ce que l'équipage sent venir : aucun appareil ne mesure notre discrétion, mais chacun connaît son métier ---- */
+const RISQUES={
+  vite:{b:"Trop de bruit à cette allure",qui:"li",m:["Une escorte n'est pas loin. À cette allure, elle va nous entendre : passons à Lente.","Nos hélices s'entendent de loin. Moins vite, Herr Kaleun."]},
+  lent:{b:"Elle peut nous entendre",qui:"horcher",m:["Elle approche. Même à Lente, on finira par nous entendre : Silence.","Escorte à portée d'oreille. Il faudrait le Silence."]},
+  tube:{b:"Périscope sorti, on peut le voir",qui:"iwo",m:["Le tube est sorti depuis longtemps, une escorte est proche. Baissons-le.","Un coup d'œil, puis on baisse : elle peut voir le sillage du tube."]},
+  surface:{b:"En surface, on peut nous voir",qui:"wache",m:["Une escorte à portée de vue. En surface, elle finira par nous voir.","On se découpe sur l'horizon. Il faudrait plonger."]} };
+function repete(cle,L,cls,qui){ G.dits=G.dits||{}; const n=G.dits[cle]=(G.dits[cle]||0)+1; if(n<=L.length||n%3===0) say(L[(n-1)%L.length],cls,qui); }      // on varie, puis on se tait deux fois sur trois
+function discretion(dt){
+  const s=G.sub, E=G.contacts.filter(c=>c.alive&&c.type==="escort"); let d=1e9, chassent=false; for(const c of E){ d=Math.min(d,dist(c.x,c.y,s.x,s.y)); if(c.state==="hunt"||c.state==="search") chassent=true; }
+  let k=null; if(!chassent&&d<3500){
+    const jour=todInfo(G.env.clock).light, surf=s.depth<4?2.6*(0.3+0.7*jour):0, vit=s.vel*(s.silent?0.45:0.8), tube=s.depth>=4?s.peri*(s.scopeType==="obs"?1.5:0.7)*(s.silent?0.8:1):0, tot=surf+vit+tube+(s.silent?0.1:0.3)-clamp(s.depth/60,0,1)*0.6, portee=tot>0.34?2600*(1-0.333/tot):0;
+    if(portee>300&&d<portee+850) k=surf>1.2&&surf>=vit?"surface":s.vel>3.2?"vite":tube>0.35&&(s.silent||tube>vit)?"tube":!s.silent?"lent":null; }
+  if(k) G.risque={k,t:G.t}; else if(G.risque&&(chassent||G.t-G.risque.t>10)) G.risque=null;
+  if(k){ G.risqueT=G.risqueT||{}; if(!(G.risqueT[k]>G.t)){ G.risqueT[k]=G.t+170; const m=RISQUES[k].m; say(m[Math.floor(Math.random()*m.length)],"cmd",RISQUES[k].qui); } }
+  if(!chassent&&G.det>=38&&!(G.douteT>G.t)&&d<3500){ G.douteT=G.t+120; say("Ses hélices changent de rythme. Elle a remarqué quelque chose.","alarm","horcher"); }
+}
+// le bon réflexe du moment, celui que l'on n'a pas encore eu
+function conseilTraque(){
+  const s=G.sub, L=G.layer||130, fond=seabedAt(s.x,s.y);
+  if(s.depth<L&&s.tDepth<L&&fond>L+12) return "Descendons sous la couche : Profond."; if(!s.silent) return "Silence à bord, vite.";
+  if(!G.decoys.length&&G.bolds>0&&s.depth>=8&&!(G.leurreT>G.t)){ G.leurreT=G.t+240; return "Un leurre l'occuperait."; }
+  if(s.spd>0&&Math.abs(norm(s.hdg-(G.capT==null?s.hdg+9:G.capT)))<0.35) return "Changeons de route."; G.capT=s.hdg;
+  return s.spd>0?"Arrêtons les machines : Silence encore une fois.":"Ne bougeons plus.";
+}
 function dropCharges(c){
   voix("wabos");
   // depth-charge FUSES: the escort sets them to its ESTIMATE of your depth at drop time.
@@ -669,7 +696,7 @@ function updateCharges(){
       if(d.fuse<=70) G.explosions.push({x:d.x,y:d.y,life:1.8,max:1.8,geyser:true,small:true}); }
   }
   G.dcs=(G.dcs||[]).filter(d=>G.t<d.tb+3.6);
-  if((G.dcs||[]).some(d=>d.st===3)){ if(!(G.remous>G.t)) say("L'eau bouillonne, leur Asdic est aveugle un moment : changeons de route et de profondeur.","cmd"); G.remous=G.t+30; }
+  if((G.dcs||[]).some(d=>d.st===3)){ if(!(G.remous>G.t)) say(["L'eau bouillonne, leur Asdic est sourd.","Il n'entend plus rien pendant un moment.","Ses grenades brouillent tout."][Math.floor(Math.random()*3)]+" "+conseilTraque(),"cmd","horcher"); G.remous=G.t+30; }
 }
 function chargeHit(cxp,cyp,fuse){
   const s=G.sub;
@@ -682,7 +709,7 @@ function chargeHit(cxp,cyp,fuse){
     say(s.depth>fuse?"Les grenades explosent AU-DESSUS de nous !":"Les grenades explosent SOUS nous !","cmd");
     G._fuseMsgT=G.t+16;
   }
-  const dmg=Math.pow(prox*depthFactor,1.8)*30*dif().dmg*(hasUpg('hull2')?0.85:1);
+  const dmg=Math.pow(prox*depthFactor,1.8)*46*dif().dmg*(hasUpg('hull2')?0.85:1);
   if(dmg>2){
     s.hull-=dmg; G.chargesTaken=(G.chargesTaken||0)+1;
     secousse(clamp(0.5+dmg/18,0.6,1.8));

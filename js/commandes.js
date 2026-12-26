@@ -20,11 +20,11 @@ function speaker(t){
   if(/Point de route|En route|Échouement|point désigné|chenal|Au point|secteur/i.test(t)) return CREW.stm;
   return null;
 }
-function say(txt,cls=""){
+function say(txt,cls="",qui){
   radioBeep(txt); voixPour(txt);
   const d=document.createElement("div");
   d.className="msg "+cls;
-  const who=speaker(txt);
+  const who=qui?CREW[qui]:speaker(txt);
   if(who){ const w=document.createElement("span"); w.className="who"; w.textContent=who.tag; d.appendChild(w); }
   d.appendChild(document.createTextNode(txt));
   if(who&&typeof DIT!=="undefined") DIT[who.tag]={txt,t:performance.now(),cls};
@@ -186,7 +186,7 @@ $("#btnBase").onclick=()=>{
   if(!G||G.over) return;
   if(chasse()){ say("Impossible de rentrer : ils sont sur nous ! Semez-les d'abord.","alarm"); return; }
   if(!G._objDone && !(G.ktb||[]).some(e=>e.tons>0)){
-    askConfirm("Rentrer bredouille ?","Aucun navire coulé et objectif non rempli : cette patrouille ne comptera pas.",returnToBase,{oui:"Rentrer"}); return; }
+    askConfirm("Rentrer bredouille ?","Aucun navire coulé et objectif non rempli : cette patrouille ne comptera pas.",returnToBase,{oui:"Rentrer au port"}); return; }
   if(G.phase==="attack" && G.contacts.some(c=>c.type==="cargo"&&c.alive)){
     askConfirm("Retour à la base",
       "Un convoi est encore en vue. Rentrer maintenant clôt la patrouille et crédite le tonnage acquis. Confirmer ?",
@@ -312,10 +312,10 @@ function activeDecoy(){ return (G.decoys&&G.decoys.length) ? G.decoys[G.decoys.l
 // silent
 $("#bSilent").onclick=function(){
   if(!G||!G.sub) return;
-  const s=G.sub; s.silent=!s.silent; this.classList.toggle("on",s.silent);
-  if(s.silent){ if(s.spd>1){ s.spd=1; syncSpeedBtns(); }
-    say("Plongée silencieuse engagée.","cmd"); }
-  else say("Fin du silence.","cmd");
+  const s=G.sub;                                               // trois crans : silence à Lente, silence machines arrêtées, fin
+  if(!s.silent){ s.silent=true; if(s.spd>0){ s.spd=1; say("Plongée silencieuse engagée, machines lentes. Encore une fois pour tout arrêter.","cmd"); } else say("Plongée silencieuse engagée, machines arrêtées.","cmd"); }
+  else if(s.spd>0){ s.spd=0; G.courseTgt=null; say("Machines stoppées. Plus un bruit.","cmd","li"); }
+  else { s.silent=false; s.spd=1; say("Fin du silence, machines en avant lente.","cmd","li"); }
 };
 // --- torpedo firing : 4 bow tubes, reserve reloads, optional TDC lead ---
 function loadedTubes(){ return G.sub.tubes.filter(t=>t.loaded).length; }
