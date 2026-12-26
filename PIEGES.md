@@ -13,6 +13,10 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-26] Campagne (`js/campagne.js`) : `uboot_camp` garde `y` et `p` comme avant ; 1939 est une étape à part (`pro`), sans avancer `p`. Une ancienne campagne n'a pas `pro` et compte 12 patrouilles. `etapeDe` fait le lien avec `ETAPES`.
+- [2026-12-26] `uboot_ouvert` : absent, il se calcule une fois (« tout » si une carrière existe). Ne jamais refermer une mission.
+- [2026-12-26] Vue limitée par l'horizon (7,8 km en surface, 5,4 au périscope). Avant, par beau temps, on voyait toute la carte et le convoi dès le départ.
+- [2026-12-26] Les nouvelles de la campagne sont des faits vérifiés, les lettres des inventions : ne pas mélanger.
 - [2026-12-26] Impact (`js/impact.js`) : l'âge des coups (`c.coups[].r`) avance en secondes réelles, exprès, pour rester visible en 8× ; l'enfoncement suit `sinkT`. Avant, la gerbe durait 3 s simulées, soit 0,75 s à l'écran : on ne la voyait pas.
 - [2026-12-26] `CALME` : pendant 5 s après un impact vu au périscope, tout affichage passe par `quandCalme`. Une nouvelle bulle sur la vue doit y passer aussi.
 - [2026-12-26] Très gros navires : images de 1 500 px, quatre au plus en mémoire (`NAVIRES`), sinon le téléphone sature.

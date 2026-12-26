@@ -5,7 +5,7 @@ function curFOV(){ return ((G&&G.sub&&G.sub.scopeType==='obs')?52:36)*D2R/((G&&G
 function newGame(scen){
   ANNEE_CAMP=scen.camp?scen.campYear:0;
   const weather=WEATHERS[Math.floor(Math.random()*WEATHERS.length)];
-  const clock=scen.night ? 22+Math.random()*2 : 4+Math.random()*16;
+  const clock=scen.night ? 22+Math.random()*2 : (scen.id==="atlantic"||scen.id==="meute")&&Math.random()<0.4 ? 20.5+Math.random()*4 : 4+Math.random()*16;
   G={
     v:77, smokes:[], ghosts:[], dcs:[], t:0, over:false, won:false, running:false,
     sub:{ x:WORLD*0.5, y:WORLD*0.5, hdg:-Math.PI/2, rudder:0,
@@ -13,7 +13,7 @@ function newGame(scen){
           peri:0, periUp:false, silent:false, hull:100, air:100, fuel:100, hydro:0, scopeType:'atk',
           ballast:50, leak:0, fire:0, fireT:0,
           tubes:[{loaded:true,rt:0},{loaded:true,rt:0},{loaded:true,rt:0},{loaded:true,rt:0}],
-          reserve:hasUpg('typeIX')?16:10, tdc:{on:false,tgt:null,valid:false,gyro:0,brg:0,rng:0,spd:0,crs:0},
+          reserve:(hasUpg('typeIX')?16:10)+(scen.torpPlus||0), tdc:{on:false,tgt:null,valid:false,gyro:0,brg:0,rng:0,spd:0,crs:0},
           batt:100, scopeRel:0, scope:-Math.PI/2 },
     contacts:[], torps:[], booms:[], planes:[], wrecks:[], pings:[], mines:[], decoys:[],
     shells:60, bolds:4, gunT:0, evtT:90+Math.random()*120, evtCount:0, engineFail:0,
@@ -22,7 +22,7 @@ function newGame(scen){
     pingT:0, det:0, merchSunk:0, escaped:0, patrolTons:0,
     convoyBase:0, zig:0, zigDir:1, zigT:18,
     phase:"attack", explosions:[], fired:0, hits:0, shake:0,
-    scenario:scen, need:scen.need, air:scen.air,
+    scenario:scen, need:besoin(scen), air:scen.air,
     planeT: scen.air?(scen.milk?50:150):1e9,                      // air patrols are now rare
     radioT: scen.duel?1e9:5,
     env:{ weather, clock },
@@ -36,7 +36,7 @@ function newGame(scen){
     G.det=85;
   } else if(scen.v2){
     G.mission={type:"v2", state:"active", prime:15000, t:120,
-      x:WORLD*(0.12+Math.random()*0.2), y:WORLD*(0.1+Math.random()*0.15)};
+      x:WORLD*(0.38+Math.random()*0.12), y:WORLD*(0.38+Math.random()*0.12)};
   } else if(scen.minelay){
     G.mission={type:"minelay", state:"active", prime:3500, laid:0, needM:8, layT:0, x:0, y:0};
   } else if(!scen.duel && !scen.milk && !scen.anchorage && !scen.port && !scen.river && !scen.drumbeat && !scen.survive){
@@ -129,6 +129,7 @@ function newGame(scen){
   G.ktb=[];
   if(scen.port) for(const c of G.contacts) if(c.type==="escort" && dist(c.x,c.y,G.sub.x,G.sub.y)<6300){
     const a=angTo(G.sub.x,G.sub.y,c.x,c.y); c.x=clamp(G.sub.x+Math.cos(a)*6500,100,WORLD-100); c.y=clamp(G.sub.y+Math.sin(a)*6500,100,WORLD-100); auLarge(c,16); }
+  if(scen.radioSure) G.radioSure=true; if(scen.jour) G.jour=scen.jour.slice(); prepareImprevu(scen);
   if(scen.ecole) preparerEcole();
   if(scen.duel) G.det=45;                          // the destroyer is already onto you
 }
@@ -211,14 +212,14 @@ function spawnConvoy(scen){
   let cxc,cyc,dd,tries=0;
   do { cxc=WORLD*(0.15+Math.random()*0.7); cyc=WORLD*(0.1+Math.random()*0.45);
        dd=dist(cxc,cyc,G.sub.x,G.sub.y); tries++; }
-  while((dd<2600 || dd>5600 || seabedAt(cxc,cyc)<60) && tries<60);   // in hydrophone reach from the start
-  const course=angTo(cxc,cyc, WORLD*(0.2+Math.random()*0.6), WORLD*(0.85));
+  while((dd<(tries<60?5900:4600) || dd>8200 || seabedAt(cxc,cyc)<60) && tries<120);   // hors de vue et d'écoute : il faut le chercher
+  const ecart=(Math.random()<0.5?-1:1)*(900+Math.random()*1500), rl=angTo(cxc,cyc,G.sub.x,G.sub.y), course=angTo(cxc,cyc,clamp(G.sub.x-Math.sin(rl)*ecart,900,WORLD-900),clamp(G.sub.y+Math.cos(rl)*ecart,900,WORLD-900));      // sa route passe à portée, sans venir droit sur nous
   G.convoyBase=course; G.zig=0; G.zigDir=1; G.zigT=18;
-  const along=course, beam=course+Math.PI/2, cols=2;
+  const along=course, beam=course+Math.PI/2, cols=scen.merchants>=5?3:2;
   for(let i=0;i<scen.merchants;i++){
     const col=i%cols, row=Math.floor(i/cols);
-    const ox=Math.cos(beam)*(col-0.5)*340 + Math.cos(along)*-row*300;
-    const oy=Math.sin(beam)*(col-0.5)*340 + Math.sin(along)*-row*300;
+    const ox=Math.cos(beam)*(col-(cols-1)/2)*430 + Math.cos(along)*-row*300;
+    const oy=Math.sin(beam)*(col-(cols-1)/2)*430 + Math.sin(along)*-row*300;
     const cve = G.wantCVE && i===1;
     if(cve){ G.wantCVE=false;
       G.contacts.push({type:"cargo", kind:"cve", x:clamp(cxc,100,WORLD-100), y:clamp(cyc,100,WORLD-100),

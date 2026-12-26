@@ -1,7 +1,7 @@
-const VERSION="1.11.0";
+const VERSION="1.12.0";
 const CACHE="uboot-"+VERSION, SONS_CACHE="uboot-sons-3";       // SONS_CACHE : à augmenter seulement si des sons changent
 const COEUR=["./","./index.html","./guide.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./css/style.css","./polices/barlow-600.woff2","./polices/barlow-700.woff2","./img/poste-portrait.webp","./img/poste-paysage.webp","./img/cadran.webp","./img/periscope.webp","./img/zentrale.webp","./img/equipage.webp",
-  ...["capacitor","sons-liste","base","son","monde","partie","commandes","simulation","navires","poste","pupitre","carte","decor","periscope","impact","insignes","postes","equipage","ecole","tir","boucle","carriere","maj","menus"].map(n=>"./js/"+n+".js")];
+  ...["capacitor","sons-liste","base","son","monde","partie","commandes","simulation","navires","poste","pupitre","carte","decor","periscope","impact","insignes","postes","equipage","ecole","imprevus","campagne","tir","boucle","carriere","maj","menus"].map(n=>"./js/"+n+".js")];
 // chaque version est complète et cohérente : tout vient de son propre cache
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(COEUR.map(u=>new Request(u,{cache:"reload"}))))));
 // ne JAMAIS toucher aux caches des autres applis de chrissorbadere.github.io

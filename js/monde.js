@@ -1,6 +1,7 @@
 "use strict";
 /* ---------- environment : weather + time of day ---------- */
 const VIS_BASE=WORLD*1.15;          // clear-day visual range (m)
+const HORIZON_PONT=7800, HORIZON_PERI=5400;
 const HYDRO_BASE=5200;              // passive sonar reach (m)
 const WEATHERS=[
   {id:"clear", name:"Ciel clair",      vis:1.00, sea:0.15, fog:0.00},
@@ -26,7 +27,7 @@ function currentVisRange(){
   let l=t.light;
   if(G.scenario && G.scenario.drumbeat && l<0.45) l=0.45;                 // ships silhouetted against the city glow
   if(G.sub && G.sub.scopeType==='obs' && l<0.5) l=Math.min(0.5,l*1.6);   // big observation scope gathers light
-  return clamp(VIS_BASE*vis*l, 650, WORLD*1.2);
+  return clamp(VIS_BASE*vis*l, 650, G.sub&&G.sub.depth<4?HORIZON_PONT:HORIZON_PERI);      // la courbure de la mer cache les coques, plus tôt au ras de l'eau
 }
 function grid(x,y){
   const fx=clamp(x/WORLD,0,0.9999), fy=clamp(y/WORLD,0,0.9999);
@@ -54,19 +55,20 @@ function updateRadio(dt){
 function radioReport(depart){
   if(!enOndes()&&!depart){ radioAttend({rapport:true}); return; }
   const m=aliveMerch();
-  const bogus = Math.random()<0.22 || m.length===0;
+  const sur=depart||G.radioSure, bogus = m.length===0 || (!sur&&Math.random()<0.22);      // le premier rapport est toujours vrai
   let x,y,course;
   if(!bogus){
-    const c=centroid(m), err=900+Math.random()*800;
+    const c=centroid(m), err=G.radioSure?250:depart?700:900+Math.random()*800;
     x=clamp(c.x+(Math.random()-.5)*err,200,WORLD-200);
     y=clamp(c.y+(Math.random()-.5)*err,200,WORLD-200);
     course=m[0].hdg+(Math.random()-.5)*0.7;
   } else {
     x=Math.random()*WORLD; y=Math.random()*WORLD; course=Math.random()*TAU;
   }
-  G.intel.push({x,y,course,time:G.t,r:800+Math.random()*600});
+  G.intel.push({x,y,course,time:G.t,r:G.radioSure&&!bogus?450:800+Math.random()*600});
   if(G.intel.length>4) G.intel.shift();
   say(depart&&!enOndes()?"Dernier message reçu avant la plongée : convoi, secteur "+grid(x,y)+".":"Radio B.d.U. : convoi signalé secteur "+grid(x,y)+".","cmd");
+  if(depart&&!bogus&&G.scenario.merchants) conseilRoute(x,y,course);
 }
 
 /* ---------- passive sonar (hydrophone) — bearings only ---------- */
@@ -84,7 +86,6 @@ function updateEvents(dt){
   const s=G.sub, esc=G.contacts.filter(c=>c.alive&&c.type==="escort").length;
   const pool=[];
   if(G.phase==="attack" && G.merchSunk>0 && esc>0 && esc<3) pool.push("renfort");
-  if(G.engineFail<=0) pool.push("panne");
   pool.push("meteo");
   if(G.phase==="transit") pool.push("intel");
   if(!pool.length) return;
@@ -98,9 +99,6 @@ function updateEvents(dt){
     G.contacts.push({type:"escort", x:ex, y:ey, hdg:angTo(ex,ey,m.x,m.y), spd:7,
       alive:true, state:"patrol", fixT:0, dcT:0, lkx:0, lky:0, px:0, py:0, hp:6, tons:1300});
     say("Hydrophone : hélices RAPIDES en approche — une escorte rejoint le convoi !","alarm");
-  } else if(ev==="panne"){
-    G.engineFail=60+Math.random()*40;
-    say("AVARIE MACHINE ! Vitesse limitée à « Lente » le temps des réparations.","alarm"); vibrate(60);
   } else if(ev==="meteo"){
     const cur=G.env.weather.id;
     const next = (cur==="fog"||cur==="storm") ? WEATHERS[0] : WEATHERS[2+Math.floor(Math.random()*2)];
@@ -187,7 +185,7 @@ function updateMission(dt){
   // Prüfstand XII: tow the barge to the mark, surface, erect & fire the V2
   if(M.type==="v2" && M.state==="active"){
     const dM=dist(s.x,s.y,M.x,M.y);
-    if(dM<300 && s.depth<4 && s.vel<0.8){
+    if(dM<300 && s.depth<4 && s.vel<0.8 && !(G.remorque>0)){
       if(M.t===120) say("Au point de tir — ballastage du conteneur, mise à feu en préparation…","cmd");
       M.t-=dt;
       if(M.t<=0){

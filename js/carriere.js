@@ -1,13 +1,13 @@
 "use strict";
 /* ---------- carrière : export, import, copie de secours ; bouton Retour ; écran allumé ---------- */
-const CLES=["uboot_career","uboot_camp","uboot_upg","uboot_ach","uboot_best","uboot_ktb","uboot_equipage","uboot_patrol","uboot_opt","uboot_diff","uboot_tuto","uboot_mute"];
+const CLES=["uboot_career","uboot_camp","uboot_upg","uboot_ach","uboot_best","uboot_ktb","uboot_equipage","uboot_patrol","uboot_opt","uboot_diff","uboot_tuto","uboot_mute","uboot_ouvert"];
 const natif=()=>{ try{ return Capacitor.isNativePlatform(); }catch(e){ return false; } };
 const greffon=n=>{ try{ return natif()&&Capacitor.isPluginAvailable(n)?(greffon[n]||(greffon[n]=Capacitor.registerPlugin(n))):null; }catch(e){ return null; } };
 const sauvegarde={
   faire(){ const d={}; for(const k of CLES){ let v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!=null) d[k]=v; } return JSON.stringify({jeu:"uboot",version:VERSION,date:new Date().toISOString(),donnees:d}); },
   lire(t){ let o; try{ o=JSON.parse(t); }catch(e){ throw new Error("Ce fichier n'est pas une sauvegarde U-Boot."); }
     if(!o||o.jeu!=="uboot"||!o.donnees||typeof o.donnees!=="object") throw new Error("Ce fichier n'est pas une sauvegarde U-Boot.");
-    for(const k of CLES) if(o.donnees[k]!=null){ if(typeof o.donnees[k]!=="string") throw new Error("Sauvegarde abîmée."); if(!["uboot_diff","uboot_tuto","uboot_mute"].includes(k)) try{ JSON.parse(o.donnees[k]); }catch(e){ throw new Error("Sauvegarde abîmée."); } }
+    for(const k of CLES) if(o.donnees[k]!=null){ if(typeof o.donnees[k]!=="string") throw new Error("Sauvegarde abîmée."); if(!["uboot_diff","uboot_tuto","uboot_mute","uboot_ouvert"].includes(k)) try{ JSON.parse(o.donnees[k]); }catch(e){ throw new Error("Sauvegarde abîmée."); } }
     return o; },
   poser(o){ ecrire("uboot_secours",this.faire()); for(const k of CLES){ if(o.donnees[k]!=null) ecrire(k,o.donnees[k]); else try{ localStorage.removeItem(k); }catch(e){} } },
   resume(o){ let c={}; try{ c=JSON.parse(o.donnees.uboot_career)||{}; }catch(e){} return (c.tonnage||0).toLocaleString("fr")+" t, "+(c.patrols||0)+" patrouille(s), du "+new Date(o.date).toLocaleDateString("fr"); }

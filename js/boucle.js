@@ -79,7 +79,7 @@ function resumePatrol(){
   G.v=77;
   if(!G.cities) G.cities=[];
   if(!G.smokes) G.smokes=[];
-  if(!G.ghosts) G.ghosts=[];
+  if(!G.ghosts) G.ghosts=[]; if(!G.moments) G.moments=[];
   if(G.scenario.camp && !G.era) G.era=eraFor(G.scenario.campYear);
   G.diff=DIFFS[(G.diff&&G.diff.id)||loadDiff()]||DIFFS.officier;
   if(!G.niv) equipage.embarque();

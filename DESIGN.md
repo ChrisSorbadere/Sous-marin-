@@ -16,4 +16,5 @@ Direction retenue par Chris le 22/12/2026 : **Laiton** (direction A). Le poste c
 - Leçon (26/12/2026) : bande sombre à liseré vert entre la vue et les chiffres, bouton attendu cerclé de vert (`.cible`). Elle pousse la mise en page, elle ne recouvre rien.
 - Distinctions : insignes de laiton gravés (`js/insignes.js`), un tracé par distinction, jamais d'émoji ni d'emblème nazi.
 - Nuit : coques presque noires sur l'horizon plus clair, lueur orangée des villes ; seuls les neutres sont éclairés.
+- Campagne : coupure de journal crème à double filet, lettre bleu nuit légèrement penchée, ordres à liseré de laiton. Ton sobre : ni triomphe ni slogan.
 - À éviter : majuscules partout, émojis dans les boutons, texte vert sur vert, vitres ou néons.

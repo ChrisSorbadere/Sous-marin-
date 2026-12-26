@@ -354,6 +354,7 @@ function step(dt){
   // ---- detection accumulation (from living escorts) ----
   const light=todInfo(G.env.clock).light;
   let detRate=-1.2; // passive decay baseline
+  const colonnes=dansLesColonnes(); if(colonnes) sayOnce("colonnes","Nous sommes entre les colonnes. De nuit, en surface, leur Asdic ne voit rien et les veilleurs regardent dehors.","cmd","iwo");
   for(const c of G.contacts){
     if(!c.alive||c.type!=="escort") continue;
     const dM=dist(s.x,s.y,c.x,c.y);
@@ -363,7 +364,7 @@ function step(dt){
     const pf = s.scopeType==='obs'?1.5:0.7;
     let noise = s.silent ? (0.10 + s.vel*0.45 + s.peri*0.8*pf)
                          : (0.30 + s.vel*0.80 + s.peri*1.0*pf);
-    if(s.depth<4) noise += 2.6*(0.3+0.7*light);     // surfaced: spotted by day, less at night
+    if(s.depth<4) noise += 2.6*(0.3+0.7*light)*(colonnes?0.35:1);     // surfaced: spotted by day, less at night
     noise += (s.detSpike>0?2.4:0) + s.leak*0.5 + s.fire*0.4;
     const depthHide=clamp(s.depth/60,0,1)*0.6+(s.silent&&s.depth>(G.layer||130)?0.22:0);
     detRate=Math.max(detRate, near*(noise-depthHide)*2.4 - 0.8);
@@ -425,7 +426,7 @@ function step(dt){
   G.routeT=(G.routeT||0)-dt; if(G.routeT<=0){ G.routeT=20; const R=G.route||(G.route=[]), p=R[R.length-1]; if(!p||dist(p[0],p[1],s.x,s.y)>25) R.push([Math.round(s.x),Math.round(s.y),Math.round(G.t)]); if(R.length>500) G.route=R.filter((_,i)=>i%2===0||i>400); }   // la route tracée sur la carte
   updateMission(dt);
   updateEvents(dt);
-  ecole(dt);
+  ecole(dt); imprevus(dt);
   G.ghosts=(G.ghosts||[]).filter(g=>{ g.t+=dt; if(Math.random()<dt*2) G.smokes.push({x:g.x+(Math.random()-.5)*30,y:g.y,t:5+Math.random()*4,drift:(Math.random()-.3)*8,r:18+Math.random()*24}); return g.t<g.T; });
   G.smokes=(G.smokes||[]).filter(p=>{ p.t-=dt; p.y-=6*dt; p.x+=p.drift*dt; return p.t>0; });
   for(const c of G.contacts){ if(c.alive && c.smoke && Math.random()<dt*3)
@@ -435,7 +436,7 @@ function step(dt){
   for(const r of (G.rafts||[])){
     if(!r.seen && s.depth<6 && dist(s.x,s.y,r.x,r.y)<260){
       r.seen=true; G.morale=clamp((G.morale==null?100:G.morale)-2,0,100);
-      say("Des naufragés s'accrochent aux débris. Le règlement interdit de s'arrêter. Personne ne parle.","cmd");
+      repete("naufrages",[anneeJeu()>=1943||(anneeJeu()===1942&&G.jour&&G.jour[1]>9)?"Des naufragés s'accrochent aux débris. Le B.d.U. interdit de s'arrêter. Personne ne parle.":"Des naufragés sur un radeau. On leur crie le cap de la terre la plus proche, puis on s'éloigne.","Encore des hommes à l'eau. Quelqu'un, en bas, demande ce qui se passe. Lange ne répond pas."],"cmd","wache");
     }
   }
   for(const c of G.contacts){
@@ -709,9 +710,9 @@ function chargeHit(cxp,cyp,fuse){
     say(s.depth>fuse?"Les grenades explosent AU-DESSUS de nous !":"Les grenades explosent SOUS nous !","cmd");
     G._fuseMsgT=G.t+16;
   }
-  const dmg=Math.pow(prox*depthFactor,1.8)*46*dif().dmg*(hasUpg('hull2')?0.85:1);
+  const dmg=Math.pow(prox*depthFactor,1.8)*46*dif().dmg*(G.scenario.duel&&dif().id==="as"?0.62:1)*(hasUpg('hull2')?0.85:1);
   if(dmg>2){
-    s.hull-=dmg; G.chargesTaken=(G.chargesTaken||0)+1;
+    s.hull-=dmg; G.chargesTaken=(G.chargesTaken||0)+1; chocMachines(dmg);
     secousse(clamp(0.5+dmg/18,0.6,1.8));
     if(dmg>12) G.flickT=1.3;
     // localized damage: ONE at a time, close bursts only, the repair gang clears it in time

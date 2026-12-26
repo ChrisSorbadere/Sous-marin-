@@ -204,7 +204,7 @@ function onMerchantSunk(c,slow){
     if(M.type==="straggler" && c.straggler) missionDone(c.kind==="qship"?"Le navire-piège est coulé !":"Le traînard est coulé.");
   }
   const tank = c&&c.kind==="tanker";
-  G.merchSunk++; G.ownSunk=(G.ownSunk||0)+1; creditTons((c&&c.tons)||7000); logSink(shipName(c)+" ("+shipLabel(c).toLowerCase()+")",(c&&c.tons)||7000,c.x,c.y);
+  G.merchSunk++; G.ownSunk=(G.ownSunk||0)+1; creditTons((c&&c.tons)||7000); logSink(shipName(c)+" ("+shipLabel(c).toLowerCase()+")",(c&&c.tons)||7000,c.x,c.y); momentNaufrage(c);
   if(G.scenario.drumbeat && !G._usnavy){
     G._usnavy=true;
     (G.todo=G.todo||[]).push({t:G.t+48/(dif().det||1), k:"usnavy"});

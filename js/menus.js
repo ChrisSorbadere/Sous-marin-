@@ -38,10 +38,10 @@ function saveDiff(d){ ecrire("uboot_diff",d); }
 function dif(){ return (G&&G.diff&&DIFFS[G.diff.id])||DIFFS.officier; }
 const CAMP_KEY="uboot_camp";
 function loadCamp(){ try{ const c=JSON.parse(localStorage.getItem(CAMP_KEY))||{};
-  return {y:c.y||1940,p:c.p||0,over:!!c.over,won:!!c.won}; }catch(e){ return {y:1940,p:0,over:false}; } }
+  return {...c,y:c.y||1939,p:c.p||0,over:!!c.over,won:!!c.won}; }catch(e){ return {y:1939,p:0,over:false,won:false}; } }
 function saveCamp(c){ ecrire(CAMP_KEY,JSON.stringify(c)); }
 function eraFor(y){
-  if(y<=1940) return {name:"le Temps heureux", asdic:2000, esc:-2, plane:0,   leigh:false, cve:0,    search:60};
+  if(y<=1940) return {name:y<=1939?"les premiers mois":"le Temps heureux", asdic:2000, esc:-2, plane:0,   leigh:false, cve:0,    search:60};
   if(y===1941) return {name:"la riposte s'organise", asdic:2200, esc:-1, plane:1.6, leigh:false, cve:0,    search:70};
   if(y===1942) return {name:"Drumbeat — l'Amérique", asdic:2300, esc:0,  plane:1.0, leigh:true, cve:0,    search:80};
   if(y===1943) return {name:"le tournant", asdic:2450, esc:1,  plane:0.7, leigh:true,  cve:0.35, search:95};
@@ -126,9 +126,9 @@ function showBrief(){
   {
     const camp=loadCamp(), era=eraFor(camp.y);
     add(camp.over
-      ? `<span class="bt">Campagne — Bataille de l'Atlantique</span><span class="bl">${camp.won?"Victoire ! Guerre traversée.":"Carrière terminée en "+camp.y+"."} Toucher : nouvelle campagne (1940).</span>`
-      : `<span class="bt">Campagne — ${camp.y}</span><span class="bl">Patrouille n°${camp.p+1} · ${era.name}. La guerre évolue avec vous.</span>`,
-      "big camp",()=>{ if(loadCamp().over){ saveCamp({y:1940,p:0,over:false}); equipage.neuf("camp"); showBrief(); return; } startCampaignPatrol(); });
+      ? `<span class="bt">Campagne — Bataille de l'Atlantique</span><span class="bl">${camp.won?"Victoire ! Guerre traversée.":"Carrière terminée en "+camp.y+"."} Toucher : nouvelle campagne, depuis 1939.</span>`
+      : `<span class="bt">Campagne — ${camp.y}</span><span class="bl">Patrouille ${numeroDe(camp)} sur ${totalDe(camp)} · ${era.name}. Deux ordres au choix.</span>`,
+      "big camp",()=>{ if(loadCamp().over){ saveCamp({y:1939,p:0,over:false}); equipage.neuf("camp"); showBrief(); return; } showCampagne(); });
   }
   add(`<span class="bt">Défi du jour — ${dsc.name}</span><span class="bl">${ds.mods.map(m=>m.t).join(" · ")}${dBest?` · <b>record : ${dBest.g}</b> (${dBest.score.toLocaleString("fr")} pts)`:" · même tirage pour tous aujourd'hui"}</span>`,
     "big daily",startDaily);
@@ -145,21 +145,24 @@ function showBrief(){
   const dl=document.createElement("div"); dl.className="diffLine"; dl.textContent=DIFFS[cur].line; list.appendChild(dl);
   // missions by family
   const carT=car.tonnage;
-  for(const [gname,ids] of SCEN_GROUPS){
+  const ouv=groupesOuverts();
+  for(const [gname,tous] of SCEN_GROUPS){
+    const ids=tous.filter(id=>ouv.ids.has(id)&&(id!=="v2"||toutOuvert()||carT>=30000)); if(!ids.length) continue;
     const hd=document.createElement("div"); hd.className="grpHead"; hd.textContent=gname; list.appendChild(hd);
     for(const id of ids){
       const sc=SCENARIOS.find(x=>x.id===id); if(!sc) continue;
       const locked = sc.lockTons && carT<sc.lockTons, b=best[sc.id];
       const el=add(`<span class="bt">${sc.name}${locked?", verrouillée":""}</span><span class="bl">${
-          locked?("Mission finale — requiert "+sc.lockTons.toLocaleString("fr")+" t de carrière."):sc.line}</span>`+
-          (b?`<span class="gBadge g${b.g}">${b.g}</span>`:(locked?"":`<span class="gBadge new">NEUF</span>`)),
+          locked?("Mission finale — requiert "+sc.lockTons.toLocaleString("fr")+" t de carrière."):ligneDe(sc)}</span>`+
+          (b?`<span class="gBadge g${b.g}">${b.g}</span>`:(!locked&&ouv.neuf.has(sc.id)?`<span class="gBadge new">Neuf</span>`:"")),
         "scen"+(locked?" locked":""), ()=>{ if(locked) return; showBriefing(sc); });
     }
   }
+  if(ouv.suite){ const p=document.createElement("div"); p.className="suivantes"; p.innerHTML=`<p>Encore ${ouv.reste} patrouille${ouv.reste>1?"s":""} réussie${ouv.reste>1?"s":""} et s'ouvrent : ${ouv.suite[1].map(id=>SCENARIOS.find(x=>x.id===id).name.replace(/ \(.*/,"")).join(", ")}.</p><button class="go" id="toutOuvrir">Tout ouvrir maintenant</button>`; list.appendChild(p); p.querySelector("#toutOuvrir").onclick=()=>{ ecrire("uboot_ouvert","tout"); showBrief(); }; }
   card.querySelector("#resetCar").onclick=()=>{
     askConfirm("Réinitialiser la carrière",
       "Tout effacer : tonnage, grades, équipage, statistiques, journal de bord, améliorations, distinctions, records et patrouille sauvegardée. Cette action est définitive.",
-      ()=>{ saveCareer({patrols:0,tonnage:0}); saveKtb([]); saveUpg({owned:[],spent:0}); saveCamp({y:1940,p:0,over:false});
+      ()=>{ saveCareer({patrols:0,tonnage:0}); saveKtb([]); saveUpg({owned:[],spent:0}); saveCamp({y:1939,p:0,over:false}); ecrire("uboot_ouvert","pas");
             try{ localStorage.removeItem("uboot_ach"); localStorage.removeItem("uboot_best"); localStorage.removeItem("uboot_equipage"); }catch(e){}
             clearPatrol(); showBrief(); });
   };
@@ -221,7 +224,7 @@ function showBriefing(sc,opt){
   const base=sc.camp ? SCENARIOS.find(x=>x.id===sc.id) : sc;
   dateBdu();
   const orders=(BDU_ORDERS[sc.id]||sc.line).replace("Convoi HX","Convoi "+convoiType())+(G.mission&&G.missionAnnT>0?" D'autres ordres pourraient suivre par radio.":"")+" — B.d.U.";
-  const obj = sc.duel?"Couler le destroyer" : sc.survive?"Tenir 10 minutes" : sc.need?("Couler "+sc.need+" navire(s)")
+  const obj = sc.duel?"Couler le destroyer" : sc.survive?"Tenir 10 minutes" : besoin(sc)?("Couler "+(besoin(sc)>1?besoin(sc)+" navires":"un navire"))
     : missionShort(G.mission);
   card.innerHTML=`
     <h1>${sc.name}</h1>
@@ -337,20 +340,6 @@ function showLogbook(){
     <button class="go" id="backBtn">Retour</button>`;
   $("#backBtn").onclick=showBrief;
 }
-function startCampaignPatrol(){
-  const camp=loadCamp();
-  const y=camp.y;
-  const pool = y<=1940 ? ["wolf","coastal","atlantic"]
-    : y===1941 ? ["coastal","atlantic","wolf"]
-    : y===1942 ? ["atlantic","coastal","meute"]
-    : ["atlantic","meute"];
-  const pick=pool[Math.floor(Math.random()*pool.length)];
-  const base=SCENARIOS.find(s=>s.id===pick)||SCENARIOS[2];
-  const sc={...base, camp:true, campYear:y,
-    name:base.name+" — "+y, line:"Patrouille n°"+(camp.p+1)+" · "+eraFor(y).name};
-  showBriefing(sc);
-  G.era=eraFor(y); G.campYear=y;
-}
 function startMission(sc,prepared){
   document.body.classList.remove("menu"); menuDrone(false);
   audio(); if(!prepared || !G){ saidOnceReset(); newGame(sc); } updateFireBtn(); syncSpeedBtns();
@@ -388,13 +377,7 @@ function showEnd(won){
   document.body.classList.add("menu"); resize();
   const achBefore=Object.keys(loadAch()).length;
   if(G.campYear){
-    const camp=loadCamp();
-    if(won && !G.reussie){ /* patrouille sans résultat : la guerre n'avance pas */ }
-    else if(won){ camp.p++;
-      if(camp.p%2===0 && camp.y<1945){ camp.y++; if(camp.y===1941) achieve("heureux"); }
-      if(camp.y>=1945 && camp.p>=12){ camp.over=true; camp.won=true; achieve("guerre"); }
-    } else { camp.over=true; }
-    saveCamp(camp);
+    avanceCampagne(won);
   }
   const car=loadCareer();                                  // tonnage & patrols already updated in-mission
   if((G.longestHit||0)>car.longestHit) car.longestHit=G.longestHit;
@@ -446,6 +429,7 @@ function showEnd(won){
     </div>
     ${won&&coules.length?`<canvas class="palmares" id="palmares" width="720" height="400" role="img" aria-label="Retour au port, une flamme par navire coulé"></canvas>`:""}
     <p class="verdict">${verdict}</p>
+    ${bilanHumain(ktb)?`<p class="humain">${bilanHumain(ktb)}</p>`:""}
     <div class="statGrid">
       <div><b>${(G.patrolTons||0).toLocaleString("fr")} t</b><span>tonnage</span></div>
       <div><b>${ktb.filter(e=>e.tons>0&&e.label.indexOf("Prime")<0).length}</b><span>navires</span></div>
@@ -462,9 +446,9 @@ function showEnd(won){
     <div class="obj">Carrière : <b>${car.tonnage.toLocaleString("fr")} t</b> · ${car.patrols} patrouille(s) · <b>${RANKS[ri][1]}</b>
       <div class="rankBar"><i style="width:${Math.round(prog*100)}%"></i></div>
       <span style="font-size:10.5px">${nxt?("Prochain grade : "+nxt[1]+" à "+nxt[0].toLocaleString("fr")+" t"):"Grade maximal atteint"}</span><br>
-      Crédit chantier : <b>${credit.toLocaleString("fr")} t</b>${
+      Crédit chantier : <b>${credit.toLocaleString("fr")} t</b>${prochainAchat(credit)}${
         G.campYear ? "<br>"+(won
-          ? (loadCamp().over ? "<b>Campagne achevée — vous avez survécu à la guerre !</b>"
+          ? (loadCamp().over ? "<b>Campagne achevée.</b><br>"+EPILOGUE
                              : !G.reussie ? "Campagne : patrouille à refaire, nous sommes toujours en "+loadCamp().y+"." : "Campagne : cap sur "+loadCamp().y+" ("+eraFor(loadCamp().y).name+").")
           : "<b>Fin de carrière, "+G.campYear+".</b> La campagne s'arrête ici.") : ""}</div>
     <button class="go" id="upgBtn" style="margin-bottom:8px">Chantier naval</button>
@@ -475,13 +459,15 @@ function showEnd(won){
   ovl.classList.remove("hide"); ovl.scrollTop=0;
   const sc=SCENARIOS.find(x=>x.id===G.scenario.id)||G.scenario;
   $("#upgBtn").onclick=showUpgrades;
-  const rb=$("#reBtn"); const campagne=!!G.campYear; if(rb) rb.onclick=()=>campagne?startCampaignPatrol():startMission(sc);
+  const rb=$("#reBtn"); const campagne=!!G.campYear; if(rb) rb.onclick=()=>campagne?showCampagne():startMission(sc);
   $("#goBtn").onclick=()=>{ saidOnceReset(); showBrief(); };
   if(won) setTimeout(()=>{ play("cloche",.6,false); },300);
 }
+// le crédit dit à quoi il sert : l'équipement le plus proche
+function prochainAchat(c){ const an=G.campYear||9999, L=UPG.filter(u=>!loadUpg().owned.includes(u.id)&&u.an<=an).sort((a,b)=>a.cost-b.cost); if(!L.length) return ""; const p=L.filter(u=>u.cost<=c).pop(); return p?", de quoi monter : "+p.name:", encore "+(L[0].cost-c).toLocaleString("fr")+" t avant : "+L[0].name; }
 function saidOnceReset(){ for(const k in saidOnce) delete saidOnce[k]; detLockSaid=false; }
 
-if(/dbg/.test(location.hash+location.search)) window.__dbg={equipage,hud,drawPeri,voix,play,returnToBase,loadCamp,newGame,retour,sauvegarde,Maj,VOIX,get G(){return G;}, step, SCENARIOS, startMission, toggleTDC, fireOne, fireSalvo, showBriefing, showEnd, achieve};
+if(/dbg/.test(location.hash+location.search)) window.__dbg={equipage,hud,drawPeri,voix,play,returnToBase,loadCamp,newGame,retour,sauvegarde,Maj,VOIX,get G(){return G;}, step, SCENARIOS, startMission, toggleTDC, fireOne, fireSalvo, showBriefing, showEnd, achieve, showCampagne};
 /* ---------- démarrage ---------- */
 applyOpt(); resize(); showBrief(); requestAnimationFrame(loop);
 try{ audio(); updateSndStat(); }catch(e){}   // start decoding samples immediately (context stays suspended until first tap)

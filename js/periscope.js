@@ -57,6 +57,8 @@ function vuePeri(w,h,cx,s,uzo,V){
       for(let i=0;i<22;i++){ cx.fillStyle=alea(i)>0.5?"rgba(255,226,160,.95)":"rgba(255,196,112,.85)"; cx.globalAlpha=0.6+0.4*Math.sin(G.t*2+i*2.4); cx.fillRect(X(b)+(alea(i+c.y)-0.5)*V.r*0.5,hz-(1+alea(i+4)*9)*DPR,1.5*DPR,1.5*DPR); } cx.globalAlpha=1; } }
   dessineMer(cx,w,h,hz,A,sea,cap,ppr);
   if(astre){ const c=nuit?[240,236,210]:rasant>0.4?[255,186,110]:[255,250,230], am=(nuit?G.moon*0.8:0.75)*(1-A.couvert); for(let k=0;k<54;k++){ const f=k/54, yy=hz+Math.pow(f,1.6)*(V.cy+V.r-hz), sp=(2+f*46)*DPR*(0.5+sea); cx.fillStyle=rgb(c,(0.62-f*0.45)*am*(0.25+0.75*Math.abs(Math.sin(G.t*2.1+k*1.7)))); cx.fillRect(ax+Math.sin(k*9.7+G.t*1.6)*sp-(3+f*10)*DPR,yy,(6+f*22)*DPR,(0.9+f*1.6)*DPR); } }
+  // fumées de navires encore sous l'horizon
+  for(const o of fumeesVisibles()){ if(!voit(o.b,0.1)) continue; const k=clamp(1-(o.d-visR)/4600,0.25,1), x=X(o.b), q=(3.2+k*3.4)*DPR*(s.zoom?2:1); panache(cx,x,hz+q*0.2,q,8,G.t*0.35+o.c.x%50,true,Math.sin(G.moonBrg)>0?1:-1,0.34*k*(1-fog)*(1-A.couvert*0.4)); }
   // tout ce qui flotte, du plus loin au plus près
   const objets=[], drawn=[]; let centre=null,cRel=99;
   for(const c of G.contacts){ if(!c.alive) continue; const b=angTo(s.x,s.y,c.x,c.y), rel=norm(b-cap), dM=dist(s.x,s.y,c.x,c.y); if(Math.abs(rel)>FOV*1.15||dM>visR*1.18) continue;
