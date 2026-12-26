@@ -13,6 +13,9 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-26] Impact (`js/impact.js`) : l'âge des coups (`c.coups[].r`) avance en secondes réelles, exprès, pour rester visible en 8× ; l'enfoncement suit `sinkT`. Avant, la gerbe durait 3 s simulées, soit 0,75 s à l'écran : on ne la voyait pas.
+- [2026-12-26] `CALME` : pendant 5 s après un impact vu au périscope, tout affichage passe par `quandCalme`. Une nouvelle bulle sur la vue doit y passer aussi.
+- [2026-12-26] Très gros navires : images de 1 500 px, quatre au plus en mémoire (`NAVIRES`), sinon le téléphone sature.
 - [2026-12-26] Traque : attaques rares (112 s) mais dangereuses (46). Chaque bonne tactique doit avoir une issue : le remous des grenades fait perdre le contact si l'on est en silence sous 30 m. Avant ce réglage, se taire à Lente ne servait à rien (20 min de grenades). Remesurer les quatre conduites si l'un des chiffres change.
 - [2026-12-26] « Première patrouille » impose `G.diff` (Recrue, dégâts réduits) : `resumePatrol` doit le remettre, puis rappeler `tutoStart`. L'étape est dans `G.lecon`.
 - [2026-12-23] Carte : le fond imprimé est mis en cache (`CARTE_CLE`). Toute nouvelle donnée fixe doit entrer dans la clé, sinon elle n'apparaît pas.

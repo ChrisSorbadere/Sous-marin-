@@ -74,6 +74,8 @@
   #toast.on{opacity:1;transform:translate(-50%,0)}
   #toast b{display:block;font-size:13px;letter-spacing:.02em;color:var(--txt-dim);text-transform:uppercase}
   #toast i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:24px}
+  .ins{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fbe7a8,#d3a548 42%,#8a6420 78%,#5a3d10);box-shadow:inset 0 0 0 2px #6d4c16,inset 0 0 0 3px #f0d48a55,0 1px 3px #000a;flex:none} .ins svg{display:block;width:62%;height:62%;margin:19%;overflow:visible} .ins path{fill:none;stroke:#3b270a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .7px 0 #ffeeb5aa)}
+  #toast .ins{left:8px} .ach .ins{left:7px;top:10px;width:28px;height:28px}
   /* ---- hit flash ---- */
   #flash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;
     background:radial-gradient(circle at 50% 45%, rgba(255,210,130,.75), rgba(255,120,40,.30) 38%, transparent 70%)}
@@ -260,7 +262,7 @@
   #hydroCtl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;z-index:6;pointer-events:none}
   /* ---- messages, sous-titres, état ---- */
   #log{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;flex-direction:column;gap:4px;z-index:8}
-  body[data-vue=peri] #log{bottom:auto;top:6px} body[data-vue=map] #log{bottom:60px}
+  body[data-vue=peri] #log{bottom:auto;top:6px} body[data-vue=peri]:not(.tuberentre) #log{top:48px;left:62px;right:62px;align-items:center} body[data-vue=peri]:not(.tuberentre) .msg{align-self:center;max-width:100%;font-size:14px!important;padding:4px 9px} body.impact[data-vue=peri] #log,body.impact[data-vue=peri] #toast,body.impact[data-vue=peri] #stopw{visibility:hidden} body[data-vue=map] #log{bottom:60px}
   .msg{font-size:15px!important;line-height:1.25;padding:6px 10px;border-radius:6px;border-left:0;background:rgba(10,16,13,.90);color:#dfe6d8} body.bigtxt .msg{font-size:18px!important}
   .msg.cmd{color:#ffdc93} .msg.alarm{background:rgba(92,24,14,.94);color:#fff} .msg .who{border:0;padding:0;margin-right:7px;color:#9fd8b2;opacity:1;font-size:13px} .msg.alarm .who{color:#ffc3b2}
   /* la traduction des voix tient dans la bande de la poignée : elle ne couvre jamais la vue */
@@ -268,8 +270,8 @@
   #soustitre{position:absolute;inset:0;line-height:21px;font-size:15px;font-weight:600;color:#ffe9b8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .15s ease-out} #soustitre.on{opacity:1} #soustitre.on + #ctlGrip i{opacity:0}
   .aideSons{font-size:15px;margin:0 0 6px} .ligneSon{padding:9px 0;border-bottom:1px solid #2b372f} .ligneSon b{display:block;font-size:16px;margin-bottom:5px} .choixSon{display:flex;gap:6px} .choixSon .chip{flex:1;padding:0 6px}
   #etat{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:13;padding:4px 14px;border-radius:15px;background:#8a6420;color:#fff6df;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease-out} #etat.on{opacity:1} #etat.rouge{background:#b3321c} #etat.vert{background:#1d6b3a}
-  body[data-vue=peri] #etat{top:74px} body[data-vue=map] #etat{display:none} body.menu #etat{display:none}
-  #stopw{top:50px!important;right:auto!important;left:50%!important;transform:translateX(-50%)} body[data-vue=peri] #stopw{top:82px!important}
+  body[data-vue=peri] #etat{top:6px} body[data-vue=peri]:not(.tuberentre) #etat{display:none} body[data-vue=map] #etat{display:none} body.menu #etat{display:none}
+  #stopw{top:50px!important;right:auto!important;left:50%!important;transform:translateX(-50%)} body[data-vue=peri] #stopw{top:102px!important;left:6px!important;transform:none}
   #bandeauMaj{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;min-height:52px;border-radius:9px;border:1px solid #ffd57a;background:#8a6420;color:#fff6df;font-weight:700;font-size:17px;box-shadow:0 6px 24px #000}
   .askBtns{flex-wrap:wrap} .askBtns button,.go,.tgl,.chip,#klogClose,.stn button.rep,#tuto .tOK{min-height:46px;font-family:var(--police);text-transform:none;font-size:16px!important} .askBtns button{min-width:44%;color:#ece6d2} #askMid{background:#5a1f13;color:#ffd9cc;border:1px solid #000;border-radius:3px} #askYes{color:#ffd57a}
   .askCard h2,.klogCard h2,.card h1,.card .sub,.go,.tab,.grpHead,.optGrp,.stn h3,.statGrid span,.tsub,.ktbT{text-transform:none!important}

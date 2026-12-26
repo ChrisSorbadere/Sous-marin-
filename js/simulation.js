@@ -217,7 +217,7 @@ function step(dt){
         if(t.fault==="dud"){ say("Torpille au but — RATÉ ! Percuteur défectueux.","alarm"); break; }
         if(t.ally){ sinkAllied(c); break; }
         G.hits++;
-        G.explosions.push({x:c.x,y:c.y,life:3,max:3,geyser:true});
+        G.explosions.push({x:c.x,y:c.y,life:3,max:3,geyser:true,coup:true}); coupAuBut(c,placeCoup(t,c));
         duck(1.6); if(!play("torpille_impact",1,false,0,c)) boom();
         voix("treffer");
         if(G.sub.depth<4 && !t.ally) G._lastHitSurf=G.t;
@@ -445,15 +445,15 @@ function step(dt){
     if(c.sosT!=null){ c.sosT-=dt;
       if(c.sosT<=0){ c.sosT=8+Math.random()*6; if(enOndes()){ play("morse",.35,false);
         sayOnce("sos"+(c.id||(c.id=Math.random())),"Radio : SOS capté — « "+shipName(c)+", torpillé, nous coulons… »","cmd"); } } }
-    if(c.ammo && Math.random()<dt*0.12){ surfBoom(); G.explosions.push({x:c.x+(Math.random()-.5)*40,y:c.y+(Math.random()-.5)*40,life:1.6,max:1.6});
+    if(c.ammo && Math.random()<dt*0.12){ surfBoom(); coupAuBut(c,null,true); G.explosions.push({x:c.x,y:c.y,life:1.6,max:1.6,coup:true});
       if(dist(s.x,s.y,c.x,c.y)<2600) vibrate(30); }        // munitions cooking off
     if(c.breakT>0){ c.breakT-=dt;
       if(c.breakT<=0){ c.broken=true; c.sinkT=Math.min(c.sinkT,10); surfBoom(); flashScreen();
-        G.explosions.push({x:c.x,y:c.y,life:2.4,max:2.4});
+        G.explosions.push({x:c.x,y:c.y,life:2.4,max:2.4,coup:true}); coupAuBut(c,0.02,true);
         say("Le "+shipName(c)+" se BRISE EN DEUX — la poupe se dresse et sombre !","alarm"); } }
   }
   if(c.burning && Math.random()<dt*0.5)
-      G.explosions.push({x:c.x+(Math.random()-.5)*40,y:c.y+(Math.random()-.5)*40,life:0.9,max:0.9});
+      G.explosions.push({x:c.x,y:c.y,life:0.9,max:0.9,coup:true});
     if(c.sinkT<=0) sinkShip(c,true);
   }
 
@@ -696,7 +696,7 @@ function updateCharges(){
       if(d.fuse<=70) G.explosions.push({x:d.x,y:d.y,life:1.8,max:1.8,geyser:true,small:true}); }
   }
   G.dcs=(G.dcs||[]).filter(d=>G.t<d.tb+3.6);
-  if((G.dcs||[]).some(d=>d.st===3)){ if(!(G.remous>G.t)) say(["L'eau bouillonne, leur Asdic est sourd.","Il n'entend plus rien pendant un moment.","Ses grenades brouillent tout."][Math.floor(Math.random()*3)]+" "+conseilTraque(),"cmd","horcher"); G.remous=G.t+30; }
+  if((G.dcs||[]).some(d=>d.st===3)){ if(!(G.remous>G.t)) { const cs=conseilTraque(); repete("remous "+cs,["L'eau bouillonne, leur Asdic est sourd.","Il n'entend plus rien pendant un moment.","Ses grenades brouillent tout."].map(q=>q+" "+cs),"cmd","horcher"); } G.remous=G.t+30; }
 }
 function chargeHit(cxp,cyp,fuse){
   const s=G.sub;
@@ -725,7 +725,7 @@ function chargeHit(cxp,cyp,fuse){
     if(dmg>10 && Math.random()<0.3){ G.wounded=(G.wounded||0)+1;
       say("Un homme est blessé ! ("+G.wounded+" blessé"+(G.wounded>1?"s":"")+" à bord)","alarm"); equipage.blesse(); }
     vibrate(clamp(Math.round(dmg*4),40,300)); if(dmg>18) creak();
-    say("Grenades sous-marines ! Secousse violente !","alarm");
+    repete("secousse",["Grenades sous-marines ! Secousse violente !","Tout près ! Le bateau a sauté sur place.","Encore une ! Accrochez-vous !"],"alarm");
     // chance of incident
     const roll=Math.random();
     if(dmg>22 && roll<0.5){ s.leak=clamp(s.leak+1.2,0,3); say("Voie d'eau ! On embarque de l'eau !","alarm"); }

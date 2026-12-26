@@ -1,6 +1,6 @@
 {
   "name": "uboot",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
   "description": "U-Boot — Chasse en Atlantique",
   "scripts": { "test": "node tests/regles.test.js && python3 tests/navigateur.py", "www": "node outils/www.mjs" },

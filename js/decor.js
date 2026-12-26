@@ -10,7 +10,7 @@ const toile=(w,h)=>{ const c=document.createElement("canvas"); c.width=w; c.heig
 const alea=n=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
 
 /* ---- lumière du moment : couleurs du ciel et de la mer ---- */
-const AMB={ nuit:{h:"#04070d",m:"#0a1420",b:"#18283a",s1:"#0f1d2a",s2:"#03080d"}, lune:{h:"#0b1626",m:"#1b2f47",b:"#3b5570",s1:"#223b50",s2:"#060e16"},
+const AMB={ nuit:{h:"#04070d",m:"#0c1826",b:"#24384c",s1:"#0f1d2a",s2:"#03080d"}, lune:{h:"#0b1626",m:"#1b2f47",b:"#3b5570",s1:"#223b50",s2:"#060e16"},
   rouge:{h:"#26344f",m:"#8a5b58",b:"#e9a15c",s1:"#7d6657",s2:"#121d26"}, jour:{h:"#5f86a6",m:"#9db9c8",b:"#d8e2df",s1:"#5d8088",s2:"#16343c"}, gris:{h:"#6d7a80",m:"#929c9e",b:"#b9c0be",s1:"#5f6f70",s2:"#1b2b2e"} };
 for(const k in AMB) for(const j in AMB[k]) AMB[k][j]=hex(AMB[k][j]);
 function ambiance(){
@@ -136,7 +136,7 @@ function navire(plan,asp,A,neutre,res){
   if(e){ NAVIRES.delete(cle); NAVIRES.set(cle,e); return e; }
   const p=PLANS[plan], a=bk/96*TAU, S=Math.sin(a), C=Math.cos(a), k=res/p.L, haut=Math.max(20,...p.mats.map(m=>m[1]+3)), cw=Math.ceil(res*(Math.abs(S)+p.B/p.L*Math.abs(C)+0.10)+14), ch=Math.ceil(haut*k+16), cv=toile(cw,ch), x=cv.getContext("2d"), X0=cw/2, Y0=ch-6;
   const P=(l,b,z)=>[X0+(l*S+b*C)*k, Y0-z*k], D=(l,b)=>l*C-b*S, F=[], sol=0.35;
-  const jour=0.34+A.L*0.66, teinte=(t,n)=>{ const base=T_[t]||t, ecl=(0.62+0.42*n)*jour, am=fondu(A.m,A.b,0.4); return fondu(base.map(v=>v*ecl),am,0.10+A.couvert*0.12+A.nuit*0.12); };
+  const jour=(0.34+A.L*0.66)*(1-A.nuit*0.72), teinte=(t,n)=>{ const base=T_[t]||t, ecl=(0.62+0.42*n)*jour, am=fondu(A.m,A.b,0.4); return fondu(base.map(v=>v*ecl),am,0.10+A.couvert*0.12-A.nuit*0.05); };
   const face=(pts,prof,t,n,dec)=>F.push({pts,prof,c:teinte(t,n),dec});
   const cs=S>=0?1:-1, nCote=clamp(0.5+0.5*Math.cos(a-sol)*cs+0.15,0,1), nBout=clamp(0.5-0.5*Math.sin(a-sol)*Math.sign(C||1),0,1), bout=C>0?-1:1;   // bout visible : poupe si le navire s'éloigne
   // coque : stations de la poupe à l'étrave
@@ -177,6 +177,7 @@ function navire(plan,asp,A,neutre,res){
   const hampe=P(-p.L*0.475,0,fr(-0.95)+ (p.L>60?6.5:3.6));
   e={cv,br,X0,Y0,k,res,S,hampe:[hampe[0]-X0,hampe[1]-Y0],pied:Y0-P(0,0,fr(-0.95))[1],chem:p.chem.map(c=>{ const q=P(c[0],0,c[2]+c[3]); return [q[0]-X0,q[1]-Y0,c[1]*k]; }),L:p.L};
   NAVIRES.set(cle,e); if(NAVIRES.size>70) NAVIRES.delete(NAVIRES.keys().next().value);
+  if(res>900){ let n=0; for(const q of [...NAVIRES.keys()].reverse()) if(q.endsWith("|1500")&&++n>4) NAVIRES.delete(q); }      // les très grandes images pèsent lourd : quatre au plus
   return e;
 }
 /* ---- fumées, flammes, gerbes : petites images floues réutilisées ---- */
@@ -186,9 +187,11 @@ function bouffee(c){ if(BOUFFE[c]) return BOUFFE[c]; const t=toile(64,64), x=t.g
 function panache(cx,x,y,taille,n,t,noir,vent,force){                 // colonne de fumée qui monte et dérive
   const im=bouffee(noir?"24,23,23":"96,98,98");
   for(let i=n-1;i>=0;i--){ const v=((i+t*0.35)%n)/n, r=taille*(0.7+v*3.4), px=x+vent*v*v*taille*(noir?9:6)+Math.sin(i*2.3+t*0.4)*taille*0.4*v, py=y-v*taille*(noir?11:5); cx.globalAlpha=clamp((1-v)*force*Math.min(1,v*8),0,1); cx.drawImage(im,px-r,py-r,r*2,r*2); } cx.globalAlpha=1; }
-function flammes(cx,x,y,l,h,t){ cx.save(); cx.globalCompositeOperation="lighter"; const a=bouffee("255,120,30"), b=bouffee("255,214,120");
-  for(let i=0;i<9;i++){ const v=((i*0.37+t*1.6)%1), px=x+(alea(i+3)-0.5)*l, r=h*(0.55-v*0.35); cx.globalAlpha=(1-v)*0.9; cx.drawImage(a,px-r,y-v*h-r,r*2,r*2.2); cx.globalAlpha=(1-v)*0.7; cx.drawImage(b,px-r*0.5,y-v*h*0.6-r*0.5,r,r*1.1); }
-  cx.globalAlpha=0.30+0.12*Math.sin(t*11); cx.drawImage(a,x-l*1.6,y-h*1.3,l*3.2,h*2.6); cx.restore(); cx.globalAlpha=1; }
+function flammes(cx,x,y,l,h,t){                                     // langues de feu : rouge au bord, orange, cœur clair
+  cx.save(); const n=clamp(Math.round(l/(h*0.32))+3,5,16); cx.globalAlpha=0.32+0.08*Math.sin(t*11); cx.globalCompositeOperation="lighter"; cx.drawImage(bouffee("255,110,30"),x-l*0.9-h,y-h*1.3,l*1.8+h*2,h*2.2); cx.globalCompositeOperation="source-over";
+  for(const [c,e,o] of [["200,52,14",1,0.95],["255,132,28",0.68,0.95],["255,222,130",0.36,0.9]]) for(let i=0;i<n;i++){ const im=bouffee(c), b=(i+0.1+0.8*alea(i+17))/n-0.5, H=h*(0.35+0.85*alea(i+23))*(0.7+0.3*Math.sin(t*(2.1+alea(i)*2)+i*1.9))*(1-Math.abs(b)*0.9), px=x+b*l;
+    for(let j=0;j<4;j++){ const v=j/4, r=h*(0.22+0.16*alea(i+29))*e*(1-v*0.6); cx.globalAlpha=o*(1-v*0.45); cx.drawImage(im,px+Math.sin(t*5+i+j)*h*0.05*j-r,y-v*H*(0.55+e*0.5)-r,r*2,r*2.4); } }
+  cx.restore(); cx.globalAlpha=1; }
 function drawGeyser(cx,x,base,sc,prog,small){
   const im=bouffee("236,242,244"), H=(small?42:98)*sc, W=(small?10:15)*sc, a=1-prog, m=Math.min(1,prog*3.6);
   for(let i=0;i<26;i++){ const u=alea(i*3+1), z=u*H*m*(1-Math.pow(Math.max(0,prog-0.35),1.4)*1.5*u), e=W*(0.5+(1-u)*0.9)*(1+prog*0.9), px=x+(alea(i*7+2)-0.5)*e*1.5, r=W*(0.42+alea(i+9)*0.5)*(0.8+prog); cx.globalAlpha=clamp(a*1.6,0,1)*0.85; cx.drawImage(im,px-r,base-Math.max(0,z)-r,r*2,r*2.3); }

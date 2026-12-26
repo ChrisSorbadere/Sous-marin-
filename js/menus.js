@@ -253,7 +253,7 @@ function showAchievements(){
   card.innerHTML=`
     <h1>Distinctions</h1>
     <div class="sub">${n} / ${ACH.length} obtenues</div>
-    <div class="achGrid">${ACH.map(x=>`<div class="ach${a[x.id]?" on":""}"><i>${x.ic}</i><b>${x.t}</b><span>${x.d}</span></div>`).join("")}</div>
+    <div class="achGrid">${ACH.map(x=>`<div class="ach${a[x.id]?" on":""}">${insigne(x.id)}<b>${x.t}</b><span>${x.d}</span></div>`).join("")}</div>
     <button class="go" id="backBtn" style="margin-top:12px">Retour</button>`;
   $("#backBtn").onclick=showBrief;
   ovl.scrollTop=0;
@@ -452,7 +452,7 @@ function showEnd(won){
       <div><b>${G.hits}/${G.fired}</b><span>torpilles (${acc}%)</span></div>
       <div><b>${G.chargesTaken||0}</b><span>grenadages</span></div>
       <div><b>${hull}%</b><span>coque</span></div>
-      <div><b>${medal==="—"?"—":"✠"}</b><span>${medal==="—"?"aucune décoration":medal}</span></div>
+      <div><b>${medal==="—"?"—":insigne("ritter")}</b><span>${medal==="—"?"aucune décoration":medal}</span></div>
     </div>
     ${won&&key?`<div class="obj" style="margin-bottom:8px">${newBest?"Nouveau record pour ce scénario — ":""}note <b>${gr.g}</b> (${gr.pts}/100)</div>`:""}
     ${newAch>0?`<div class="obj" style="color:var(--amber)">${newAch} nouvelle(s) distinction(s) obtenue(s) !</div>`:""}

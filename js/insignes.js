@@ -1,0 +1,16 @@
+"use strict";
+/* ---------- distinctions : insignes de laiton gravés, dessinés dans un carré de 24 ---------- */
+const GRAVURES={
+  premier:"M12 4v16M4 12h16M12 6.5a5.5 5.5 0 1 0 .01 0", brasier:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .4 1.6 1 2 1.6 2C11 8 10.500 6 12 3z", tueur:"M5 5l14 14M19 5L5 19M4 16l4 4M20 16l-4 4",
+  sniper:"M3 16h18M12 4v3M5.500 7l2 2M18.500 7l-2 2M8 16a4 4 0 0 1 8 0M12 16v4", manuel:"M4 19L19 4v15zM12 15h3v-3", double:"M3 9h12l3-1.500v5L15 11H3zM6 16h12l3-1.500v5L18 18H6z",
+  sangfroid:"M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500", uzo:"M5 7h5v11H4zM14 7h5l1 11h-6zM10 10h4M6 4h3v3M15 4h3v3", canon:"M4 15h8M8 15v4M4 19h9M9 12l11-5 1 2-10 6z",
+  nuit:"M16 4a8.500 8.500 0 1 0 4 11A7 7 0 0 1 16 4z", tempete:"M3 9c3-4 5-4 6 0s4 4 6 0 4-3 6-1M3 15c3-4 5-4 6 0s4 4 6 0 4-3 6-1", couche:"M3 8h18M3 11h18M7 17h10l2-1.500M7 17l-2-1.500M12 15.500V13.500",
+  statue:"M8 20h8M9 20l1-7h4l1 7M12 13V9M12 4a2.500 2.500 0 1 0 .01 0", fantome:"M4 12h16M7 9h10l3 3-3 3H7l-3-3zM12 9V6M4 19h3M10 19h4M17 19h3", abysse:"M12 7v13M12 3a2 2 0 1 0 .01 0M8 10h8M5 14c0 4 4 6 7 6s7-2 7-6",
+  scapa:"M4 20V9h3v2h3V9h4v2h3V9h3v11zM10 20v-5h4v5", paukenschlag:"M5 8h14v9H5zM5 8l7 9 7-9M3 4l5 4M21 4l-5 4", survivant:"M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9",
+  meute:"M3 7h7l2 1-2 1H3zM12 12h7l2 1-2 1h-7zM5 17h7l2 1-2 1H5z", vache:"M4 9h9v9H4zM13 12h4a3 3 0 0 0 3-3V5M6 9V6h5v3", mines:"M12 7a5 5 0 1 0 .01 0M12 7V3M7.500 9L5 6.500M16.500 9L19 6.500M7 12H3M17 12h4M12 17v4",
+  raid:"M4 20h16M6 20V6l12 3M6 9h7M16 8.500V14M14.500 14h3", commando:"M3 15h18l-3 4H6zM9 15V9M9 9l5 3M16 6l4 13", biber:"M3 13c4-4 14-4 18 0-4 4-14 4-18 0zM11 10V7h3v3M5 18h14", duel:"M4 12h7M8 9l3 3-3 3M20 12h-7M16 9l-3 3 3 3",
+  v2:"M12 3c3 4 3 9 2 13h-4C9 12 9 7 12 3zM10 14l-3 5h3M14 14l3 5h-3M12 18v3", chevalier:"M4 20h16M6 20v-5h3v5M10.500 20V10h3v10M15 20V5h3v15", loup:"M12 4a8 8 0 1 0 .01 0M12 7l2 5-2 5-2-5z",
+  ritter:"M7 4c-4 5-3 12 5 16 8-4 9-11 5-16M5 9l3 1M5 13l3.500 0M8 17l2.500-1.500M19 9l-3 1M19 13l-3.500 0M16 17l-2.500-1.500", heureux:"M12 8a4 4 0 1 0 .01 0M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400", guerre:"M6 21V4M6 5h12l-3 4 3 4H6",
+  excellence:"M12 3l2.600 6 6.400.5-4.900 4.200 1.500 6.300L12 16.600 6.400 20l1.500-6.300L3 9.500 9.400 9z", defi:"M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"
+};
+function insigne(id){ return `<i class="ins" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${GRAVURES[id]||GRAVURES.excellence}"/></svg></i>`; }

@@ -1,48 +1,48 @@
 "use strict";
 /* ---------- distinctions (achievements) ---------- */
 const ACH=[
-  {id:"premier",  ic:"🎯", t:"Premier sang",          d:"Couler votre premier navire."},
-  {id:"brasier",  ic:"🔥", t:"Brasier",               d:"Couler un pétrolier."},
-  {id:"tueur",    ic:"⚔",  t:"Tueur d'escortes",      d:"Couler une corvette ou un destroyer."},
-  {id:"sniper",   ic:"🎖", t:"Tir au jugé",           d:"Toucher une cible à plus de 2 500 m."},
-  {id:"manuel",   ic:"📐", t:"L'œil du commandant",   d:"Toucher une cible en tir manuel."},
-  {id:"double",   ic:"✌",  t:"Coup double",           d:"Deux coups au but avec la même salve."},
-  {id:"sangfroid",ic:"🧊", t:"Sang-froid",            d:"Toucher une cible alors qu'une escorte vous traque."},
-  {id:"uzo",      ic:"🔭", t:"Attaque de surface",    d:"Couler un navire en tirant depuis la passerelle (UZO)."},
-  {id:"canon",    ic:"💥", t:"Canonnier",             d:"Achever un navire au canon de 88 mm."},
-  {id:"nuit",     ic:"🌑", t:"As de la nuit",         d:"Couler 3 navires de nuit en une patrouille."},
-  {id:"tempete",  ic:"🌊", t:"Chasseur de tempête",   d:"Couler un navire par gros temps."},
-  {id:"couche",   ic:"🌡", t:"Sous la couche",        d:"Semer une escorte en restant sous la couche thermique."},
-  {id:"statue",   ic:"🤫", t:"Statue de sel",         d:"Tenir 30 s en silence total pendant une chasse."},
-  {id:"fantome",  ic:"👻", t:"Fantôme",               d:"Rentrer d'une patrouille après avoir essuyé 10 grenadages."},
-  {id:"abysse",   ic:"⚓", t:"Plongée dans l'abîme",  d:"Descendre sous 220 m… et remonter."},
-  {id:"scapa",    ic:"🏰", t:"Scapa Flow",            d:"Couler le cuirassé au mouillage."},
-  {id:"paukenschlag",ic:"🗽",t:"Paukenschlag",       d:"Réussir l'opération Paukenschlag."},
-  {id:"survivant",ic:"⏳", t:"Survivant",             d:"Tenir 10 minutes face aux trois escortes."},
-  {id:"meute",    ic:"🐺", t:"Rudeltaktik",           d:"Disperser un convoi avec la meute."},
-  {id:"vache",    ic:"🥛", t:"Ravitaillé",            d:"Ravitailler à couple de la vache à lait."},
-  {id:"mines",    ic:"💣", t:"Poseur de mines",       d:"Mouiller le champ de mines dans le chenal."},
-  {id:"raid",     ic:"🏭", t:"Raid nocturne",         d:"Détruire le dépôt et les grues du port."},
-  {id:"commando", ic:"🎭", t:"Passeur",               d:"Déposer l'équipe commando sans être vu."},
-  {id:"biber",    ic:"🦫", t:"Castor",                d:"Couler le cargo avec le Biber."},
-  {id:"duel",     ic:"🤺", t:"Duelliste",             d:"Vaincre le destroyer en duel."},
-  {id:"v2",       ic:"🚀", t:"Prüfstand XII",         d:"Lancer la V2 depuis l'Atlantique."},
-  {id:"chevalier",ic:"✠",  t:"Croix de fer",          d:"Couler 30 000 t en une seule patrouille."},
-  {id:"loup",     ic:"🧭", t:"Loup de mer",           d:"Terminer 10 patrouilles."},
-  {id:"ritter",   ic:"🏅", t:"Ritterkreuz",           d:"Atteindre 100 000 t de carrière."},
-  {id:"heureux",  ic:"📅", t:"Le Temps heureux",      d:"Passer l'année 1940 en campagne."},
-  {id:"guerre",   ic:"🏁", t:"Jusqu'au bout",         d:"Traverser toute la campagne 1940-1945."},
-  {id:"excellence",ic:"⭐",t:"Note S",                d:"Obtenir la note S à une patrouille."},
-  {id:"defi",     ic:"📆", t:"Défi relevé",           d:"Réussir un défi du jour."},
+  {id:"premier",  t:"Premier sang",          d:"Couler votre premier navire."},
+  {id:"brasier",  t:"Brasier",               d:"Couler un pétrolier."},
+  {id:"tueur",    t:"Tueur d'escortes",      d:"Couler une corvette ou un destroyer."},
+  {id:"sniper",   t:"Tir au jugé",           d:"Toucher une cible à plus de 2 500 m."},
+  {id:"manuel",   t:"L'œil du commandant",   d:"Toucher une cible en tir manuel."},
+  {id:"double",   t:"Coup double",           d:"Deux coups au but avec la même salve."},
+  {id:"sangfroid", t:"Sang-froid",            d:"Toucher une cible alors qu'une escorte vous traque."},
+  {id:"uzo",      t:"Attaque de surface",    d:"Couler un navire en tirant depuis la passerelle (UZO)."},
+  {id:"canon",    t:"Canonnier",             d:"Achever un navire au canon de 88 mm."},
+  {id:"nuit",     t:"As de la nuit",         d:"Couler 3 navires de nuit en une patrouille."},
+  {id:"tempete",  t:"Chasseur de tempête",   d:"Couler un navire par gros temps."},
+  {id:"couche",   t:"Sous la couche",        d:"Semer une escorte en restant sous la couche thermique."},
+  {id:"statue",   t:"Statue de sel",         d:"Tenir 30 s en silence total pendant une chasse."},
+  {id:"fantome",  t:"Fantôme",               d:"Rentrer d'une patrouille après avoir essuyé 10 grenadages."},
+  {id:"abysse",   t:"Plongée dans l'abîme",  d:"Descendre sous 220 m… et remonter."},
+  {id:"scapa",    t:"Scapa Flow",            d:"Couler le cuirassé au mouillage."},
+  {id:"paukenschlag", t:"Paukenschlag",       d:"Réussir l'opération Paukenschlag."},
+  {id:"survivant", t:"Survivant",             d:"Tenir 10 minutes face aux trois escortes."},
+  {id:"meute",    t:"Rudeltaktik",           d:"Disperser un convoi avec la meute."},
+  {id:"vache",    t:"Ravitaillé",            d:"Ravitailler à couple de la vache à lait."},
+  {id:"mines",    t:"Poseur de mines",       d:"Mouiller le champ de mines dans le chenal."},
+  {id:"raid",     t:"Raid nocturne",         d:"Détruire le dépôt et les grues du port."},
+  {id:"commando", t:"Passeur",               d:"Déposer l'équipe commando sans être vu."},
+  {id:"biber",    t:"Castor",                d:"Couler le cargo avec le Biber."},
+  {id:"duel",     t:"Duelliste",             d:"Vaincre le destroyer en duel."},
+  {id:"v2",       t:"Prüfstand XII",         d:"Lancer la V2 depuis l'Atlantique."},
+  {id:"chevalier", t:"Croix de fer",          d:"Couler 30 000 t en une seule patrouille."},
+  {id:"loup",     t:"Loup de mer",           d:"Terminer 10 patrouilles."},
+  {id:"ritter",   t:"Ritterkreuz",           d:"Atteindre 100 000 t de carrière."},
+  {id:"heureux",  t:"Le Temps heureux",      d:"Passer l'année 1940 en campagne."},
+  {id:"guerre",   t:"Jusqu'au bout",         d:"Traverser toute la campagne 1940-1945."},
+  {id:"excellence", t:"Note S",                d:"Obtenir la note S à une patrouille."},
+  {id:"defi",     t:"Défi relevé",           d:"Réussir un défi du jour."},
 ];
 function loadAch(){ try{ return JSON.parse(localStorage.getItem("uboot_ach"))||{}; }catch(e){ return {}; } }
 function achieve(id){
   const a=loadAch(); if(a[id]) return;
   const d=ACH.find(x=>x.id===id); if(!d) return;
   a[id]=Date.now(); ecrire("uboot_ach",JSON.stringify(a));
-  const el=$("#toast"); if(el){ el.innerHTML=`<i>${d.ic}</i><b>Distinction obtenue</b>${d.t}`;
+  quandCalme(()=>{ const el=$("#toast"); if(el){ el.innerHTML=insigne(id)+`<b>Distinction obtenue</b>${d.t}`;
     el.classList.add("on"); clearTimeout(achieve._t); achieve._t=setTimeout(()=>el.classList.remove("on"),3800); }
-  chime(); vibrate([0,40,40,40]);
+  chime(); vibrate([0,40,40,40]); });
   if(G && G.eventLog){ const hh=Math.floor(((G.env.clock%24)+24)%24);
     G.eventLog.push({h:String(hh).padStart(2,"0")+":00", txt:"★ Distinction : "+d.t+" — "+d.d, cls:"cmd"}); }
 }
@@ -100,14 +100,15 @@ function startSinking(c){
   c.ammo = c.kind==="troop" || Math.random()<0.3;          // munitions aboard → secondary blasts
   c.breakT = Math.random()<0.35 ? c.sinkT*0.5 : 0;         // some ships break in two
   surfBoom(); flashScreen(); vibrate([0,120,40,80]);
-  G.explosions.push({x:c.x,y:c.y,life:2.2,max:2.2});
-  if(c.kind==="tanker"){ setTimeout(()=>{ if(G&&!G.over&&c.alive){ surfBoom(); G.explosions.push({x:c.x,y:c.y,life:3.5,max:3.5}); } },600); }
+  G.explosions.push({x:c.x,y:c.y,life:2.2,max:2.2,coup:true});
+  if(c.kind==="tanker"){ setTimeout(()=>{ if(G&&!G.over&&c.alive){ surfBoom(); coupAuBut(c,null,true); G.explosions.push({x:c.x,y:c.y,life:3.5,max:3.5,coup:true}); } },600); }
   say("TORPILLE AU BUT ! Le "+shipName(c)+" stoppe et prend de la bande"+(c.burning?" — il brûle !":"…"),"alarm");
 }
 function sinkAllied(c){
+  coupAuBut(c);
   sinkGhost(c);
   c.alive=false; surfBoom(); 
-  G.explosions.push({x:c.x,y:c.y,life:2.6,max:2.6}); G.wrecks.push({x:c.x,y:c.y,life:600});
+  G.explosions.push({x:c.x,y:c.y,life:2.6,max:2.6,coup:true}); G.wrecks.push({x:c.x,y:c.y,life:600});
   if(c.type==="cargo"){ G.merchSunk++; G.allySunk=(G.allySunk||0)+1; G.det=clamp(G.det-8,0,100);   // escorts turn away
     say((enOndes()?"La meute frappe ! ":"Hydrophone : explosion lointaine, la meute frappe ! ")+shipLabel(c)+" torpillé par un U-Boot allié ("+G.merchSunk+"/"+G.need+").","cmd");
     if(G.merchSunk>=G.need && G.ownSunk) disperseConvoy(true);
@@ -154,10 +155,10 @@ function shipName(c){ return (c.kind==="qship"&&!c.revealed) ? shipInfo(c).nm : 
 function shipLabel(c){ return c.type==="escort" ? "Escorte" : c.kind==="battleship" ? "Cuirassé" : c.kind==="cruiser" ? "Croiseur" : c.kind==="cve" ? "Porte-avions" : c.kind==="cam" ? "CAM-ship" : c.kind==="neutral" ? "Neutre — "+(c.flag||"?") : c.kind==="fisher" ? "Bateau de pêche" : c.kind==="troop" ? "Transport de troupes" : (c.kind==="qship"&&c.revealed) ? "Q-ship" : c.kind==="tanker" ? "Pétrolier" : "Cargo"; }
 function sinkGhost(c){
   // the hull keeps settling on screen after the kill: bow up, masts last, bubbles and smoke
-  const s0 = c.sinking && c.sinkT0 ? clamp(1-c.sinkT/c.sinkT0,0,1) : 0;
+  const v0=c.sinking&&c.sinkT0?enfonce(c):0;
   G.ghosts=G.ghosts||[];
-  G.ghosts.push({pav:c.pav,x:c.x,y:c.y,hdg:c.hdg,type:c.type,kind:c.kind,tons:c.tons,broken:c.broken||Math.random()<0.3,
-    burning:c.burning, v0:Math.max(s0,0.15), t:0, T:s0>0.8?30:70});
+  G.ghosts.push({pav:c.pav,x:c.x,y:c.y,hdg:c.hdg,type:c.type,kind:c.kind,tons:c.tons,broken:c.broken||(v0<0.1&&Math.random()<0.3), coups:c.coups,
+    burning:c.burning||v0<0.1, v0, t:0, T:Math.max(45,95*(1.12-v0))});
 }
 function sinkShip(c,slow){
   duck(2); play("naufrage",.8,false);
@@ -179,7 +180,7 @@ function sinkShip(c,slow){
   if(!slow){ surfBoom(); flashScreen(); vibrate([0,140,40,90]); } else { boom(); }
   const big = c.kind==="tanker";
   if(big){ setTimeout(boom,350); }                          // fuel goes up in a second blast
-  G.explosions.push({x:c.x,y:c.y,life:big?4:2.6,max:big?4:2.6});
+  G.explosions.push({x:c.x,y:c.y,life:big?4:2.6,max:big?4:2.6,coup:!!(c.coups&&c.coups.length)});
   G.wrecks.push({x:c.x,y:c.y,life:600});
   if(c.type==="cargo" && c.kind!=="fisher" && Math.random()<0.7)
     G.rafts.push({x:c.x+(Math.random()-.5)*120, y:c.y+(Math.random()-.5)*120, t:900});
@@ -249,7 +250,7 @@ function nextConvoy(){
 }
 function flashScreen(){
   const f=$("#flash"); if(!f) return;
-  f.style.transition="none"; f.style.opacity="0.9";
+  f.style.transition="none"; f.style.opacity=CALME>0?"0.28":"0.9";
   requestAnimationFrame(()=>{ f.style.transition="opacity .7s ease-out"; f.style.opacity="0"; });
 }
 function win(){ if(G.over)return; G.over=true; G.won=true; G.running=false; showEnd(true); }

@@ -122,10 +122,12 @@ function drawMap(){
   if(s.tdc.on&&s.tdc.valid&&s.tdc.tgt&&s.tdc.tgt.alive){ const t=s.tdc, aim=s.hdg+t.gyro, tt=t.tau>0?t.tau:t.rng/TORP_SPD, l=Math.min(tt*TORP_SPD,TORP_RANGE), c=t.tgt, m=t.man, ax=m?m.px:c.x, ay=m?m.py:c.y, fx=ax+Math.cos(t.crs)*t.spd*KN*tt, fy=ay+Math.sin(t.crs)*t.spd*KN*tt; crayon(cx,sx,sy,X(s.x+Math.cos(aim)*l),Y(s.y+Math.sin(aim)*l),VERT,1.7,[7,4]); crayon(cx,X(ax),Y(ay),X(fx),Y(fy),ENCRE,1.3,[3,4]); cercle(cx,X(fx),Y(fy),4.5*DPR,VERT,1.8); }
   for(const t of G.torps){ const px=X(t.x), py=Y(t.y); crayon(cx,X(t.x-Math.cos(t.hdg)*160),Y(t.y-Math.sin(t.hdg)*160),px,py,t.ally?"#5b6d74":VERT,1.6); cx.fillStyle=t.ally?"#5b6d74":VERT; cx.beginPath(); cx.arc(px,py,2.8*DPR,0,TAU); cx.fill(); }
 
-  // ce que l'équipage a vu, qui s'efface avec le temps
+  // ce que l'équipage a vu, qui s'efface avec le temps ; trois navires serrés ou plus ne portent qu'une étiquette
+  const etiq=etiquettesCarte(G.contacts.filter(c=>c.alive&&c.seen!==undefined&&G.t-c.seen<=30),c=>[X(c.x),Y(c.y)],DPR);
   for(const c of G.contacts){ if(!c.alive||c.seen===undefined) continue; const age=G.t-c.seen; if(age>30) continue; const px=X(c.x), py=Y(c.y), e=c.type==="escort", k=e?ROUGE:c.ident&&c.kind==="neutral"?BLEU:ENCRE;
     cx.globalAlpha=clamp((30-age)/7,0,1)*(0.55+0.45*clamp(1-age/25,0,1)); navireCarte(cx,px,py,c.hdg,e?9*DPR:11*DPR,e?3*DPR:4*DPR,k,true); if(c.burning){ cx.fillStyle=`rgba(214,92,20,${(0.6+0.3*Math.sin(G.t*8)).toFixed(2)})`; cx.beginPath(); cx.arc(px,py,4*DPR,0,TAU); cx.fill(); }
-    note(cx,c.sinking?"en perdition":e?"escorte":!c.ident?"navire ?":shipLabel(c),px,py-11*DPR,k,13); cx.globalAlpha=1; }
+    if(!etiq.groupe.has(c)) note(cx,nomCarte(c),px,py-11*DPR,k,13); cx.globalAlpha=1; }
+  for(const g of etiq.notes) note(cx,g.txt,clamp(g.x,76*DPR,w-76*DPR),Math.max(16*DPR,g.y),g.rouge?ROUGE:ENCRE,14);
   if(s.tdc.on&&s.tdc.tgt&&s.tdc.tgt.alive&&!s.tdc.man){ const px=X(s.tdc.tgt.x), py=Y(s.tdc.tgt.y); cercle(cx,px,py,15*DPR,VERT,1.8); }
   if(s.tdc.on&&s.tdc.man){ const px=X(s.tdc.man.px), py=Y(s.tdc.man.py); cercle(cx,px,py,9*DPR,VERT,1.8,[4,3]); note(cx,"but estimé",px,py+24*DPR,VERT,13); }
   if(s.depth<6) for(const p of G.planes){ const px=X(p.x), py=Y(p.y), k=p.state==="attack"?ROUGE:ENCRE; cx.save(); cx.translate(px,py); cx.rotate(p.hdg); cx.strokeStyle=k; cx.lineCap="round"; cx.lineWidth=3*DPR; cx.beginPath(); cx.moveTo(8*DPR,0); cx.lineTo(-8*DPR,0); cx.moveTo(2*DPR,-10*DPR); cx.lineTo(2*DPR,10*DPR); cx.moveTo(-7*DPR,-4*DPR); cx.lineTo(-7*DPR,4*DPR); cx.stroke(); cx.restore(); note(cx,"avion",px,py-14*DPR,k,13); }
@@ -150,6 +152,14 @@ function drawMap(){
   { const pas=[200,500,1000,2000,5000].find(v=>v*sc>52*DPR)||5000, l=pas*sc, x0=w/2-l/2, y0=h-9*DPR; cx.fillStyle="rgba(228,214,178,.82)"; rounded(cx,x0-9*DPR,y0-19*DPR,l+18*DPR,25*DPR,4*DPR); cx.fill(); cx.strokeStyle=ENCRE; cx.lineWidth=1.5*DPR; cx.strokeRect(x0,y0-3*DPR,l,4*DPR); cx.fillStyle=ENCRE; cx.fillRect(x0,y0-3*DPR,l/2,4*DPR); mot(cx,pas<1000?pas+" m":pas/1000+" km",w/2,y0-6*DPR,ENCRE,13); }
   if(G.current&&G.current.v>0.05){ const px=26*DPR, py=26*DPR, a=G.current.a, c=Math.cos(a)*13*DPR, d=Math.sin(a)*13*DPR; cx.fillStyle="rgba(228,214,178,.82)"; cx.beginPath(); cx.arc(px,py,18*DPR,0,TAU); cx.fill(); crayon(cx,px-c,py-d,px+c,py+d,BLEU,2.2); for(const q of [2.6,-2.6]) crayon(cx,px+c,py+d,px+c+Math.cos(a+q)*8*DPR,py+d+Math.sin(a+q)*8*DPR,BLEU,2.2); mot(cx,"courant "+fr1(G.current.v)+" m/s",48*DPR,31*DPR,BLEU,13,"left"); }
   mapInfoUpdate();
+}
+const nomCarte=c=>c.sinking?"en perdition":c.type==="escort"?"escorte":!c.ident?"navire ?":shipLabel(c);
+// regroupe les navires dont les étiquettes se toucheraient
+function etiquettesCarte(L,pos,d){
+  const P=L.map(c=>({c,p:pos(c),g:null})), G_=[]; for(const a of P){ if(a.g) continue; a.g=[a]; G_.push(a.g); for(const q of a.g) for(const b of P) if(!b.g&&Math.abs(b.p[0]-q.p[0])<66*d&&Math.abs(b.p[1]-q.p[1])<17*d+(Math.abs(b.p[0]-q.p[0])<40*d?17*d:0)){ b.g=a.g; a.g.push(b); } }
+  const groupe=new Set(), notes=[]; for(const g of G_){ if(g.length<2) continue; const n=g.length, e=g.filter(q=>q.c.type==="escort").length, perdu=g.filter(q=>q.c.sinking).length; g.forEach(q=>groupe.add(q.c));
+    const txt=(n>=3&&e<n?"convoi, ":"")+(e===n?n+" escortes":n+" navires"+(e?" dont "+e+(e>1?" escortes":" escorte"):""))+(perdu?", "+perdu+" en perdition":""); notes.push({txt,n,rouge:e===n,x:g.reduce((t,q)=>t+q.p[0],0)/n,y:Math.min(...g.map(q=>q.p[1]))-13*d}); }
+  return {groupe,notes};
 }
 let mapInfoPrev="", mapZoomPrev="";
 function mapInfoUpdate(){

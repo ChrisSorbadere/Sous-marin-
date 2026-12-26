@@ -98,7 +98,7 @@ function game(seed){
   }
   const ok=!!G._objDone&&!G.over; const alive=G.contacts.filter(c=>c.alive&&c.type==='cargo'&&!c.loner).length;
   let why=ok?'':G.over?(/Implosion/.test(G.loseReason)?'implosion':s.air<=0?'asphyxie':(G.log||'coque')):'temps';
-  if(!ok&&G.over&&why==='coque'){const L=G.eventLog.slice(-14).map(e=>e.txt).join(' '); why=/MINE !/.test(L)?'mine':/avion|LEIGH|Bombes/.test(L)?'avion':/batterie côtière|Coup au but ennemi/.test(L)?'canon':/Grenades|WASSER/.test(L)?'grenades':/glace/.test(L)?'glace':'autre'}
+  if(!ok&&G.over&&why==='coque'){const L=G.eventLog.slice(-14).map(e=>e.txt).join(' '); why=/MINE !/.test(L)?'mine':/avion|LEIGH|Bombes/.test(L)?'avion':/batterie côtière|Coup au but ennemi/.test(L)?'canon':/Grenades|Tout près !|Encore une !|WASSER/.test(L)?'grenades':/glace/.test(L)?'glace':'autre'}
   return {ok,t:G.t,why,fired:G.fired,hits:G.hits,dc:G.chargesTaken||0,hull:s.hull|0,tons:G.patrolTons,esc:G.escaped,conv:G.convoyNum,sunk:G.merchSunk,rem:X.torpRemaining(),...f,left:alive};
 }
 for(let i=0;i<+N;i++) out.push(game(+seed0+i*7919));

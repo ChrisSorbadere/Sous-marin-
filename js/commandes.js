@@ -29,14 +29,14 @@ function say(txt,cls="",qui){
   d.appendChild(document.createTextNode(txt));
   if(who&&typeof DIT!=="undefined") DIT[who.tag]={txt,t:performance.now(),cls};
   const mode=OPT.msgMode||"full";
-  if(mode!=="log" || cls==="alarm"){                  // "journal only" still shows the critical alarms
+  if(mode!=="log" || cls==="alarm") quandCalme(()=>{                  // "journal only" still shows the critical alarms
     const life = mode==="short" ? 4000 : cls==="alarm" ? 6500 : 5000;
     d.style.animationDuration=life+"ms";
     logEl.appendChild(d);
     setTimeout(()=>d.remove(),life);
     const maxN = mode==="short" ? 1 : mode==="log" ? 1 : 3;
     while(logEl.children.length>maxN) logEl.firstChild.remove();
-  }
+  });
   if(G && G.env){                                   // ship's log: everything said is written down
     if(!G.eventLog) G.eventLog=[];
     const hh=Math.floor(((G.env.clock%24)+24)%24), mm=Math.floor((G.env.clock%1)*60);
@@ -77,7 +77,7 @@ bindHold("#scopeL",()=>G.scopeRot=-1,()=>G.scopeRot=0);
 bindHold("#scopeR",()=>G.scopeRot=1,()=>G.scopeRot=0);
 $("#scopeZ").onclick=()=>{ if(!G||!G.sub) return; G.sub.zoom=!G.sub.zoom; $("#scopeZ").textContent=G.sub.zoom?"1,5×":"6×"; };
 $("#periHint").onclick=()=>$("#bPeri").click();
-$("#scopeC").onclick=()=>{ if(!G||!G.sub) return; G.sub.scopeRel=0; G.scopeRot=0; PERI_G=0; };
+$("#scopeC").onclick=()=>{ if(!G||!G.sub) return; G.sub.scopeRel=0; G.scopeRot=0; PERI_G=0; lacher(); };
 $("#scopeTDC").onclick=toggleTDC;
 $("#scopeT").onclick=()=>{ const s=G&&G.sub; if(!s) return;
   s.scopeType = s.scopeType==='obs'?'atk':'obs';
@@ -131,6 +131,7 @@ const MAPV={z:1, cx:WORLD/2, cy:WORLD/2, toWorld:null};
     const nx=e.offsetX*DPR, dx=nx-lx; lx=nx; moved+=Math.abs(dx);
     if(Math.abs(dx)>2*DPR) lastDragT=performance.now();            // sweeping, not tapping
     const FOV=curFOV();
+    if(moved>10*DPR) lacher(); if(SUIVI.on) return;
     PERI_G+=dx/(el.width*0.5)*FOV*0.5;                             // le tube suit le doigt avec un peu de retard
   });
   const up=e=>{
@@ -141,7 +142,7 @@ const MAPV={z:1, cx:WORLD/2, cy:WORLD/2, toWorld:null};
       for(const o of drawn){ if(o.edge!=null&&o.edge<0.5) continue;
         const px=half+(o.rel/FOV)*half;
         const d=Math.abs(px-e.offsetX*DPR); if(d<bd){ bd=d; best=o.c; } }
-      if(best){ s.tdc.on=true; s.tdc.tgt=best; say("Cible verrouillée : "+nomVu(best)+", "+etatVu(best)+".","cmd"); }
+      if(best){ s.tdc.on=true; s.tdc.tgt=best; suivre(best); say("Cible verrouillée : "+nomVu(best)+", "+etatVu(best)+".","cmd"); }
     }
     if(e.pointerId===pid) pid=null;
   };
@@ -440,7 +441,7 @@ function toggleTDC(){
     const rel=Math.abs(norm(angTo(s.x,s.y,c.x,c.y)-s.scope)), dM=dist(s.x,s.y,c.x,c.y);
     if(dM>visR) continue; if(rel<br){ br=rel; best=c; } }
   if(!best){ say("Aucune cible dans le réticule.","cmd"); return; }
-  t.on=true; t.tgt=best; say("TDC : cible acquise.","cmd");
+  t.on=true; t.tgt=best; suivre(best); say("TDC : cible acquise.","cmd");
   { const m=dist(best.x,best.y,s.x,s.y); voix(m>700&&m<900?"ziel800":"ziel"); }
 }
 // keyboard

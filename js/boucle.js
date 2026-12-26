@@ -16,7 +16,7 @@ function tournePeri(dt){
   const s=G.sub, f=s.zoom?3:1;
   G.scopeT=G.scopeRot?(G.scopeT||0)+dt:0; let v=G.scopeRot*Math.min(20,3+Math.max(0,G.scopeT-0.25)*14)/f*D2R*dt;
   if(PERI_G){ const p=PERI_G*Math.min(1,dt*9); PERI_G-=p; if(Math.abs(PERI_G)<1e-5) PERI_G=0; v+=p; }
-  tmSuivi(dt);
+  tmSuivi(dt); suiviAuto(dt);
   if(v){ s.scopeRel=norm(s.scopeRel+v); s.scope=norm(s.hdg+s.scopeRel); }
 }
 let PERI_G=0;                                                     // glissement du doigt restant à parcourir
@@ -27,7 +27,7 @@ function loop(ts){
   if(!G){ requestAnimationFrame(loop); return; }   // chooser open, no game yet
   if(G.running && !G.over && !G.pause){
     for(let r=dt*SIM*TC;r>1e-6&&!G.over;r-=0.25) step(Math.min(r,0.25));       // petits pas : 8× et 16× restent justes en plein combat
-    tournePeri(dt); if(G.flickT>0) G.flickT-=dt*0.9;
+    tournePeri(dt); animeCoups(dt); if(G.flickT>0) G.flickT-=dt*0.9;
     tressaille(dt);
     const fk=$("#flick");
     fk.style.opacity = (G.flickT>0 && Math.sin(G.flickT*31)>0.3) ? Math.min(0.75,G.flickT*0.6) : 0;
@@ -91,6 +91,7 @@ function resumePatrol(){
   document.body.classList.remove("menu");
   saidOnceReset(); ovl.classList.add("hide"); resize(); updateFireBtn(); syncSpeedBtns();
   say("Patrouille reprise.","cmd");
+  suivre(null); if(CALME>0) finCalme();
   tutoStart(G.scenario);
 }
 addEventListener("pagehide",savePatrol);
