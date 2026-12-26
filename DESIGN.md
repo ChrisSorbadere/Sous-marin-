@@ -6,6 +6,7 @@ Direction retenue par Chris le 22/12/2026 : **Laiton** (direction A). Le poste c
 - Police : Barlow Semi Condensed 600 et 700 (OFL), dans `polices/`. Rien sous 13 px.
 - Boutons : 44 à 56 px de haut, quatre rangées ; seule la première change selon l'onglet. Le rouge est réservé au feu et au danger.
 - Signature : le manomètre « Tiefe » ivoire, et les flammes blanches de victoire au retour.
+- Navires (26/12/2026) : modèles 3D calculés sous 13 ou 25 angles, peinture passée et rouille, teintés selon l'heure ; la nuit, presque noirs. Trois teintes par type de cargo.
 - Périscope : optique d'attaque à deux grossissements (1,5× et 6×), navires projetés en volume, pavillon à sa taille réelle, illisible de loin. L'alerte colore le bord haut ; les messages passent sous le compas.
 - Pavillons : option 1, le pavillon exact du pays et de l'année, sur les navires et dans la fiche de visée. Côté allemand, aucun emblème nazi : flamme et numéro du bateau.
 - Poste central photographique (`img/`, 23/12/2026) : tôle et tuyaux en fond, lunette de laiton à vis à fente. Seuls aiguilles, chiffres et graduations sont dessinés. Le même poste, vu depuis la porte étanche, sert au menu et à l'ordre de mission. Onglet Périscope, tube rentré : le bloc oculaire du kiosque (un seul oculaire, selle) ; en hissant, on plonge dans le verre. Sans les images, le décor dessiné revient.

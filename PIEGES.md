@@ -13,6 +13,7 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-26] Navires : les images viennent de `outils/navires-3d.py` (Blender, `pip install bpy`), modèles compris. Pour en changer un : `rendu <nom> <dossier>`, puis `range <dossier>`, puis augmenter `NAV_CACHE` dans `sw.js`. Hauteurs et longueurs doivent rester celles de `PLANS` : le télémètre et les touches s'en servent (tests G3). L'ancien dessin (`navireTrace`) reste en secours.
 - [2026-12-26] Campagne (`js/campagne.js`) : `uboot_camp` garde `y` et `p` comme avant ; 1939 est une étape à part (`pro`), sans avancer `p`. Une ancienne campagne n'a pas `pro` et compte 12 patrouilles. `etapeDe` fait le lien avec `ETAPES`.
 - [2026-12-26] `uboot_ouvert` : absent, il se calcule une fois (« tout » si une carrière existe). Ne jamais refermer une mission.
 - [2026-12-26] Vue limitée par l'horizon (7,8 km en surface, 5,4 au périscope). Avant, par beau temps, on voyait toute la carte et le convoi dès le départ.

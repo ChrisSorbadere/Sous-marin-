@@ -27,7 +27,7 @@ function loop(ts){
   if(!G){ requestAnimationFrame(loop); return; }   // chooser open, no game yet
   if(G.running && !G.over && !G.pause){
     for(let r=dt*SIM*TC;r>1e-6&&!G.over;r-=0.25) step(Math.min(r,0.25));       // petits pas : 8× et 16× restent justes en plein combat
-    tournePeri(dt); animeCoups(dt); if(G.flickT>0) G.flickT-=dt*0.9;
+    tournePeri(dt); animeCoups(dt); prechargeVues(dt); if(G.flickT>0) G.flickT-=dt*0.9;
     tressaille(dt);
     const fk=$("#flick");
     fk.style.opacity = (G.flickT>0 && Math.sin(G.flickT*31)>0.3) ? Math.min(0.75,G.flickT*0.6) : 0;

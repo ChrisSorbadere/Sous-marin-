@@ -131,7 +131,34 @@ const planDe=c=>{ if(c.plan) return c.plan; if(c.type==="escort") return (c.tons
   return ({tanker:"tanker",troop:"troop",cve:"cve",cam:"cam",battleship:"battleship",cruiser:"cruiser",fisher:"fisher",neutral:"tramp",uboat:"uboat"})[c.kind]||(anneeJeu()<1942?"tramp":"liberty"); };
 /* rendu en volume : facettes projetées, éclairées puis triées de la plus lointaine à la plus proche */
 const NAVIRES=new Map();
-function navire(plan,asp,A,neutre,res){
+function navire(plan,asp,A,neutre,res,ton){ return navireVue(plan,asp,A,neutre,res,ton||0)||navireTrace(plan,asp,A,neutre,res); }
+/* les vues calculées en 3D (outils/navires-3d.py) : une image par angle, chargée à la demande, puis teintée selon l'heure */
+const VUE_IMG=new Map(), TONS={tramp:[[1,1,1],[1,.88,.80],[.90,.98,1.06]],liberty:[[1,1,1],[.80,.85,.92],[1,.96,.88]],tanker:[[1,1,1],[.84,.84,.88],[.96,1,.94]],corvette:[[1,1,1],[.86,.94,1]],destroyer:[[1,1,1],[.84,.90,.98]]};
+function vueImage(plan,i,seul){
+  const cle=plan+"-"+i; let m=VUE_IMG.get(cle); if(m){ VUE_IMG.delete(cle); VUE_IMG.set(cle,m); } else if(!seul&&typeof Image==="function"){ m=new Image(); m.onload=()=>{ m.pret=true; }; m.onerror=()=>{ m.rate=true; }; m.src="./img/navires/"+cle+".webp"; VUE_IMG.set(cle,m); if(VUE_IMG.size>60) VUE_IMG.delete(VUE_IMG.keys().next().value); }
+  return m&&m.pret?m:null; }
+// au plus neuf millions de points gardés, les plus récents
+function allege(){ let t=0; for(const [c,q] of [...NAVIRES].reverse()){ t+=q.px||2e5; if(t>9e6) NAVIRES.delete(c); } }
+// prépare les vues des navires proches, un peu avant qu'on les regarde
+let PRECH=0; function prechargeVues(dt){ PRECH-=dt; if(PRECH>0||typeof VUES==="undefined") return; PRECH=0.8; const s=G.sub; for(const c of G.contacts){ if(!c.alive||dist(c.x,c.y,s.x,s.y)>9000) continue; const pl=planDe(c), v=VUES[pl]; if(!v) continue; const i=Math.abs(norm(c.hdg-angTo(s.x,s.y,c.x,c.y)))*R2D/v.pas; for(const j of [Math.floor(i),Math.ceil(i)]) vueImage(pl,clamp(j,0,v.v.length-1)); } }
+function navireVue(plan,asp,A,neutre,res,ton){
+  const v=typeof VUES!=="undefined"&&VUES[plan]; if(!v) return null; const p=PLANS[plan], bk=Math.round(norm(asp)/TAU*96), a=bk/96*TAU, cote=a<0?-1:1, n=v.v.length-1; let i=clamp(Math.round(Math.abs(a)*R2D/v.pas),0,n), im=vueImage(plan,i);
+  if(!im) for(let d=1;d<=3&&!im;d++) for(const j of [i-d,i+d]) if(!im&&j>=0&&j<=n&&(im=vueImage(plan,j,true))) i=j;      // en attendant, la vue voisine déjà chargée
+  if(!im) return null;
+  const natif=v.k*p.L; res=Math.min(res,natif); const cle="v|"+plan+"|"+bk+"|"+i+"|"+A.cle+"|"+(neutre||"")+"|"+ton+"|"+(res|0); let e=NAVIRES.get(cle); if(e){ NAVIRES.delete(cle); NAVIRES.set(cle,e); return e; }
+  const S=Math.sin(a), C=Math.cos(a), k=res/p.L, q=res/natif, [w,h,vx,vy]=v.v[i], b=i*v.pas*D2R, large=t=>p.L*Math.abs(Math.sin(t))+p.B*Math.abs(Math.cos(t)), sx=q*large(a)/large(b), cw=Math.ceil(w*sx), hc=Math.ceil(h*q), X0=(cote>0?vx:w-vx)*sx, Y0=vy*q, ch=Math.ceil(Y0+k*0.12);
+  const eclaire=neutre?1:0, l=(0.42+A.L*0.60)*(1-A.nuit*(eclaire?0.45:0.80)), mx=Math.max(...A.b), fond=A.b.map(z=>z/mx), T=(TONS[plan]||[[1,1,1]])[ton%(TONS[plan]||[1]).length], M=[0,1,2].map(j=>clamp(255*l*(1+(fond[j]-1)*(0.35+0.45*(1-A.L)))*T[j]*(1-A.couvert*0.10),0,255));
+  const teinte=(H)=>{ const c=toile(cw,H), x=c.getContext("2d"), d=()=>{ x.save(); if(cote<0){ x.translate(cw,0); x.scale(-1,1); } x.drawImage(im,0,0,cw,h*q); x.restore(); }; x.imageSmoothingQuality="high"; d(); x.globalCompositeOperation="multiply"; x.fillStyle=rgb(M); x.fillRect(0,0,cw,H); x.globalCompositeOperation="destination-in"; d(); x.globalCompositeOperation="source-over"; return c; };
+  const P=(l,b,z)=>[X0+(l*S+b*C)*k, Y0-z*k], cs=S>=0?1:-1, fr=u=>p.F+(u<-0.55?p.ar*Math.pow((-u-0.55)/0.45,1.4):0), cv=teinte(ch);
+  if(neutre&&Math.abs(S)>0.15){ const x=cv.getContext("2d"), f=drapeau(neutre), H=p.F*0.62; x.globalAlpha=0.55+0.45*Math.max(A.L,A.nuit*0.8); for(const c0 of [-0.25,0.24]){ const g=P(c0*p.L-H*0.85,cs*p.B/2,p.F*0.86), d=P(c0*p.L+H*0.85,cs*p.B/2,p.F*0.86), x0=Math.min(g[0],d[0]); x.drawImage(f,x0,g[1],Math.abs(d[0]-g[0]),H*k); } x.globalAlpha=1; }
+  const hampe=P(-p.L*0.475,0,fr(-0.95)+(p.L>60?6.5:3.6)); let brume=null, carene=null;
+  e={cv,X0,Y0,k,res,S,vue:true,px:cw*ch,hampe:[hampe[0]-X0,hampe[1]-Y0],pied:Y0-P(0,0,fr(-0.95))[1],chem:p.chem.map(c=>{ const q=P(c[0],0,c[2]+c[3]); return [q[0]-X0,q[1]-Y0,c[1]*k]; }),L:p.L,
+    get br(){ if(!brume){ brume=toile(cw,ch); const y=brume.getContext("2d"); y.drawImage(cv,0,0); y.globalCompositeOperation="source-in"; y.fillStyle=rgb(fondu(A.b,A.s1,0.25)); y.fillRect(0,0,cw,ch); } return brume; },
+    get carene(){ return carene||(carene=teinte(hc)); } };                     // la coque entière, carène comprise, quand il se dresse
+  NAVIRES.set(cle,e); allege();
+  return e;
+}
+function navireTrace(plan,asp,A,neutre,res){
   const bk=Math.round(norm(asp)/TAU*96), cle=plan+"|"+bk+"|"+A.cle+"|"+(neutre||"")+"|"+res; let e=NAVIRES.get(cle);
   if(e){ NAVIRES.delete(cle); NAVIRES.set(cle,e); return e; }
   const p=PLANS[plan], a=bk/96*TAU, S=Math.sin(a), C=Math.cos(a), k=res/p.L, haut=Math.max(20,...p.mats.map(m=>m[1]+3)), cw=Math.ceil(res*(Math.abs(S)+p.B/p.L*Math.abs(C)+0.10)+14), ch=Math.ceil(haut*k+16), cv=toile(cw,ch), x=cv.getContext("2d"), X0=cw/2, Y0=ch-6;
@@ -175,8 +202,8 @@ function navire(plan,asp,A,neutre,res){
   // voile de brume : la même silhouette, couleur de l'horizon
   const br=toile(cw,ch), y=br.getContext("2d"); y.drawImage(cv,0,0); y.globalCompositeOperation="source-in"; y.fillStyle=rgb(fondu(A.b,A.s1,0.25)); y.fillRect(0,0,cw,ch);
   const hampe=P(-p.L*0.475,0,fr(-0.95)+ (p.L>60?6.5:3.6));
-  e={cv,br,X0,Y0,k,res,S,hampe:[hampe[0]-X0,hampe[1]-Y0],pied:Y0-P(0,0,fr(-0.95))[1],chem:p.chem.map(c=>{ const q=P(c[0],0,c[2]+c[3]); return [q[0]-X0,q[1]-Y0,c[1]*k]; }),L:p.L};
-  NAVIRES.set(cle,e); if(NAVIRES.size>70) NAVIRES.delete(NAVIRES.keys().next().value);
+  e={cv,br,px:cw*ch,carene:cv,X0,Y0,k,res,S,hampe:[hampe[0]-X0,hampe[1]-Y0],pied:Y0-P(0,0,fr(-0.95))[1],chem:p.chem.map(c=>{ const q=P(c[0],0,c[2]+c[3]); return [q[0]-X0,q[1]-Y0,c[1]*k]; }),L:p.L};
+  NAVIRES.set(cle,e); allege(); if(NAVIRES.size>70) NAVIRES.delete(NAVIRES.keys().next().value);
   if(res>900){ let n=0; for(const q of [...NAVIRES.keys()].reverse()) if(q.endsWith("|1500")&&++n>4) NAVIRES.delete(q); }      // les très grandes images pèsent lourd : quatre au plus
   return e;
 }
@@ -187,10 +214,12 @@ function bouffee(c){ if(BOUFFE[c]) return BOUFFE[c]; const t=toile(64,64), x=t.g
 function panache(cx,x,y,taille,n,t,noir,vent,force){                 // colonne de fumée qui monte et dérive
   const im=bouffee(noir?"24,23,23":"96,98,98");
   for(let i=n-1;i>=0;i--){ const v=((i+t*0.35)%n)/n, r=taille*(0.7+v*3.4), px=x+vent*v*v*taille*(noir?9:6)+Math.sin(i*2.3+t*0.4)*taille*0.4*v, py=y-v*taille*(noir?11:5); cx.globalAlpha=clamp((1-v)*force*Math.min(1,v*8),0,1); cx.drawImage(im,px-r,py-r,r*2,r*2); } cx.globalAlpha=1; }
-function flammes(cx,x,y,l,h,t){                                     // langues de feu : rouge au bord, orange, cœur clair
-  cx.save(); const n=clamp(Math.round(l/(h*0.32))+3,5,16); cx.globalAlpha=0.32+0.08*Math.sin(t*11); cx.globalCompositeOperation="lighter"; cx.drawImage(bouffee("255,110,30"),x-l*0.9-h,y-h*1.3,l*1.8+h*2,h*2.2); cx.globalCompositeOperation="source-over";
-  for(const [c,e,o] of [["200,52,14",1,0.95],["255,132,28",0.68,0.95],["255,222,130",0.36,0.9]]) for(let i=0;i<n;i++){ const im=bouffee(c), b=(i+0.1+0.8*alea(i+17))/n-0.5, H=h*(0.35+0.85*alea(i+23))*(0.7+0.3*Math.sin(t*(2.1+alea(i)*2)+i*1.9))*(1-Math.abs(b)*0.9), px=x+b*l;
-    for(let j=0;j<4;j++){ const v=j/4, r=h*(0.22+0.16*alea(i+29))*e*(1-v*0.6); cx.globalAlpha=o*(1-v*0.45); cx.drawImage(im,px+Math.sin(t*5+i+j)*h*0.05*j-r,y-v*H*(0.55+e*0.5)-r,r*2,r*2.4); } }
+function langue(){ if(BOUFFE.langue) return BOUFFE.langue; const c=toile(64,128), x=c.getContext("2d"), im=x.createImageData(64,128), d=im.data;      // une flamme : large et claire au pied, effilée et rouge au sommet
+  for(let y=0;y<128;y++) for(let i=0;i<64;i++){ const v=1-y/127, l=0.46*Math.pow(Math.max(0,1-v),0.7)*Math.min(1,0.35+v*4)+0.03, u=Math.abs((i-31.5)/63+Math.sin(v*7)*0.035*v), k=clamp(1-u/l,0,1), q=(y*64+i)*4, ch=k*(1-v*0.75); d[q]=255; d[q+1]=clamp(40+ch*230,0,245); d[q+2]=clamp((ch-0.45)*300,0,190); d[q+3]=Math.pow(k,0.8)*(1-Math.pow(v,3))*Math.min(1,v*7+0.05)*235; }
+  x.putImageData(im,0,0); return BOUFFE.langue=c; }
+function flammes(cx,x,y,l,h,t){
+  cx.save(); const L=langue(), n=clamp(Math.round(l/(h*0.13))+4,7,26); cx.globalCompositeOperation="lighter"; cx.globalAlpha=0.34+0.07*Math.sin(t*11); cx.drawImage(bouffee("255,110,30"),x-l*0.9-h,y-h*1.4,l*1.8+h*2,h*2.3); cx.globalCompositeOperation="source-over";
+  for(let k=0;k<2;k++) for(let i=0;i<n;i++){ const s=i*7+k*53, b=(i+0.8*alea(s+17))/n-0.5, vie=(t*(0.9+alea(s)*0.9)+alea(s+5))%1, H=h*(0.7+0.9*alea(s+23))*(1-Math.abs(b)*1.1)*(k?0.62:1)*(0.75+0.45*Math.sin(vie*3.14)), w=H*(0.30+0.16*alea(s+31)); cx.globalAlpha=(k?0.85:0.75)*(0.6+0.4*Math.sin(vie*3.14)); cx.save(); cx.translate(x+b*l,y+h*0.06); cx.transform(1,0,Math.sin(t*3+i)*0.14+0.10,1,0,0); cx.drawImage(L,-w/2,-H,w,H); cx.restore(); }
   cx.restore(); cx.globalAlpha=1; }
 function drawGeyser(cx,x,base,sc,prog,small){
   const im=bouffee("236,242,244"), H=(small?42:98)*sc, W=(small?10:15)*sc, a=1-prog, m=Math.min(1,prog*3.6);

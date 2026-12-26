@@ -134,18 +134,21 @@ const portee=t=>t.tau>0?Math.min(t.rng,t.tau*TORP_SPD):t.rng;
 function anneau(cx,w,V){ const g=cx.createLinearGradient(w/2-V.r,V.cy-V.r,w/2+V.r,V.cy+V.r); g.addColorStop(0,"#e9c877"); g.addColorStop(0.45,"#8d6a2a"); g.addColorStop(1,"#3a2a0e"); cx.strokeStyle=g; cx.lineWidth=5*DPR; cx.beginPath(); cx.arc(w/2,V.cy,V.r,0,TAU); cx.stroke(); }
 // taille à l'écran : proportionnelle à la distance, puis un peu freinée de près pour que le navire remplisse la vue sans la crever
 function echelle(d){ return d>=485?clamp(1600/d,0.2,3.3):Math.min(13,3.3*Math.pow(485/Math.max(d,20),0.85)); }
+const tonDe=c=>{ const n=c.nm||""; let h=0; for(let i=0;i<n.length;i++) h=h*7+n.charCodeAt(i)&1023; return h%3; };      // deux cargos du même type n'ont pas la même peinture
 function dessineNavire(cx,o,x,y,k,A,visR,fog,sea,vent,V){
   const c=o.c, plan=planDe(c), p=PLANS[plan], s=G.sub, kk=k*(p.L<70?1.35:1), px=p.L*kk, res=px<110?140:px<230?280:px<460?560:px<1000?900:1500;
-  const asp=norm(c.hdg-o.b), e=navire(plan,asp,A,c.kind==="neutral"?c.pav:null,res), f=px/e.res, loin=clamp(o.dM/visR*0.75+fog*0.35,0,0.94)*(1-A.nuit*0.45*(1-fog)), al=clamp(o.edge*1.2,0,1);
+  const asp=norm(c.hdg-o.b), e=navire(plan,asp,A,c.kind==="neutral"?c.pav:null,res,tonDe(c)), f=px/e.res, loin=clamp(o.dM/visR*0.75+fog*0.35,0,0.94)*(1-A.nuit*0.45*(1-fog)), al=clamp(o.edge*1.2,0,1);
   const coule=enfonce(c,o.g), H=e.cv.height*f, sn=Math.sin(asp), sg=Math.sign(sn)||1, v=(c.vNow!=null?c.vNow:c.spd)||0, feu=c.burning||(o.g&&o.g.burning), coups=c.coups||[];
   cx.save(); cx.globalAlpha=al;
   if(!coule&&!c.moored&&v>1){ const d=sg, L=px*0.5*Math.abs(sn), m=clamp(v/14,0.2,1); cx.fillStyle=rgb([232,240,240],0.5*(0.3+A.L*0.7)*(1-loin)); cx.beginPath(); cx.ellipse(x+d*L*0.95,y,Math.max(1.5*DPR,px*0.035*m+px*0.02*Math.abs(Math.cos(asp))),Math.max(1,px*0.012*(1+m)),0,0,TAU); cx.fill(); cx.fillRect(Math.min(x-d*L,x-d*(L+px*0.5*m*Math.abs(sn))),y,px*0.5*m*Math.abs(sn),Math.max(1,px*0.008)); cx.globalAlpha=al*0.25; cx.fillRect(x-L,y,L*2,Math.max(1,px*0.01)); cx.globalAlpha=al; }
   if(!coule&&p.chem.length&&!c.moored){ const q=e.chem[0]; panache(cx,x+q[0]*f,y+q[1]*f,Math.max(1.2*DPR,q[2]*f*1.5),6,G.t+o.dM,false,-vent,0.30*al*(1-loin)); }
   const feux=(c.kind==="neutral"||c.lit)&&A.L<0.45&&coule<0.12, pavOK=c.pav&&(A.nuit<0.5||c.kind==="neutral");      // la nuit, seuls les neutres éclairent leur pavillon
-  const coque=()=>{
-    cx.drawImage(e.cv,x-e.X0*f,y-e.Y0*f,e.cv.width*f,e.cv.height*f); if(loin>0.02){ cx.globalAlpha=al*loin; cx.drawImage(e.br,x-e.X0*f,y-e.Y0*f,e.br.width*f,e.br.height*f); cx.globalAlpha=al; }
+  const pavillon=()=>{
+    if(pavOK){ const l=Math.min(px*0.042,p.L<70?26*DPR:1e9)*(p.L<70?1.4:1), hx=x+e.hampe[0]*f, hy=y+e.hampe[1]*f; cx.strokeStyle="rgba(30,30,28,.8)"; cx.lineWidth=Math.max(0.8,DPR*0.7); cx.beginPath(); cx.moveTo(hx,hy); cx.lineTo(hx,y-e.pied*f); cx.stroke(); cx.globalAlpha=al*(1-loin*0.8); flotte(cx,c.pav,hx,hy,l,-vent,G.t+o.dM*0.1,A.nuit*0.35); cx.globalAlpha=al; } };
+  const coque=()=>{ const derriere=Math.cos(asp)<-0.6; if(derriere) pavillon();      // vu de l'avant, le pavillon de poupe passe derrière le château
+    const im=coule?e.carene:e.cv; cx.drawImage(im,x-e.X0*f,y-e.Y0*f,im.width*f,im.height*f); if(loin>0.02){ cx.globalAlpha=al*loin; cx.drawImage(e.br,x-e.X0*f,y-e.Y0*f,e.br.width*f,e.br.height*f); cx.globalAlpha=al; }
     for(const q of coups) if(loin<0.7) breche(cx,x+q.u*px*sn,y,px*Math.max(0.35,Math.abs(sn)),p.F*kk,q,A);
-    if(pavOK){ const l=Math.min(px*0.042,p.L<70?26*DPR:1e9)*(p.L<70?1.4:1), hx=x+e.hampe[0]*f, hy=y+e.hampe[1]*f; cx.strokeStyle="rgba(30,30,28,.8)"; cx.lineWidth=Math.max(0.8,DPR*0.7); cx.beginPath(); cx.moveTo(hx,hy); cx.lineTo(hx,y-e.pied*f); cx.stroke(); cx.globalAlpha=al*(1-loin*0.8); flotte(cx,c.pav,hx,hy,l,-vent,G.t+o.dM*0.1,A.nuit*0.35); cx.globalAlpha=al; }
+    if(!derriere) pavillon();
     if(feux){ cx.globalCompositeOperation="lighter"; const b=bouffee("255,226,150"); for(const [a,z] of [[0.42,0.05],[0,0.075],[-0.4,0.05],[0.2,0.16]]){ const q=px*0.022+2.4*DPR; cx.globalAlpha=al*0.8; cx.drawImage(b,x+a*px*sn-q,y-z*px-q,q*2,q*2); cx.globalAlpha=al; cx.fillStyle="#fff2c4"; cx.fillRect(x+a*px*sn-DPR*0.7,y-z*px-DPR*0.7,DPR*1.4,DPR*1.4); } cx.globalCompositeOperation="source-over"; }
   };
   if(!coule){ coque();
@@ -159,7 +162,7 @@ function dessineNavire(cx,o,x,y,k,A,visR,fog,sea,vent,V){
   cx.restore();
   if(coule&&coule<1.12){ const L=px*0.5*Math.max(0.25,Math.abs(sn))*(1-0.45*clamp(coule-0.4,0,0.7)), l=0.35+A.L*0.65, im=bouffee(A.L<0.4?"140,152,162":"226,238,240"); for(let i=0;i<13;i++){ const u=(i/12-0.5)*2, r=px*(0.018+0.022*alea(i+(G.t*0.4|0)))*(1+coule*1.6); cx.globalAlpha=al*0.75*l*clamp(coule*5,0,1); cx.drawImage(im,x+u*L-r*1.7,y-r*0.6,r*3.4,r*1.2); } cx.globalAlpha=1; }
   if(c.type==="escort"&&A.L<0.3&&(c.state==="hunt"||c.state==="search")&&s.depth<4&&o.dM<2600){ cx.save(); cx.globalCompositeOperation="lighter"; const a=Math.sin(G.t*0.5+o.dM)*0.35+(x<cvP.width/2?0.2:-0.2), L=V.r*1.4, g=cx.createLinearGradient(x,y,x+Math.sin(a)*L*2,y); g.addColorStop(0,"rgba(220,235,255,.35)"); g.addColorStop(1,"rgba(220,235,255,0)"); cx.fillStyle=g; cx.beginPath(); cx.moveTo(x,y-px*0.2); cx.lineTo(x+(x<cvP.width/2?1:-1)*L,y-px*0.2-L*0.12*Math.cos(a*3)); cx.lineTo(x+(x<cvP.width/2?1:-1)*L,y+L*0.10); cx.fill(); cx.restore(); }
-  const vis=al*(coule>0.95?clamp((1.12-coule)/0.17,0,1):1), haut=p.F*kk*(1-Math.min(1,coule)*0.7);
+  const vis=al*(coule>0.95?clamp((1.12-coule)/0.17,0,1):1), haut=p.F*kk*(1-Math.min(1,coule*1.7));
   if(coups.length){ const q=coups[0], X=x+q.u*px*sn;
     if(feu&&q.r>0.35&&vis>0){ const n=clamp((q.r-0.35)/1.5,0,1)*(c.kind==="tanker"?1:vis*(1-clamp((coule-0.7)/0.35,0,0.8))), large=px*(c.kind==="tanker"?0.55:0.26)*Math.max(0.35,Math.abs(sn)), H=(px*(c.kind==="tanker"?0.17:0.11)+3*DPR)*n; if(A.nuit>0.3){ cx.save(); cx.globalCompositeOperation="lighter"; cx.globalAlpha=0.5*n*(0.85+0.15*Math.sin(G.t*9)); cx.drawImage(bouffee("255,130,50"),X-px*0.8,y-px*0.35,px*1.6,px*0.7); cx.restore(); } flammes(cx,X,y-haut*0.8,large,H,G.t); if(c.kind==="tanker") flammes(cx,X+vent*px*0.2,y,large*1.3,H*0.45,G.t+7); }
     if(c.smoke||feu||o.g) fumeeCoup(cx,X,y-haut,px,q,vent,vis);
