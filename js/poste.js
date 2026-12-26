@@ -11,7 +11,7 @@ function resize(){
     cv.width=Math.max(1,r.width*DPR); cv.height=Math.max(1,r.height*DPR);
   }
 }
-addEventListener("resize",()=>{ resize(); ajustePlaques(); });
+addEventListener("resize",()=>{ resize(); if(typeof ajustePlaques==="function") ajustePlaques(); });
 
 /* ---------- the Zentrale: brass instruments, depth profile, warning lamps ---------- */
 // décor photographique ; tant qu'une image manque, le décor dessiné prend sa place

@@ -325,7 +325,7 @@ function launchTorp(aim){
   const s=G.sub;
   const r=Math.random();
   const fm=(G.mod&&G.mod.faulty)?2:1;
-  const fault = r<0.05*fm ? "premature" : (r<0.14*fm ? "dud" : null);   // ~5% prématurée, ~9% raté (×2 « capricieuses »)
+  const fault = G.scenario.ecole ? null : r<0.05*fm ? "premature" : (r<0.14*fm ? "dud" : null);   // jamais de raté pendant la leçon ; sinon ~5% prématurée, ~9% raté (×2 « capricieuses »)
   const noSol = !(s.tdc.on&&s.tdc.valid) && !G.solPrev;
   const fat = hasUpg('fat') && noSol;
   const est=estimateRun(aim);
