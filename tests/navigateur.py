@@ -5,10 +5,14 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=sys.argv[1] if 
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(s): s.send_header("Cache-Control","no-store"); super().end_headers()
     def log_message(s,*a): pass
+    def send_head(s):
+        k=s.path.split("?")[0]
+        if s.server.server_port==8303 and PANNES.get(k,0)>0: PANNES[k]-=1; s.send_error(503); return None
+        return super().send_head()
 class S(http.server.ThreadingHTTPServer): allow_reuse_address=True
 def serveur(d,port):
     s=S(("",port),functools.partial(H,directory=d)); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
-ko=[]
+ko=[]; PANNES={}      # PANNES : adresse -> nombre de réponses 503 à donner, sur le port 8303
 def ok(c,t,x=""):
     print(("  ok  " if c else "ÉCHEC ")+t+(" : "+str(x) if x and not c else ""));  ko.append(t) if not c else None
 LANCER="""([id,x])=>{localStorage.setItem('uboot_tuto','1');const d=__dbg;d.startMission(d.SCENARIOS.find(s=>s.id===id));const G=d.G;G.planeT=1e9;G.air=false;G.sub.depth=G.sub.tDepth=12;eval(x)}"""
@@ -142,5 +146,18 @@ def main():
         pg.evaluate("()=>{savePatrol();versMenu()}"); pg.wait_for_timeout(300); ok(pg.is_visible("#bandeauMaj"),"le bandeau attend au menu"); pg.click("#bandeauMaj"); pg.wait_for_timeout(2500); ok(pg.evaluate("VERSION")==n,"la nouvelle version démarre",pg.evaluate("VERSION")); ok(pg.is_visible(".go.resume"),"la patrouille est toujours là")
         k=pg.evaluate("caches.keys()"); ok("odyssee-v1" in k,"les autres applis gardent leurs copies",k); pg.wait_for_timeout(1500); s.shutdown(); s.server_close(); pg.reload(); pg.wait_for_timeout(2500); ok(pg.evaluate("sndOK===SND_TOTAL"),"hors ligne, sons compris",pg.evaluate("sndOK")); r=pg.evaluate("async()=>{const c=await caches.open('uboot-navires-1');return [(await c.keys()).length,Object.values(VUES).reduce((t,v)=>t+v.v.length,0)]}"); ok(r[0]==r[1],"hors ligne, navires compris",r)
         pg.goto("http://localhost:8302/guide.html"); ok("Guide" in pg.title(),"le guide s'ouvre hors ligne"); pg.goto("http://localhost:8302/index.html"); ok("Guide" not in pg.title(),"et ne remplace pas le jeu"); b.close()
+    with sync_playwright() as p:
+        print("Réseau qui flanche, puis plus de réseau"); shutil.rmtree(W); shutil.copytree(R,W,ignore=shutil.ignore_patterns('.git','node_modules','android','www')); s=serveur(W,8303); b=p.chromium.launch(); U="http://localhost:8303/"; att=lambda e: pg.wait_for_function(f"HorsLigne.etat==='{e}'",timeout=45000)
+        c=b.new_context(viewport={"width":360,"height":740}); pg=c.new_page(); PANNES["/img/zentrale.webp"]=99; pg.goto(U); att("panne"); ok("Pas encore" in pg.inner_text("#horsLigne"),"le jeu incomplet se dit pas encore jouable")
+        PANNES.clear(); PANNES.update({"/js/tir.js":2,"/sons/klaxon.mp3":99,"/img/navires/tramp-3.webp":99}); pg.click("#horsLigne"); att("partiel"); ok("il manque" in pg.inner_text("#horsLigne"),"un son manquant ne se perd plus en silence"); pg.screenshot(path=f"{D}/horsligne_partiel.png",full_page=True)
+        PANNES.clear(); pg.click("#horsLigne"); att("pret"); ok("Prêt" in pg.inner_text("#horsLigne"),"toucher la ligne finit le téléchargement")
+        r=[]; v=json.load(open(W+"/version.json"))["version"]
+        for n in ("91.0.0","92.0.0","93.0.0","94.0.0"):
+            for f in ("sw.js","js/base.js"): t=open(f"{W}/{f}").read().replace(f'VERSION="{v}"',f'VERSION="{n}"'); open(f"{W}/{f}","w").write(t)
+            v=n; pg.wait_for_timeout(1100); pg.close(); pg=c.new_page(); pg.goto(U); pg.wait_for_timeout(6000); r.append(pg.evaluate("VERSION"))
+        ok(r==["91.0.0","92.0.0","93.0.0","94.0.0"],"une nouvelle version se met en place dès la première ouverture",r); att("pret"); pg.locator("#horsLigne").scroll_into_view_if_needed(); pg.screenshot(path=f"{D}/horsligne_pret.png"); pg.close(); s.shutdown(); s.server_close()
+        for u in ("","index.html?x=1","#a"):
+            pg=c.new_page(); pg.goto(U+u); pg.wait_for_timeout(1500); ok(pg.evaluate("typeof SCENARIOS!=='undefined'&&HorsLigne.etat==='pret'"),"réseau coupé : le jeu s'ouvre par « /"+u+" »",pg.evaluate("HorsLigne.etat")); pg.close()
+        b.close()
     print(f"\n{len(ko)} échec(s)"); sys.exit(1 if ko else 0)
 if __name__=="__main__": main()

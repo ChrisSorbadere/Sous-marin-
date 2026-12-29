@@ -115,6 +115,7 @@ function showBrief(){
       <button class="go" id="resetCar" style="padding:9px 6px;font-size:11.5px;color:#d98a76">Tout effacer</button>
     </div>
     ${QUICK_HINT}
+    <button id="horsLigne"></button>
     <div style="text-align:center;margin-top:8px;font-size:10px;color:var(--phos)">version ${VERSION}</div>`;
   updateSndStat();
   const list=card.querySelector("#scenList");
@@ -168,7 +169,7 @@ function showBrief(){
   };
   $("#majBtn").onclick=()=>Maj.verifier();
   card.querySelector("#showKtb").onclick=showLogbook;
-  if(typeof Maj!=="undefined") Maj.auMenu();
+  if(typeof Maj!=="undefined") Maj.auMenu(); if(typeof HorsLigne!=="undefined") HorsLigne.peindre();
   card.querySelector("#showUpg").onclick=showUpgrades;
   card.querySelector("#showAch").onclick=showAchievements;
   card.querySelector("#showOpt").onclick=showOptions; card.querySelector("#showEq").onclick=()=>showEquipage();

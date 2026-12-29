@@ -17,7 +17,8 @@ const Maj=(()=>{
     if(p.apk) return void(location.href=p.apk);
     if(p.sw){ navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true}); p.sw.postMessage("activer"); return; }
     poser(p.version); LU().reload(); }
-  function annoncer(p){ M.pret=p; if(!enJeu()&&!M.touche&&!p.apk&&document.body.classList.contains("menu")&&lire(ESSAI)!==p.version) appliquer(); else bandeau(); }
+  // Service worker : demandée pendant que la page se charge encore, l'activation reste bloquée dans Chrome. On laisse passer 2,5 s de calme.
+  function annoncer(p){ if(p.sw&&!p.calme){ p.calme=true; return void setTimeout(annoncer,2500,p); } M.pret=p; if(!enJeu()&&!M.touche&&!p.apk&&document.body.classList.contains("menu")&&lire(ESSAI)!==p.version) appliquer(); else bandeau(); }
   M.auMenu=()=>bandeau();
   async function chercherApk(){
     const v=await (await fetch("https://raw.githubusercontent.com/"+DEPOT+"/main/version.json",{cache:"no-store"})).json();
@@ -27,7 +28,8 @@ const Maj=(()=>{
     try{ await LU().downloadBundle({url:"https://github.com/"+DEPOT+"/releases/download/web-v"+v.version+"/uboot-web-"+v.version+".zip",bundleId:v.version}); }catch(e){ if(!/exist/i.test(String(e&&e.message))) throw e; }
     await LU().setNextBundle({bundleId:v.version}); return {version:v.version};
   }
-  let reg=null; const guetter=r=>{ if(r.waiting&&navigator.serviceWorker.controller) annoncer({sw:r.waiting}); r.addEventListener("updatefound",()=>{ const w=r.installing; if(w) w.addEventListener("statechange",()=>{ if(w.state==="installed"&&navigator.serviceWorker.controller) annoncer({sw:w}); }); }); };
+  let reg=null; const guetter=r=>{ const suivre=()=>{ const w=r.installing; if(w) w.addEventListener("statechange",()=>{ if(w.state==="installed"&&navigator.serviceWorker.controller) annoncer({sw:w}); }); };
+    if(r.waiting&&navigator.serviceWorker.controller) annoncer({sw:r.waiting}); suivre(); r.addEventListener("updatefound",suivre); };      // l'installation a pu commencer avant qu'on écoute
   let dern=0;
   M.auto=async force=>{ if(!navigator.onLine||(!force&&Date.now()-dern<3600000)) return; dern=Date.now();
     try{ if(natif()){ if(LU()){ const p=await chercherApk(); if(p) annoncer(p); } } else if(reg) await reg.update(); }catch(e){} };
@@ -39,8 +41,7 @@ const Maj=(()=>{
   addEventListener("pointerdown",()=>{ M.touche=true; },{capture:true,passive:true});
   const auRetour=()=>{ M.touche=false; setTimeout(()=>M.auto(false),1500); };
   if(natif()){ const A=greffon("App"); if(A) A.addListener("appStateChange",e=>{ if(e&&e.isActive) auRetour(); else savePatrol(); }); }
-  else if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{ reg=r; guetter(r); dern=Date.now(); r.update().catch(()=>{});
-    navigator.serviceWorker.ready.then(x=>x.active&&x.active.postMessage("sons")); }).catch(()=>{}));
+  else if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{ reg=r; guetter(r); dern=Date.now(); r.update().catch(()=>{}); }).catch(()=>{}));
   addEventListener("visibilitychange",()=>{ if(!document.hidden&&!natif()) auRetour(); });
   setTimeout(()=>M.auto(true),4000);
   return M;

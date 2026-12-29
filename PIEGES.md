@@ -13,6 +13,8 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-29] Mise à jour web : `skipWaiting` demandé dans la première seconde de la page reste sans effet (Chrome, une fois sur deux) et un rechargement forcé fige la page. `annoncer` attend donc 2,5 s. Et `guetter` doit suivre `r.installing` : l'installation peut commencer avant l'écoute.
+- [2026-12-29] Hors connexion : l'installation du service worker était tout ou rien (`addAll`, tout retéléchargé) et les sons perdus en silence ; sur un réseau lent, le jeu ne s'ouvrait jamais sans réseau. `sw.js` reprend fichier par fichier, `js/horsligne.js` complète et affiche l'état au menu. L'adresse sans barre finale (`/Sous-marin-`) sort de la portée : elle ne marche pas hors ligne.
 - [2026-12-26] Navires : les images viennent de `outils/navires-3d.py` (Blender, `pip install bpy`), modèles compris. Pour en changer un : `rendu <nom> <dossier>`, puis `range <dossier>`, puis augmenter `NAV_CACHE` dans `sw.js`. Hauteurs et longueurs doivent rester celles de `PLANS` : le télémètre et les touches s'en servent (tests G3). L'ancien dessin (`navireTrace`) reste en secours.
 - [2026-12-26] Campagne (`js/campagne.js`) : `uboot_camp` garde `y` et `p` comme avant ; 1939 est une étape à part (`pro`), sans avancer `p`. Une ancienne campagne n'a pas `pro` et compte 12 patrouilles. `etapeDe` fait le lien avec `ETAPES`.
 - [2026-12-26] `uboot_ouvert` : absent, il se calcule une fois (« tout » si une carrière existe). Ne jamais refermer une mission.
