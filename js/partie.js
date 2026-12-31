@@ -243,12 +243,13 @@ function spawnConvoy(scen){
     G.contacts.push({type:"escort", x:clamp(cxc+ox,60,WORLD-60), y:clamp(cyc+oy,60,WORLD-60),
       hdg:course, spd:6, alive:true, state:"patrol", fixT:0, dcT:0, lkx:0, lky:0, px:0, py:0, hp:6, tons:1300});
   }
+  poseFond(scen,cxc,cyc,course);
   G.allies=[];
   for(let a=0;a<(scen.pack||0);a++){
     const side=(a%2?1:-1);
     G.allies.push({x:clamp(cxc+Math.cos(beam)*side*2200,80,WORLD-80),
                    y:clamp(cyc+Math.sin(beam)*side*2200,80,WORLD-80),
-                   hdg:course, spd:5.5, torpT:200+a*140+Math.random()*120, num:112+a*23});
+                   hdg:course, spd:5.5, torpT:200+a*140+Math.random()*120, num:numerosMeute(anneeJeu())[a%2]});
   }
 }
 /* ---------- hazards : minefields near coasts ---------- */

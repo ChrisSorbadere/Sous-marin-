@@ -13,6 +13,7 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-31] Grands convois (`G.fond`, `js/imprevus.js`) : un décor calculé à partir de `G.t`, à l'opposé du joueur, jamais dessiné à moins de 3 600 m (`FOND_MIN`, au-delà de la portée des torpilles). Vus de flanc, les rangs réels (450 m) se cachaient derrière les cargos proches : ils sont écartés à 1 100 m. Ne pas en faire des `contacts` : le tir, l'écoute et l'équilibre reposent sur cinq ou six cargos.
 - [2026-12-31] Ce qui dépend de l'année est groupé dans `js/monde.js` : `numeroBateau`, `camPossible`, `tauxRates`, `escortesAn`. Seuls les 30 à 35 % de ratés de 1940 et l'amélioration fin 1942 sont sourcés ; les autres taux sont des estimations. 1942 garde les réglages d'avant.
 - [2026-12-31] Campagne : la carte (`ligneCamp`), le télégramme (`ordreBdu`) et la partie (`scenarioCamp`) passent par `escortesCamp` et `avionsCamp`. Ne pas récrire un nombre d'escortes en dur dans un texte.
 - [2026-12-31] Biber : `seul()` coupe voix, radio, blessés, moral, expérience et officiers. Tout nouveau message d'équipage doit en tenir compte.

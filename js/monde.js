@@ -354,8 +354,13 @@ function anneeJeu(){ return (G&&G.scenario&&(G.scenario.campYear||G.scenario.an)
 // le bateau de l'année, toujours un type VII réel et en service à cette date : U-46 (nov. 1938), U-552 (4 déc. 1940, à l'instruction dès avril 1944), U-995 (sept. 1943, au front en juin 1944)
 const numeroBateau=an=>an<=1940?"46":an<=1943?"552":"995";
 const seul=()=>!!(G&&G.scenario&&G.scenario.biber);           // le Biber : un seul homme à bord
-// premier navire CAM en convoi le 28 mai 1941 : aucun avant juin 1941
-function camPossible(){ const a=anneeJeu(); if(a!==1941) return a>1941; if(G.scenario.jour) return G.scenario.jour[1]>=6; dateBdu(); return G.jour[1]>=6; }      // en campagne, G.jour n'est posé qu'à la fin de newGame
+// navires CAM : premier convoi le 28 mai 1941 ; retirés des convois d'Amérique du Nord (HX, SC) en août 1942, dernier vol sur la route de Freetown le 28 juillet 1943
+function camPossible(){ const a=anneeJeu(); if(a<1941||a>1943) return false; const m=G.scenario.jour?G.scenario.jour[1]:(dateBdu(),G.jour[1]), t=a*12+m; return t>=1941*12+6&&t<=(G.scenario.id==="atlantic"?1942*12+8:1943*12+7); }
+// la meute : bateaux réels de type VII, en service à cette date
+const numerosMeute=an=>an<=1940?[99,101]:an===1941?[96,101]:an===1942?[96,575]:an===1943?[373,575]:[956,997];
+// navires d'un convoi HX, moyenne de l'année (1945 : estimation, chiffre de 1944)
+const TAILLE_HX={1939:20,1940:38,1941:44,1942:34,1943:56,1944:74}, tailleConvoi=an=>TAILLE_HX[clamp(an,1939,1944)];
+const enGros=n=>n<30?"une vingtaine de navires":n<37?"plus de trente navires":n<40?"près de quarante navires":n<50?"plus de quarante navires":n<70?"plus de cinquante navires":"plus de soixante-dix navires";      // en campagne, G.jour n'est posé qu'à la fin de newGame
 // part de torpilles défectueuses : 30 à 35 % relevés en Norvège (avril 1940), nette amélioration fin 1942 ; les autres années sont estimées
 const tauxRates=an=>an<=1940?0.32:an===1941?0.22:an===1942?0.14:0.07;
 // escortes d'un convoi selon l'année, [au moins, au plus] ; 1941 et 1942 gardent le nombre de la mission
@@ -371,10 +376,10 @@ const SCENARIOS=[
    line:"3 cargos · 1 escorte · côte — coulez-en 2.",
    merchants:3, escorts:1, air:false, need:2, coast:0.95},
   {id:"atlantic", an:1942, name:"Convoi de l'Atlantique",
-   line:"5 cargos · 2 escortes · aviation — coulez-en 3.",
+   line:"Grand convoi, 5 cargos à portée · 2 escortes · aviation — coulez-en 3.",
    merchants:5, escorts:2, air:true, need:3, coast:0.45},
   {id:"meute", an:1942, name:"Meute (Rudeltaktik)",
-   line:"6 cargos · 2 escortes · 2 U-Boots alliés — coulez-en 4 ensemble.",
+   line:"Grand convoi, 6 cargos à portée · 2 escortes · 2 U-Boots alliés — coulez-en 4 ensemble.",
    merchants:6, escorts:2, air:false, need:4, coast:0.3, pack:2},
   {id:"scapa", an:1939, name:"Pénétration de mouillage",
    line:"Nuit. Une baie fermée, une vedette dans la passe, un CUIRASSÉ au mouillage.",

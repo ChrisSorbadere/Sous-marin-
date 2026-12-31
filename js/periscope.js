@@ -59,8 +59,10 @@ function vuePeri(w,h,cx,s,uzo,V){
   if(astre){ const c=nuit?[240,236,210]:rasant>0.4?[255,186,110]:[255,250,230], am=(nuit?G.moon*0.8:0.75)*(1-A.couvert); for(let k=0;k<54;k++){ const f=k/54, yy=hz+Math.pow(f,1.6)*(V.cy+V.r-hz), sp=(2+f*46)*DPR*(0.5+sea); cx.fillStyle=rgb(c,(0.62-f*0.45)*am*(0.25+0.75*Math.abs(Math.sin(G.t*2.1+k*1.7)))); cx.fillRect(ax+Math.sin(k*9.7+G.t*1.6)*sp-(3+f*10)*DPR,yy,(6+f*22)*DPR,(0.9+f*1.6)*DPR); } }
   // fumées de navires encore sous l'horizon
   for(const o of fumeesVisibles()){ if(!voit(o.b,0.1)) continue; const k=clamp(1-(o.d-visR)/4600,0.25,1), x=X(o.b), q=(3.2+k*3.4)*DPR*(s.zoom?2:1); panache(cx,x,hz+q*0.2,q,8,G.t*0.35+o.c.x%50,true,Math.sin(G.moonBrg)>0?1:-1,0.34*k*(1-fog)*(1-A.couvert*0.4)); }
+  // les autres colonnes du convoi : coques à l'horizon, puis seulement leurs fumées
+  const fond=[]; { const pf=fumeesFond(visR); for(const o of convoiFond(visR*1.15+pf)){ if(!voit(o.b,0.05)) continue; if(o.d<=visR*1.15) fond.push(o); else if(o.i%2===0){ const k=clamp(1-(o.d-visR)/4600,0.2,1), q=(3.4+k*3.2)*DPR*(s.zoom?2:1); panache(cx,X(o.b),hz+q*0.2,q,5,G.t*0.35+o.i*7,true,Math.sin(G.moonBrg)>0?1:-1,0.36*k*(1-fog)*(1-A.couvert*0.4)); } } }
   // tout ce qui flotte, du plus loin au plus près
-  const objets=[], drawn=[]; let centre=null,cRel=99;
+  const objets=fond.map(o=>({t:"n",c:o.c,dM:o.d,b:o.b,edge:clamp((visR*1.15-o.d)/(visR*0.30),0,1)})), drawn=[]; let centre=null,cRel=99;
   for(const c of G.contacts){ if(!c.alive) continue; const b=angTo(s.x,s.y,c.x,c.y), rel=norm(b-cap), dM=dist(s.x,s.y,c.x,c.y); if(Math.abs(rel)>FOV*1.15||dM>visR*1.18) continue;
     const edge=clamp((visR*1.15-dM)/(visR*0.30),0,1); shipInfo(c); if(Math.abs(rel)<FOV){ drawn.push({c,dM,rel,edge}); if(edge>0.4&&Math.abs(rel)<FOV*0.7&&!c.ident&&pavillonLisible(c,dM,A,fog)) c.ident=true; if(dM<=visR&&Math.abs(rel)<Math.abs(cRel)){ cRel=rel; centre={c,dM}; } }
     objets.push({t:"n",c,dM,b,edge}); }

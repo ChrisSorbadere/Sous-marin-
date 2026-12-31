@@ -72,8 +72,8 @@ const BDU_ORDERS={
   ecole:"Un cargo sans escorte passe dans votre secteur. Mer calme, plein jour. L'équipage vous guide : trouver, viser, tirer, puis disparaître.",
   wolf:"Cargo isolé signalé dans votre secteur, escorté d'une seule corvette. Interceptez et coulez. Économisez vos torpilles.",
   coastal:"Trafic côtier dense. Trois cargos, {esc}. Gare aux hauts-fonds et aux champs de mines. Coulez-en deux.",
-  atlantic:"Convoi HX en route vers l'Angleterre : cinq navires, {esc}, {air}. Restez au contact, attaquez de nuit.",
-  meute:"Rudeltaktik. Deux U-Boote de la meute sont sur le convoi, gardé par {esc}. Coordonnez-vous — chaque navire compte.",
+  atlantic:"Convoi HX en route vers l'Angleterre, {gros}. Vous abordez une aile : cinq cargos, {esc}, {air}. Restez au contact, attaquez de nuit.",
+  meute:"Rudeltaktik. Deux U-Boote de la meute sont sur le convoi, {gros}. De votre côté : six cargos, {esc}. Coordonnez-vous — chaque navire compte.",
   drumbeat:"Opération Paukenschlag. La côte américaine n'applique pas le black-out : les cargos se découpent sur les lumières des villes. Chasse libre.",
   river:"Pénétrez le golfe du Saint-Laurent. Chenal étroit, courant, fonds de 30 à 60 m : plonger profond est impossible. Trafic sans escorte, aviation active.",
   scapa:"Un cuirassé est au mouillage dans une baie gardée. Franchissez la passe de nuit, torpillez, ressortez. Prien l'a fait — à vous.",
@@ -215,7 +215,7 @@ function convoiType(){ const a=anneeJeu(); return a<=1940?"HX":["HX","SC"][G.jou
 // l'ordre dit les escortes et les avions réels de cette patrouille
 function ordreBdu(sc){
   const e=sc.escorts||0, mot=["aucune","une","deux","trois","quatre","cinq","six"][e]||e, avions=sc.air&&!(sc.camp&&eraFor(sc.campYear).plane===0);
-  return (BDU_ORDERS[sc.id]||sc.line).replace("Convoi HX","Convoi "+convoiType()).replace("{esc}",mot+" escorte"+(e>1?"s":"")).replace("{air}",avions?"couverture aérienne possible":"aucun avion attendu").replace("d'une seule corvette",e>1?"de "+mot+" corvettes":"d'une seule corvette");
+  return (BDU_ORDERS[sc.id]||sc.line).replace("Convoi HX","Convoi "+convoiType()).replace("{esc}",mot+" escorte"+(e>1?"s":"")).replace("{gros}",enGros(tailleConvoi(anneeJeu()))).replace("{air}",avions?"couverture aérienne possible":"aucun avion attendu").replace("d'une seule corvette",e>1?"de "+mot+" corvettes":"d'une seule corvette");
 }
 function showBriefing(sc,opt){
   opt=opt||{};

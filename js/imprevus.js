@@ -20,6 +20,21 @@ function indices(dt){
   if(fumeesVisibles().length){ if(G.fumDit!==n){ G.fumDit=n; say("Fumée à l'horizon, au "+cap3(b)+" ! Plusieurs panaches, un convoi.","cmd","wache"); conseilRoute(c.x,c.y,G.convoyBase); G.sonDit=G.t+500; } return; }
   if(s.depth>=8&&s.vel<3.4&&d<HYDRO_BASE*1.75&&!G.sound.some(q=>q.type==="cargo")&&!(G.sonDit>G.t)){ G.sonDit=G.t+420; say(["Un grondement, très loin "+versOu(b)+". Beaucoup d'hélices.","Toujours ce grondement "+versOu(b)+"."][G.sonN?1:0],"cmd","horcher"); G.sonN=1; }
 }
+// H3 : le reste du convoi, des colonnes entières derrière les cargos à portée. Un décor : ni cible, ni bruit, ni calcul à chaque pas ; la place se déduit de G.t.
+const FOND_MIN=3600;                                             // jamais plus près à l'œil : hors de portée des torpilles (3 200 m)
+function poseFond(sc,x,y,cap){ G.fond=null; if(!(sc.merchants>=4)) return; const n=tailleConvoi(anneeJeu())-sc.merchants, b=cap+Math.PI/2, cote=(G.sub.x-x)*Math.cos(b)+(G.sub.y-y)*Math.sin(b)>0?-1:1; G.fond={x,y,cap,cote,n,t:G.t}; }
+function navireFond(F,i){                                        // cinq rangs, colonnes à 600 m ; navires à 1 100 m au lieu de 450, car ils sont dessinés 2,6 fois trop gros : sinon tout se cache derrière les cargos proches
+  const col=Math.floor(i/5), rang=i%5, a=5*KN*(G.t-F.t)+(2-rang)*1100+(alea(col+7300)-.5)*900+(alea(i+7000)-.5)*240, l=F.cote*(3000+col*600+(alea(i+7100)-.5)*160);
+  return {x:F.x+Math.cos(F.cap)*a-Math.sin(F.cap)*l,y:F.y+Math.sin(F.cap)*a+Math.cos(F.cap)*l}; }
+function convoiFond(portee){
+  const F=G.fond, s=G.sub, L=[]; if(!F) return L;
+  for(let i=0;i<F.n;i++){ const p=navireFond(F,i), d=dist(s.x,s.y,p.x,p.y); if(d>portee||landAt(p.x,p.y)) continue;
+    L.push({d:Math.max(d,FOND_MIN),b:angTo(s.x,s.y,p.x,p.y),i,c:{kind:alea(i+7200)<0.25?"tanker":"liberty",hdg:F.cap,nm:"f"+i,vNow:5}}); }
+  return L; }
+function fumeesFond(vis){ const L=todInfo(G.env.clock).light, w=G.env.weather; return L<0.45||w.fog>0.4||w.sea>0.6?0:(G.sub.depth<4?4200:2600)*(1-w.fog); }
+function voirFond(){
+  const s=G.sub; if(!G.fond||G.fondDit||chasse()||G.t<(G.fondT||0)||!(s.depth<4||(s.peri>0.9&&s.depth<=PERISCOPE_DEPTH))) return; G.fondT=G.t+8;
+  if(convoiFond(currentVisRange()).length<4) return; G.fondDit=true; say("Derrière eux, d'autres colonnes à perte de vue. Trop loin pour nous : tenons-nous-en aux plus proches.","cmd","wache"); }
 // de nuit, en surface, au milieu des colonnes : l'Asdic ne voit pas un bateau en surface et les veilleurs regardent dehors
 function dansLesColonnes(){ const s=G.sub; if(s.depth>=4||todInfo(G.env.clock).light>0.4) return false; let n=0; for(const c of G.contacts) if(c.alive&&c.type==="cargo"&&!c.loner&&!c.moored&&dist(c.x,c.y,s.x,s.y)<750) n++; return n>=2; }
 
@@ -64,4 +79,4 @@ function bateauAmi(){
 }
 // ligne sobre au bilan : combien d'hommes étaient à bord, estimation
 function bilanHumain(L){ const N=L.filter(e=>e.tons>0&&!/Prime|dépôt|grue|batterie|mines/i.test(e.label)); if(!N.length) return ""; const h=N.reduce((t,e)=>t+hommesA(e.label),0), tr=N.some(e=>/transport|cuirassé|croiseur|porte-avions/i.test(e.label)); return (N.length>1?"À bord de ces navires":"À bord de ce navire")+(h?", environ "+h+" marins"+(tr?" et plusieurs centaines d'autres hommes":""):", plusieurs centaines d'hommes")+"."; }
-function imprevus(dt){ indices(dt); machines(dt); tientRemorque(dt); imprevu(); moments(); bateauAmi(); }
+function imprevus(dt){ indices(dt); voirFond(); machines(dt); tientRemorque(dt); imprevu(); moments(); bateauAmi(); }
