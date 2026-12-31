@@ -50,21 +50,27 @@ function ordresCamp(){
   const E=ETAPES[i], ok=id=>id!=="v2"||loadCareer().tonnage>=100000, tire=(L,non)=>{ const A=L.filter(id=>ok(id)&&id!==non), B=A.filter(id=>!(c.derniers||[]).includes(id)), P=B.length?B:A; return P[Math.floor(Math.random()*P.length)]; };
   const a=tire(E.c), b=tire(E.s,a)||E.s.find(x=>x!==a&&ok(x)); c.ordres={cle,ids:[a,b]}; saveCamp(c); return c.ordres.ids;
 }
+// ce que l'année et la mission précédente changent : escortes [au moins, au plus] et avions
+function escortesCamp(b,c){ const [mn,mx]=escortesAn(b,c.y), u=SUITES[c.suite]||{}; if(!u.esc||!b.merchants||mx<2) return [mn,mx]; const e=mx+u.esc; return [e,e]; }
+const avionsCamp=(b,c)=>!!b.air&&eraFor(c.y).plane>0&&(SUITES[c.suite]||{}).air!==false;
+const escMot=n=>n+" escorte"+(n>1?"s":"");
+function ligneCamp(b,c){ const [mn,mx]=escortesCamp(b,c), l=ligneDe(b,besoin({...b,campYear:c.y})); return b.merchants?l.replace(/\d escortes?/,mn<mx?mn+" ou "+escMot(mx):escMot(mx)).replace(" · aviation",avionsCamp(b,c)?" · aviation":""):l; }
 function scenarioCamp(id){
   const c=loadCamp(), i=etapeDe(c), E=ETAPES[i], b=SCENARIOS.find(s=>s.id===id), u=SUITES[c.suite]||{}, sc={...b,camp:true,campYear:c.y,name:b.name+", "+E.q.toLowerCase(),line:"Patrouille "+numeroDe(c)+" sur "+totalDe(c)+" · "+eraFor(c.y).name};
-  sc.jour=[E.j[0]+Math.floor(Math.random()*(E.j[1]-E.j[0]+1)),E.j[2]]; if(u.esc&&b.merchants&&b.escorts>1) sc.escorts=b.escorts+u.esc; if(u.air===false) sc.air=false; if(u.torp) sc.torpPlus=u.torp; if(u.sur) sc.radioSure=true; return sc;
+  sc.jour=[E.j[0]+Math.floor(Math.random()*(E.j[1]-E.j[0]+1)),E.j[2]]; const [mn,mx]=escortesCamp(b,c); sc.escorts=mn+Math.floor(Math.random()*(mx-mn+1)); if(!avionsCamp(b,c)) sc.air=false; if(u.torp) sc.torpPlus=u.torp; if(u.sur) sc.radioSure=true; return sc;
 }
 function startCampaignPatrol(id){
   const ids=ordresCamp(), sc=scenarioCamp(ids.includes(id)?id:ids[0]); showBriefing(sc); G.era=eraFor(sc.campYear); G.campYear=sc.campYear;
 }
 function showCampagne(){
   heroOff(); const c=loadCamp(), E=ETAPES[etapeDe(c)], ids=ordresCamp(), u=SUITES[c.suite], g=equipage.tout().camp, abs=ORDRE_POSTES.filter(id=>g[id].abs);
-  card.innerHTML=`<h1>${E.q}</h1><div class="sub">Campagne, patrouille ${numeroDe(c)} sur ${totalDe(c)} · ${eraFor(c.y).name}</div>
+  card.innerHTML=`<h1>${E.q}</h1><div class="sub">Campagne, patrouille ${numeroDe(c)} sur ${totalDe(c)} · U-${numeroBateau(c.y)} · ${eraFor(c.y).name}</div>
+    ${c.y>1940&&c.p%2===0&&numeroBateau(c.y)!==numeroBateau(c.y-1)?`<p class="suite">Nouveau bateau : l'U-${numeroBateau(c.y)}. Votre équipage vous suit.</p>`:""}
     ${u?`<p class="suite">${u.t}</p>`:""}${abs.length?`<p class="suite">À l'hôpital, absent cette fois : ${abs.map(id=>CREW[id].name).join(", ")}.</p>`:""}
     <div class="gazette"><b>${E.n[0]}</b><p>${E.n[1]}</p></div>
     <div class="lettre"><p>${E.l[1]}</p><cite>${E.l[0]}</cite></div>
     <div class="ktbT">Le B.d.U. vous laisse le choix</div>
-    ${ids.map(id=>{ const s=SCENARIOS.find(x=>x.id===id), w=SUITES[id], n=besoin(s); return `<button class="go big ordre" data-ordre="${id}"><span class="bt">${s.name}</span><span class="bl">${ligneDe(s,n)}</span><span class="bl"><b class="rq${RISQUE_CAMP[id]||1}">Risque ${MOT_RISQUE[RISQUE_CAMP[id]||1]}</b>${w?". Réussi : "+w.si+".":""}</span></button>`; }).join("")}
+    ${ids.map(id=>{ const s=SCENARIOS.find(x=>x.id===id), w=SUITES[id]; return `<button class="go big ordre" data-ordre="${id}"><span class="bt">${s.name}</span><span class="bl">${ligneCamp(s,c)}</span><span class="bl"><b class="rq${RISQUE_CAMP[id]||1}">Risque ${MOT_RISQUE[RISQUE_CAMP[id]||1]}</b>${w?". Réussi : "+w.si+".":""}</span></button>`; }).join("")}
     <button class="go" id="backBtn">Retour</button>`;
   for(const b of card.querySelectorAll("[data-ordre]")) b.onclick=()=>startCampaignPatrol(b.dataset.ordre); $("#backBtn").onclick=showBrief; ovl.classList.remove("hide"); ovl.scrollTop=0;
 }
@@ -88,5 +94,5 @@ function toutOuvert(){
 function groupesOuverts(){ const n=loadCareer().patrols, i=OUVERTURES.filter(o=>o[0]<=n).length; return {ids:new Set(["ecole","v2",...OUVERTURES.slice(0,toutOuvert()?9:i).flatMap(o=>o[1])]),neuf:toutOuvert()?new Set():new Set(OUVERTURES[i-1][1]),suite:toutOuvert()?null:OUVERTURES[i]||null,reste:toutOuvert()?0:OUVERTURES[i]?OUVERTURES[i][0]-n:0}; }
 
 /* ---------- objectif selon la difficulté ---------- */
-function besoin(sc){ const d=loadDiff(); return sc.id==="atlantic"?(d==="as"?3:2):sc.id==="meute"&&d==="recrue"?3:sc.need; }
+function besoin(sc){ const d=loadDiff(); return sc.id==="atlantic"?(d==="as"&&!(sc.campYear>=1943)?3:2):sc.id==="meute"&&d==="recrue"?3:sc.need; }
 const ligneDe=(sc,n)=>sc.line.replace(/coulez-en \d/,"coulez-en "+(n==null?besoin(sc):n));

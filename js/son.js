@@ -162,6 +162,7 @@ const VOIX_SUR=[[/^Tube rechargé/,"rohr"],[/^Radio B/,"funkspruch"],[/^Plongée
   [/Voie d'eau !|voie d'eau !/,"wassereinbruch"],[/Départ de feu|Court-circuit/,"feuer"],[/L'air se vicie|CO₂ critique/,["schlechteluft","zeit"]],[/Batterie à plat/,["batterie","zeit"]],[/Cote d'écrasement/,["haelt","lange"]],[/nous fait enfoncer/,["durchsacken","lange"]],[/Ventilation/,"luft"],[/sanglots|On va tous/,"panik"],[/Fehlschuss/,"fehlschuss"],[/a sombré|TOUCHÉ !/,"sinkt"],[/Un homme est blessé/,"schaden"]];
 let vxNode=null, vxFin=0, vxPrio=0, vxDer={}, vxPrise={};
 function voix(id,vol){
+  if(G&&G.running&&seul()) return false;                       // seul à bord du Biber : aucune voix
   const v=VOIX[id], ac=audio(); if(!v||!ac||document.hidden||choixSon("vx_"+id)==="x") return false;
   const base="vx_"+id, dispo=[base,base+"_2"].filter(n=>SND[n]); if(!dispo.length) return false;
   const t=ac.currentTime; if(t-(vxDer[id]==null?-99:vxDer[id])<v[3]) return false;

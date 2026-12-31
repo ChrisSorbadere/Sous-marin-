@@ -71,9 +71,9 @@ const SCEN_GROUPS=[
 const BDU_ORDERS={
   ecole:"Un cargo sans escorte passe dans votre secteur. Mer calme, plein jour. L'équipage vous guide : trouver, viser, tirer, puis disparaître.",
   wolf:"Cargo isolé signalé dans votre secteur, escorté d'une seule corvette. Interceptez et coulez. Économisez vos torpilles.",
-  coastal:"Trafic côtier dense. Trois cargos, une escorte. Gare aux hauts-fonds et aux champs de mines. Coulez-en deux.",
-  atlantic:"Convoi HX en route vers l'Angleterre : cinq navires, deux escortes, couverture aérienne possible. Restez au contact, attaquez de nuit.",
-  meute:"Rudeltaktik. Deux U-Boote de la meute sont sur le convoi. Coordonnez-vous — chaque navire compte.",
+  coastal:"Trafic côtier dense. Trois cargos, {esc}. Gare aux hauts-fonds et aux champs de mines. Coulez-en deux.",
+  atlantic:"Convoi HX en route vers l'Angleterre : cinq navires, {esc}, {air}. Restez au contact, attaquez de nuit.",
+  meute:"Rudeltaktik. Deux U-Boote de la meute sont sur le convoi, gardé par {esc}. Coordonnez-vous — chaque navire compte.",
   drumbeat:"Opération Paukenschlag. La côte américaine n'applique pas le black-out : les cargos se découpent sur les lumières des villes. Chasse libre.",
   river:"Pénétrez le golfe du Saint-Laurent. Chenal étroit, courant, fonds de 30 à 60 m : plonger profond est impossible. Trafic sans escorte, aviation active.",
   scapa:"Un cuirassé est au mouillage dans une baie gardée. Franchissez la passe de nuit, torpillez, ressortez. Prien l'a fait — à vous.",
@@ -81,7 +81,7 @@ const BDU_ORDERS={
   milchkuh:"Rendez-vous avec le U-tanker. Transbordement en surface — l'aviation alliée semble connaître nos rendez-vous.",
   minelay:"Mouillez 8 mines dans le chenal d'accès du port. En plongée, lentement. Un patrouilleur veille.",
   port:"Raid sur un port ennemi : dépôt de carburant et grues. Au canon, en surface, de nuit. La batterie côtière répliquera.",
-  biber:"Mission Biber : sous-marin de poche, une seule torpille, 20 m de fond. Un cargo au mouillage. Pas de seconde chance.",
+  biber:"Mission Biber : sous-marin de poche. Vous êtes seul à bord, avec deux torpilles et 20 m de fond. Un cargo au mouillage. Aucune recharge.",
   v2:"Opération Prüfstand XII. Remorquez le conteneur de lancement jusqu'au point de tir, émergez, lancez. Secret absolu.",
   survive:"Vous êtes repéré. Trois escortes convergent, l'aviation tourne. Tenez dix minutes — puis rentrez.",
   duel:"Un destroyer vous a pris en chasse. Pas de convoi, pas de renfort. Lui ou vous.",
@@ -209,9 +209,14 @@ function applyDailyMods(spec){
 }
 /* ---------- pre-patrol briefing: the BdU's orders, typed on the teleprinter ---------- */
 let briefTyper=null;
-// date et type de convoi plausibles pour l'année jouée
-function dateBdu(){ if(!G.jour) G.jour=[1+Math.floor(Math.random()*28),anneeJeu()===1939?10:G.scenario.id==="drumbeat"?1:1+Math.floor(Math.random()*12)]; return G.jour[0]+" "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][G.jour[1]-1]+" "+anneeJeu(); }
+// date et type de convoi plausibles pour l'année jouée ; Biber : premières sorties fin août 1944 ; U-995 : au front en juin 1944
+function dateBdu(){ if(!G.jour) G.jour=[1+Math.floor(Math.random()*28),anneeJeu()===1939?10:G.scenario.id==="drumbeat"?1:seul()?9+Math.floor(Math.random()*4):anneeJeu()===1944?6+Math.floor(Math.random()*7):1+Math.floor(Math.random()*12)]; return G.jour[0]+" "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][G.jour[1]-1]+" "+anneeJeu(); }
 function convoiType(){ const a=anneeJeu(); return a<=1940?"HX":["HX","SC"][G.jour?G.jour[0]%2:0]; }
+// l'ordre dit les escortes et les avions réels de cette patrouille
+function ordreBdu(sc){
+  const e=sc.escorts||0, mot=["aucune","une","deux","trois","quatre","cinq","six"][e]||e, avions=sc.air&&!(sc.camp&&eraFor(sc.campYear).plane===0);
+  return (BDU_ORDERS[sc.id]||sc.line).replace("Convoi HX","Convoi "+convoiType()).replace("{esc}",mot+" escorte"+(e>1?"s":"")).replace("{air}",avions?"couverture aérienne possible":"aucun avion attendu").replace("d'une seule corvette",e>1?"de "+mot+" corvettes":"d'une seule corvette");
+}
 function showBriefing(sc,opt){
   opt=opt||{};
   heroOff(); document.body.classList.add("zentrale");
@@ -224,13 +229,13 @@ function showBriefing(sc,opt){
   const tod=todInfo(G.env.clock), hh=Math.floor(((G.env.clock%24)+24)%24), vr=currentVisRange();
   const base=sc.camp ? SCENARIOS.find(x=>x.id===sc.id) : sc;
   dateBdu();
-  const orders=(BDU_ORDERS[sc.id]||sc.line).replace("Convoi HX","Convoi "+convoiType())+(G.mission&&G.missionAnnT>0?" D'autres ordres pourraient suivre par radio.":"")+" — B.d.U.";
+  const orders=ordreBdu(sc)+(G.mission&&G.missionAnnT>0?" D'autres ordres pourraient suivre par radio.":"")+" — B.d.U.";
   const obj = sc.duel?"Couler le destroyer" : sc.survive?"Tenir 10 minutes" : besoin(sc)?("Couler "+(besoin(sc)>1?besoin(sc)+" navires":"un navire"))
     : missionShort(G.mission);
   card.innerHTML=`
     <h1>${sc.name}</h1>
     <div class="sub">${opt.daily?"Défi du jour · "+opt.daily:sc.camp?("Campagne "+sc.campYear+" · "+eraFor(sc.campYear).name):"Ordre de patrouille"}</div>
-    <div class="telex"><div class="telexHd">Funkspruch, geheim. An U 552, ${dateBdu()}</div><div id="telexTxt"></div></div>
+    <div class="telex"><div class="telexHd">Funkspruch, geheim. An ${seul()?"Biber":"U "+numeroBateau(anneeJeu())}, ${dateBdu()}</div><div id="telexTxt"></div></div>
     <div class="statGrid cond">
       <div><b>${hh}h</b><span>${tod.label}</span></div>
       <div><b>${G.env.weather.name}</b><span>météo</span></div>
@@ -346,7 +351,7 @@ function startMission(sc,prepared){
   audio(); if(!prepared || !G){ saidOnceReset(); newGame(sc); } updateFireBtn(); syncSpeedBtns();
   ovl.classList.add("hide"); G.running=true; resize(); equipage.embarque();
   if(G.campYear) say("Patrouille de campagne, "+G.campYear+" — "+G.era.name+".","cmd");
-  say(`U-552 appareille — « ${sc.name} ». ${torpRemaining()} torpilles à bord.`,"cmd");
+  say(`${seul()?"Le Biber":"U-"+numeroBateau(anneeJeu())} appareille — « ${sc.name} ». ${torpRemaining()} torpilles à bord.`,"cmd");
   play("cloche",.5,false);
   tutoStart(sc);
 }
@@ -418,7 +423,7 @@ function showEnd(won){
   const verdict = !won ? (G.loseReason||"Bâtiment perdu.")
     : !G.reussie ? "Aucun navire coulé, objectif non rempli : le BdU ne compte pas cette patrouille."
     : gr.g==="S" ? "Le BdU salue une patrouille exemplaire. Dönitz en personne vous attend sur le quai."
-    : gr.g==="A" ? "Excellente patrouille. L'équipage descend à terre la tête haute."
+    : gr.g==="A" ? (seul()?"Excellente patrouille. Vous descendez à terre la tête haute.":"Excellente patrouille. L'équipage descend à terre la tête haute.")
     : gr.g==="B" ? "Patrouille honorable. Le BdU note votre retour."
     : gr.g==="C" ? "Patrouille médiocre — le BdU attend davantage de mordant."
     : "Retour sans gloire. Le BdU s'interroge sur votre agressivité.";

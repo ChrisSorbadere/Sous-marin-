@@ -54,12 +54,12 @@ function tientRemorque(dt){ if(!(G.remorque>0)) return; if(G.sub.depth<4&&G.sub.
 const hommesA=k=>/transport/i.test(k)?0:/pétrolier/i.test(k)?45:/pêche|vedette/i.test(k)?8:/corvette/i.test(k)?85:/destroyer/i.test(k)?145:/cuirassé|croiseur|porte-avions/i.test(k)?0:40;
 function momentNaufrage(c){
   if((G.momN||0)>=2||c.kind==="neutral"||c.kind==="fisher") return; const nm=shipName(c), surf=G.sub.depth<4, gros=c.kind==="troop"; G.momN=(G.momN||0)+1;
-  const L=gros?[[nm+". Il transportait des soldats, plusieurs centaines peut-être. Le bord se tait.","iwo"]]:G.momN===1?[["Krüger écrit le nom dans le journal : "+nm+". Personne ne parle.","stm"],[nm+". Une quarantaine d'hommes vivaient à bord.","iwo"]]:surf?[["Des canots à la mer. Lange les compte à voix basse, puis s'arrête.","wache"]]:[["On entend craquer la coque qui descend. Schmidt retire ses écouteurs.","horcher"]];
+  const L=seul()?[[nm+". Une quarantaine d'hommes vivaient à bord.","iwo"]]:gros?[[nm+". Il transportait des soldats, plusieurs centaines peut-être. Le bord se tait.","iwo"]]:G.momN===1?[["Krüger écrit le nom dans le journal : "+nm+". Personne ne parle.","stm"],[nm+". Une quarantaine d'hommes vivaient à bord.","iwo"]]:surf?[["Des canots à la mer. Lange les compte à voix basse, puis s'arrête.","wache"]]:[["On entend craquer la coque qui descend. Schmidt retire ses écouteurs.","horcher"]];
   const t=L[Math.floor(Math.random()*L.length)]; (G.moments=G.moments||[]).push({t:G.t+56,fin:G.t+700,x:t[0],q:t[1]});
 }
 function moments(){ if(!G.moments||!G.moments.length||chasse()) return; const m=G.moments[0]; if(G.t<m.t) return; G.moments.shift(); if(G.t<m.fin) say(m.x,"cmd",m.q); }
 function bateauAmi(){
-  if(G.amiDit||G.t<380) return; G.amiDit=true; const c=G.scenario.camp, i=c?etapeDe(loadCamp()):-1;
+  if(G.amiDit||G.t<380||seul()) return; G.amiDit=true; const c=G.scenario.camp, i=c?etapeDe(loadCamp()):-1;
   if(c&&i===7) radioDit("Radio : le B.d.U. rappelle le bateau de Kessler. Troisième nuit sans réponse."); else if((c?G.campYear:G.scenario.an)>=1943&&Math.random()<0.4) radioDit("Radio : le B.d.U. appelle deux bateaux. Un seul répond.");
 }
 // ligne sobre au bilan : combien d'hommes étaient à bord, estimation

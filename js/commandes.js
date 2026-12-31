@@ -11,6 +11,7 @@ const CREW={
   wache:{tag:"VEILLE", name:"Bootsmaat Lange", role:"Quart de passerelle"},
   stm:{tag:"OB.STM.", name:"Obersteuermann Krüger", role:"Navigation"},
 };
+const PILOTE={tag:"PILOTE", name:"Vous, seul à bord", role:"Pilote"};
 function speaker(t){
   if(/^Radio|^Dernier message|BdU|B\.d\.U|SOS|Renseignement|Metox/i.test(t)) return CREW.funker;
   if(/^Hydrophone|hélices|baleine|^Sonar|Asdic est aveugle/i.test(t)) return CREW.horcher;
@@ -24,7 +25,7 @@ function say(txt,cls="",qui){
   radioBeep(txt); voixPour(txt);
   const d=document.createElement("div");
   d.className="msg "+cls;
-  const who=qui?CREW[qui]:speaker(txt);
+  const qw=qui?CREW[qui]:speaker(txt), who=qw&&seul()?PILOTE:qw;
   if(who){ const w=document.createElement("span"); w.className="who"; w.textContent=who.tag; d.appendChild(w); }
   d.appendChild(document.createTextNode(txt));
   if(who&&typeof DIT!=="undefined") DIT[who.tag]={txt,t:performance.now(),cls};
@@ -325,7 +326,8 @@ function launchTorp(aim){
   const s=G.sub;
   const r=Math.random();
   const fm=(G.mod&&G.mod.faulty)?2:1;
-  const fault = G.scenario.ecole ? null : r<0.05*fm ? "premature" : (r<0.14*fm ? "dud" : null);   // jamais de raté pendant la leçon ; sinon ~5% prématurée, ~9% raté (×2 « capricieuses »)
+  const tx=Math.min(0.45,tauxRates(anneeJeu())*fm);
+  const fault = G.scenario.ecole ? null : r<tx*0.36 ? "premature" : (r<tx ? "dud" : null);   // jamais de raté pendant la leçon ; sinon selon l'année, un tiers trop tôt, deux tiers sans exploser (×2 « capricieuses »)
   const noSol = !(s.tdc.on&&s.tdc.valid) && !G.solPrev;
   const fat = hasUpg('fat') && noSol;
   const est=estimateRun(aim);

@@ -7,7 +7,7 @@ const H=Hn(file),{X}=H,W=X.WORLD,dist=X.dist,ang=X.angTo,norm=X.norm;
 function game(seed){
   H.w.Math.random=rng(seed); H.clearTimers(); H.store.uboot_diff=diff; H.store.uboot_tuto='1';
   delete H.store.uboot_upg;
-  let sc=X.SCENARIOS.find(s=>s.id===scId); if(yearArg) sc={...sc,camp:true,campYear:+yearArg};
+  let sc=X.SCENARIOS.find(s=>s.id===scId); if(yearArg) sc={...sc,camp:true,campYear:+yearArg,escorts:X.escortesAn?X.escortesAn(sc,+yearArg)[1]:sc.escorts};
   X.saidOnceReset(); X.newGame(sc); const G=X.G,s=G.sub; G.running=true;
   const f={maxHunt:0,stuck:0,startLand:X.seabedAt(s.x,s.y)<20?1:0,forced:0,sighted:-1,firstFire:-1};
   const set=(d)=>{s.tDepth=Math.max(0,Math.min(300,d)); if(d>s.depth+15&&near0()<3200&&!s.crashT){s.crashT=400;s.blowT=0} if(d<s.depth-15&&(s.air<25||(G.dcs||[]).some(q=>q.tb>G.t))) {s.blowT=400;s.crashT=0}}, near0=()=>Math.min(1e9,...G.contacts.filter(c=>c.alive&&c.type==='escort').map(c=>dist(c.x,c.y,s.x,s.y))), spd=n=>{s.spd=(s.silent&&n>1)?1:n};

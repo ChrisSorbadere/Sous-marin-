@@ -330,6 +330,7 @@ function step(dt){
       if(!reachable) disperseConvoy(G.merchSunk>=G.need);
     }
   }
+  if(seul()) G.morale=100;                                     // pas d'équipage, pas de panique au poste avant
   if(G.morale!=null && G.morale<100 && G.det<25 && s.leak<=0 && s.fire<=0)
     G.morale=clamp(G.morale+0.15*dt,0,100);
   if(G.morale!=null && G.morale<25){ G.panicNoiseT=(G.panicNoiseT==null?20:G.panicNoiseT)-dt;
@@ -660,7 +661,7 @@ function discretion(dt){
     const jour=todInfo(G.env.clock).light, surf=s.depth<4?2.6*(0.3+0.7*jour):0, vit=s.vel*(s.silent?0.45:0.8), tube=s.depth>=4?s.peri*(s.scopeType==="obs"?1.5:0.7)*(s.silent?0.8:1):0, tot=surf+vit+tube+(s.silent?0.1:0.3)-clamp(s.depth/60,0,1)*0.6, portee=tot>0.34?2600*(1-0.333/tot):0;
     if(portee>300&&d<portee+850) k=surf>1.2&&surf>=vit?"surface":s.vel>3.2?"vite":tube>0.35&&(s.silent||tube>vit)?"tube":!s.silent?"lent":null; }
   if(k) G.risque={k,t:G.t}; else if(G.risque&&(chassent||G.t-G.risque.t>10)) G.risque=null;
-  if(k){ G.risqueT=G.risqueT||{}; if(!(G.risqueT[k]>G.t)){ G.risqueT[k]=G.t+170; const m=RISQUES[k].m; say(m[Math.floor(Math.random()*m.length)],"cmd",RISQUES[k].qui); } }
+  if(k){ G.risqueT=G.risqueT||{}; if(!(G.risqueT[k]>G.t)){ G.risqueT[k]=G.t+170; const m=seul()?[RISQUES[k].b+"."]:RISQUES[k].m; say(m[Math.floor(Math.random()*m.length)],"cmd",RISQUES[k].qui); } }
   if(!chassent&&G.det>=38&&!(G.douteT>G.t)&&d<3500){ G.douteT=G.t+120; say("Ses hélices changent de rythme. Elle a remarqué quelque chose.","alarm","horcher"); }
 }
 // le bon réflexe du moment, celui que l'on n'a pas encore eu
@@ -718,12 +719,12 @@ function chargeHit(cxp,cyp,fuse){
     // localized damage: ONE at a time, close bursts only, the repair gang clears it in time
     if(dmg>14 && !G.dmgScope && G.dmgTube==null && Math.random()<0.25){
       if(Math.random()<0.5){ G.dmgScope=100+Math.random()*60;
-        say("Le PÉRISCOPE a pris le choc — l'optique est faussée ! L'équipe s'en occupe.","alarm"); }
-      else { G.dmgTube=Math.floor(Math.random()*4); G.dmgTubeT=120+Math.random()*80;
+        say("Le PÉRISCOPE a pris le choc — l'optique est faussée !"+(seul()?"":" L'équipe s'en occupe."),"alarm"); }
+      else { G.dmgTube=Math.floor(Math.random()*s.tubes.length); G.dmgTubeT=120+Math.random()*80;
         say("Tube "+(G.dmgTube+1)+" DÉFORMÉ par l'explosion — hors service le temps de la réparation.","alarm"); }
     }
     G.morale=clamp((G.morale==null?100:G.morale)-4,0,100);
-    if(dmg>10 && Math.random()<0.3){ G.wounded=(G.wounded||0)+1;
+    if(dmg>10 && !seul() && Math.random()<0.3){ G.wounded=(G.wounded||0)+1;
       say("Un homme est blessé ! ("+G.wounded+" blessé"+(G.wounded>1?"s":"")+" à bord)","alarm"); equipage.blesse(); }
     vibrate(clamp(Math.round(dmg*4),40,300)); if(dmg>18) creak();
     repete("secousse",["Grenades sous-marines ! Secousse violente !","Tout près ! Le bateau a sauté sur place.","Encore une ! Accrochez-vous !"],"alarm");

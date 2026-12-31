@@ -39,7 +39,7 @@ function newGame(scen){
       x:WORLD*(0.38+Math.random()*0.12), y:WORLD*(0.38+Math.random()*0.12)};
   } else if(scen.minelay){
     G.mission={type:"minelay", state:"active", prime:3500, laid:0, needM:8, layT:0, x:0, y:0};
-  } else if(!scen.duel && !scen.milk && !scen.anchorage && !scen.port && !scen.river && !scen.drumbeat && !scen.survive){
+  } else if(!scen.duel && !scen.milk && !scen.anchorage && !scen.port && !scen.river && !scen.drumbeat && !scen.survive && !scen.biber){
     const mt=Math.random();
     if(mt<0.30) G.mission={type:"troop", state:"pending", prime:3000};
     else if(mt<0.58) G.mission={type:"weather", state:"pending", prime:2500,
@@ -76,8 +76,8 @@ function newGame(scen){
   else if(scen.v2){ G.sub.x=WORLD*0.72; G.sub.y=WORLD*0.72; G.sub.hdg=-Math.PI*0.75; }
   else placeSub();
   if(scen.biber){
-    G.sub.reserve=0; G.shells=0; G.bolds=0;
-    for(let i=1;i<4;i++){ G.sub.tubes[i].loaded=false; G.sub.tubes[i].rt=1e9; }
+    G.sub.reserve=0; G.shells=0; G.bolds=0; G.radioT=1e9;
+    G.sub.tubes.length=2;                                      // deux torpilles, une de chaque côté, aucune recharge
     const coast=G.terrain.blobs.find(b=>!b.reef && b.rx>=WORLD*0.4);
     const side = coast && coast.x>WORLD*0.5 ? 1 : -1;
     const bx = coast ? coast.x - side*coast.rx*1.15 : WORLD*0.85;
@@ -226,7 +226,7 @@ function spawnConvoy(scen){
         hdg:course, spd:5, alive:true, fled:false, hp:6, tons:14000});
       continue; }
     const troop = G.mission && G.mission.type==="troop" && G.mission.state==="pending" && i===0;
-    const cam = !G._camPlaced && !G.wantCVE && Math.random()<0.25 && i===scen.merchants-1;
+    const cam = !G._camPlaced && !G.wantCVE && Math.random()<0.25 && i===scen.merchants-1 && camPossible();
     if(cam) G._camPlaced=true;
     const tank=!troop && !cam && Math.random()<0.33;            // about one in three is a fat tanker
     if(troop) G.mission.state="active";
@@ -237,9 +237,9 @@ function spawnConvoy(scen){
            : tank ? 9000+Math.floor(Math.random()*4)*1000 : 6000+Math.floor(Math.random()*4)*1000});
   }
   for(let e=0;e<scen.escorts;e++){
-    const side=(e%2?1:-1), lead=(e===0);
-    const ox=Math.cos(along)*(lead?700:200)+Math.cos(beam)*side*760;
-    const oy=Math.sin(along)*(lead?700:200)+Math.sin(beam)*side*760;
+    const side=(e%2?1:-1), lead=(e===0), av=lead?700:e<3?200:-900;      // à partir de la quatrième, à l'arrière du convoi
+    const ox=Math.cos(along)*av+Math.cos(beam)*side*760;
+    const oy=Math.sin(along)*av+Math.sin(beam)*side*760;
     G.contacts.push({type:"escort", x:clamp(cxc+ox,60,WORLD-60), y:clamp(cyc+oy,60,WORLD-60),
       hdg:course, spd:6, alive:true, state:"patrol", fixT:0, dcT:0, lkx:0, lky:0, px:0, py:0, hp:6, tons:1300});
   }

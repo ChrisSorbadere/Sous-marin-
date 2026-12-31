@@ -163,7 +163,7 @@ function updateMission(dt){
         for(const tb of s.tubes){ tb.loaded=true; tb.rt=0; }
         G.shells=60; G.bolds=4;
         say("Ravitaillement terminé : torpilles, obus, air, batterie — tout est plein !","cmd");
-        G.scenario={...G.scenario, milk:false, air:true, merchants:4, escorts:2, need:2};
+        G.scenario={...G.scenario, milk:false, air:true, merchants:4, escorts:escortesAn({merchants:4,escorts:2},anneeJeu())[1], need:2};
         G.phase="transit"; G.nextConvoyT=25;
         say("BdU : un convoi approche du secteur — bonne chasse.","cmd");
       }
@@ -351,6 +351,15 @@ function hydroAudio(){
 
 /* ---------- scenarios ---------- */
 function anneeJeu(){ return (G&&G.scenario&&(G.scenario.campYear||G.scenario.an))||1942; }
+// le bateau de l'année, toujours un type VII réel et en service à cette date : U-46 (nov. 1938), U-552 (4 déc. 1940, à l'instruction dès avril 1944), U-995 (sept. 1943, au front en juin 1944)
+const numeroBateau=an=>an<=1940?"46":an<=1943?"552":"995";
+const seul=()=>!!(G&&G.scenario&&G.scenario.biber);           // le Biber : un seul homme à bord
+// premier navire CAM en convoi le 28 mai 1941 : aucun avant juin 1941
+function camPossible(){ const a=anneeJeu(); if(a!==1941) return a>1941; if(G.scenario.jour) return G.scenario.jour[1]>=6; dateBdu(); return G.jour[1]>=6; }      // en campagne, G.jour n'est posé qu'à la fin de newGame
+// part de torpilles défectueuses : 30 à 35 % relevés en Norvège (avril 1940), nette amélioration fin 1942 ; les autres années sont estimées
+const tauxRates=an=>an<=1940?0.32:an===1941?0.22:an===1942?0.14:0.07;
+// escortes d'un convoi selon l'année, [au moins, au plus] ; 1941 et 1942 gardent le nombre de la mission
+const escortesAn=(b,an)=>!b.merchants?[b.escorts,b.escorts]:an<=1940?[1,b.escorts]:[b.escorts+(an>=1943?1:0),b.escorts+(an>=1943?1:0)];      // une seule de plus : à deux, le pilote ne gagnait plus jamais en As
 const SCENARIOS=[
   {id:"ecole", an:1941, name:"Première patrouille", ecole:true,
    line:"Un cargo seul. L'équipage vous guide pas à pas, du périscope à la fuite.",
@@ -395,7 +404,7 @@ const SCENARIOS=[
    line:"Remorquer le conteneur V2 jusqu'au point de tir. Lent, traqué, historique… presque.",
    merchants:0, escorts:1, air:true, need:0, coast:0, v2:true},
   {id:"biber", an:1944, name:"Biber (sous-marin de poche)",
-   line:"Une torpille, 20 m de fond max, très peu d'air. Un cargo au mouillage. Une chance.",
+   line:"Seul à bord. Deux torpilles, 20 m de fond max, très peu d'air. Un cargo au mouillage.",
    merchants:0, escorts:1, air:false, need:1, coast:1, biber:true, night:true},
   {id:"duel", an:1942, name:"Duel au mort",
    line:"Vous contre un destroyer tenace. Coulez-le ou disparaissez.",

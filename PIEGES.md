@@ -13,6 +13,9 @@
 - [2026-12-22] L'adresse https://chrissorbadere.github.io/Sous-marin-/ et la clé de signature de l'APK ne changent jamais.
 
 ## Pièges rencontrés
+- [2026-12-31] Ce qui dépend de l'année est groupé dans `js/monde.js` : `numeroBateau`, `camPossible`, `tauxRates`, `escortesAn`. Seuls les 30 à 35 % de ratés de 1940 et l'amélioration fin 1942 sont sourcés ; les autres taux sont des estimations. 1942 garde les réglages d'avant.
+- [2026-12-31] Campagne : la carte (`ligneCamp`), le télégramme (`ordreBdu`) et la partie (`scenarioCamp`) passent par `escortesCamp` et `avionsCamp`. Ne pas récrire un nombre d'escortes en dur dans un texte.
+- [2026-12-31] Biber : `seul()` coupe voix, radio, blessés, moral, expérience et officiers. Tout nouveau message d'équipage doit en tenir compte.
 - [2026-12-29] Mise à jour web : `skipWaiting` demandé dans la première seconde de la page reste sans effet (Chrome, une fois sur deux) et un rechargement forcé fige la page. `annoncer` attend donc 2,5 s. Et `guetter` doit suivre `r.installing` : l'installation peut commencer avant l'écoute.
 - [2026-12-29] Hors connexion : l'installation du service worker était tout ou rien (`addAll`, tout retéléchargé) et les sons perdus en silence ; sur un réseau lent, le jeu ne s'ouvrait jamais sans réseau. `sw.js` reprend fichier par fichier, `js/horsligne.js` complète et affiche l'état au menu. L'adresse sans barre finale (`/Sous-marin-`) sort de la portée : elle ne marche pas hors ligne.
 - [2026-12-26] Navires : les images viennent de `outils/navires-3d.py` (Blender, `pip install bpy`), modèles compris. Pour en changer un : `rendu <nom> <dossier>`, puis `range <dossier>`, puis augmenter `NAV_CACHE` dans `sw.js`. Hauteurs et longueurs doivent rester celles de `PLANS` : le télémètre et les touches s'en servent (tests G3). L'ancien dessin (`navireTrace`) reste en secours.

@@ -38,11 +38,12 @@ const equipage={
 };
 const CROIX=d=>d===1?"Croix de fer 2e classe":d===2?"Croix de fer 1re classe":"Citation à l'ordre du jour";
 // niveau utile à bord : 0 si l'homme est blessé ou resté à terre
-function comp(id){ return G&&G.niv&&!equipage.indispo(id)?G.niv[id]||0:0; }
+function comp(id){ return G&&!seul()&&G.niv&&!equipage.indispo(id)?G.niv[id]||0:0; }
 const galons=n=>`<u class="galons" aria-label="${NIVEAUX[n][1]}">${"<s></s>".repeat(n)}</u>`;
 
 /* l'écran de retour : six visages, et un homme à décorer */
 function blocEquipage(won,note){
+  if(seul()) return {html:`<div class="obj">${won?"Vous étiez seul à bord. Votre équipage vous attend au port.":"Vous étiez seul à bord. Votre équipage est resté au port."}</div>`,brancher(){}};
   const k=equipage.cle(), R=equipage.bilan(won,note), peut=won&&G.reussie&&"SAB".includes(note);
   if(!won) return {html:`<div class="obj">${k==="camp"?"L'équipage a disparu avec le bateau. La prochaine campagne commencera avec des hommes neufs.":"L'équipage a été recueilli. Il garde son expérience, sans rien gagner cette fois."}</div>`,brancher(){}};
   const carte=id=>{ const r=R[id], t=r.etat==="blesse"?(r.grave?"blessé grave, à terre une patrouille":"blessé, remis au départ"):r.etat==="absent"?"de retour à bord":r.monte?"devient "+NIVEAUX[r.niv][1].toLowerCase()+" : "+COURT[id]:r.fait||(r.gain?"":"rien à signaler");
